@@ -1,85 +1,5 @@
-## Slice 32B1 — reference probe checkpoint (2026-12-11)
-
-Owner verified cumulative 31C2–32A: Windows Gradle test/assemble BUILD SUCCESSFUL in 23s (44 tasks, 23 executed, 21 up-to-date); binary assets present; Galaxy M31 SM-M315F APK installation Success (158828078 bytes). User requested continuation. 32B1 Windows build and install pending. Manual speech acceptance remains pending. Pinned Indic Tiny Tamil candidate revision 17681b67fe591d4594a9d2da2efe116ce49575fd, publisher runtime 0.4.4. Publisher describes acoustic CC BY 4.0, MIT Vocos, mixed frontend notices; upstream code and exact component licence review still required. Model card and licence discussion reviewed, but specific pinned files inaccessible via web and container DNS failed for huggingface.co; ONNX Runtime absent. No actual downloaded model or graph signatures, no speech generated. No third-party code or weights included.
-
-Added isolated `tools/indic/acquire_tamil.py` (explicit pinned download on owner PC, no upstream execution), `tamil_probe.py` (bounded local manifest and file verification, explicit reviewed-manifest and source/notice attestation, CPU graph signatures, two-speaker reference inference and WAV/report generation), `test_tamil_probe.py` and `docs/TAMIL-REFERENCE-PROBE.md` (Windows workflow and constraints). The reference probe is unverified against real upstream APIs/files; fail closed on mismatch. 15/15 Python synthetic fixture tests passed, not native synthesis tests. Static checker: 129 Kotlin files, 0 warnings, 2 expected omitted assets. No new Android tests (524 annotations), prior Kotlin tests not rerun. App engine and catalogue unchanged; debug suffix slice32B1, versionName 1.0.1, versionCode 2, no app dependency/permission/native/API changes. No Git/Play operations. Desktop dependency setup explicitly separate from Gradle. No production activation or language support claim.
-
-Next: actual pinned snapshot acquisition and independent source/notice review, offline execution in a disposable environment, obtain inventory, graph signatures and sample reports; fix probe if necessary (32B1A). Only proceed to 32B2 Android feasibility after real male/female synthesis evidence and licence review; no need to pretend reference inference passed. 32B3+ conditional regional rollout; research Rasa-trained Piper alternatives if Tiny adapter is impractical. Keep original catalogue, privacy, model rights and production remote activation gates. Manual speech acceptance and sister-app pilot remain open. Preserve versionCode 2 until explicit Play upload. Deliver cumulative source and self-contained handover at every checkpoint.
-
-## Earlier documentation (superseded where inconsistent)
-
-## Slice 32A — current checkpoint (2026-12-11)
-
-Owner requested continuation without a new 31C2 build log. Last verified cumulative checkpoint 31C1 (including 31B4B2): binary assets present, Windows Gradle test/assemble passed in 45 seconds, 44 tasks (23 executed, 21 up-to-date), Galaxy M31 non-streaming installation Success, APK 158827570 bytes. 31C2 and 32A cumulative Windows build/installation pending; manual playback and sister-app pilot still pending.
-
-32A performs current Indian-language model and licence assessment against the actual catalogue v2 (7 packs) and pinned sherpa-onnx 1.13.8. Existing Hindi Kokoro and Supertonic packs remain the only advertised priority Indic language. New lead: Indic Tiny TTS Tamil (publisher reports 22.5M parameters, about 90 MB per format, two speakers, three ONNX graphs and custom frontend, CC BY 4.0 acoustic / MIT vocoder / mixed frontend terms). Its split graph contract is not a tested drop-in for QVoice's current MATCHA adapter. Collection covers 11 Indian languages plus Indian English, not Urdu. Piper Pratham/Priyamvada dataset noncommercial terms, Rohan/Arjun/Bengali conditional review, MMS noncommercial, Pocket Tamil rights and runtime unresolved. Rasa is a possible training dataset, not a deployable model. Full sources, priority matrix and proposed benchmark/acceptance protocol in `docs/INDIC-VOICE-ASSESSMENT.md`. No model downloaded, tested or added, no licence clearance, no runtime adaptation claimed. Do not infer compatibility from ONNX or top-level repository licence.
-
-Actual source change: nine native-script sample strings (Telugu, Kannada, Bengali, Marathi, Gujarati, Punjabi Gurmukhi, Odia, Assamese, Urdu) join existing Hindi, Tamil, Malayalam. All 12 now have language-specific preview text. These strings do not register voices or provide language support by themselves. Existing TtsLocales already supports these tags and ISO3 aliases. Five new tests for unique samples, script checks, Android aliases, regional tags and unknown fallback; 45/45 focused Kotlin JVM tests passed (40 prior preview/locale/selector + 5 new) using actual sources and existing JUnit stand-in. `bash tools/sandbox/verify-32A.sh`. 524 app @Test annotations (not full Gradle result). Static checker 129 Kotlin files, zero warnings, two known omitted assets. No full Android build, native synthesis, pronunciation, model rights or performance verified locally. Prior 31C2 Python tests historical; not rerun. Native-speaker sample wording review remains open. No catalogue, native asset, production online, dependency, permission, shared API or storage changes. VersionName 1.0.1, versionCode 2 unchanged, debug suffix slice32A. No Git/Play actions.
-
-Next: 32B1 isolated Tamil Tiny model reference prototype with pinned snapshot, exact graph I/O, component licences, hashes, two-speaker actual CPU inference and frontend analysis; no production catalogue addition. 32B2 Android runtime feasibility and benchmarks if reference passes. 32B3+ expand shared runtime to other Indic languages; compare existing Hindi on M31, consider conditional Piper candidates. Urdu separate. Retain 34 Tamil training/quality research if needed. 33A+ international/translation, 35+ advanced features/release. Prior remote activation gates and approved pre-download sample playback remain deferred. Keep versionCode 2 until explicit Play upload confirmation. Deliver cumulative source and self-contained handover every checkpoint. Manual checks: build/install cumulatively; confirm existing catalogue v2/seven packs, Hindi preview and normal English playback/downloads remain functional, unavailable preview label; no new language advertised. Preserve prior manual acceptance backlog.
-
-## Earlier documentation (superseded where inconsistent)
-
-## Slice 31C2 — current checkpoint (2026-12-11)
-
-Owner verified cumulative 31B4B2–31C1: binary assets in place, `test assembleDebug --continue` BUILD SUCCESSFUL in 45s (44 tasks, 23 executed, 21 up-to-date), non-streaming APK installation Success on Galaxy M31 SM-M315F (158827570 bytes). Exact Gradle test count not printed. Manual playback, accessibility and RinisoSpeech sister-app pilot remain pending.
-
-31C2 is a conservative pre-download preview preparation checkpoint, not audio playback. Upstream Kokoro/Piper/Supertonic demos found; exact QVoice archive/speaker/version identity and sample redistribution rights not established. No audio acquired or shipped. Available not-installed pack cards state that no verified pre-download sample is available and that supported installed speakers can be previewed offline. Existing 31C1 installed preview code, downloads and catalogue unchanged. `tools/catalog/check_previews.py` checks a local curated sample manifest for exact catalogue pack/version/archive hash, speaker/language, required evidence fields, unique identity, safe WAV name, file SHA-256, strict PCM WAV format and bounded size/duration. Empty `tools/catalog/preview-manifest.json` deliberately records zero approved samples. This tool is offline release preparation, not runtime trust; passing does not establish actual provenance/rights/voice quality. See `docs/PRE-DOWNLOAD-PREVIEWS.md` for source URLs, metadata contract and review gates. No production network, permission, dependency, native model, preference or persistent data change. versionName 1.0.1, versionCode 2, debug suffix slice31C2. No Git/Play actions.
-
-Verification: 19/19 Python release-tool tests passed against actual bundled catalogue metadata and synthetic temporary PCM fixtures; empty manifest check accepted zero samples. `cd tools/catalog; python -m unittest -v test_check_previews`. Static checker 128 Kotlin files, zero warnings, two known omitted binary assets. 519 app @Test annotations unchanged; Python tests are separate, not Gradle tests. Prior 40/40 focused Kotlin tests historical and not rerun here, owner cumulative Windows build/tests passed. Full Android build and new availability label rendering pending. No device, native audio, actual recording rights, quality or sample playback verification. No audio sample playback available before installation.
-
-Manual check: open Voices, check available pack shows truthful unavailable label, no false play action/network request; check installed speakers still preview after explicit tap, download/licence flow remains intact. Review large fonts, TalkBack, offline behavior and previous acceptance backlog. 31C1 speech acceptance still pending despite successful installation.
-
-Next: 32A Indian-language expansion assessment and exact model/licence/native-engine verification, then phased catalogue additions after model hash/quality/benchmark checks. Prioritise Hindi, Tamil, Malayalam, Telugu, Kannada and Bengali where feasible; do not assume all have compatible models. Defer real pre-download playback until approved samples, runtime integrity and playback lifecycle work are ready. Keep remote activation disabled and all security gates retained. Preserve versionCode 2 until owner explicitly confirms Play upload. Deliver cumulative source and self-contained handover at each checkpoint.
-
-## Earlier history (superseded where inconsistent)
-
 # QVoice architecture and decisions
 
-## Slice 30B — current checkpoint (2026-12-10)
-
-Owner requested continuation. Last confirmed Windows build/test/install is Slice 29 (29s, 44 tasks, non-streaming ADB Success on Galaxy M31 Android 12). No 30A Windows output or manual acceptance supplied. The cumulative 30B build must verify both 30A and 30B; manual Quick Settings, speech timing, TalkBack, privacy, recovery and sister-app pilot still pending. No release upload confirmation.
-
-A-05 targeted performance correction: AppGraph starts reader restoration once, lazily, in its process-wide main scope. ReaderStartup uses Dispatchers.IO for creation/read/decode of ReaderMemory, returns to the owner thread for ReadAloud.restore, and only then publishes readiness and starts persistence collection. Home stays interactive and shows a restoration status instead of an empty/incorrect reader card; ReaderActivity uses a loading state and waits before dispatching initial intent and enabling its controls. ReadAloud remains main-thread confined; no file-format changes. Failure is logged and unblocks the UI; failed storage construction does not retry on Main. PendingReaderLaunch retains latest pre-ready intent, dismisses a deferred clipboard offer on stop and revokes deferred share autoplay when backgrounded. A still-pending supplied share may load silently after recreation, only when the saved intent matches; normal recreated activities do not autoplay. Finishing/destroyed activity does not dispatch deferred launch. Existing explicit clipboard confirmation, focus/keyguard and sensitive clipboard safeguards remain. In a rapid pre-ready sequence, only latest launch is handled; earlier share may be superseded intentionally. No automatic background clipboard read.
-
-A-19 targeted polling reduction: VoiceLibrary.refresh(onlyIfTracked = true) skips catalogue rebuild when authoritative tracked-download snapshot is empty; explicit startup refresh, store listener, download/cancel actions and download-complete broadcast continue existing publication. While visible, VoicesViewModel still checks active downloads each one-second poll, but samples free space and speed estimates every fifth poll (first immediately). This reduces repeated detail sampling by ~80% by cadence; not a measured battery or latency gain. Existing active download ownership, error recovery and scheduling backoff preserved. Screen close stops poller as before. No permanent background task added. No native synthesis, model cache, CPU policy, APK asset, permissions, dependencies, schema, shared API, ads/analytics or GPL changes. versionName 1.0.1, versionCode 2 unchanged, debug suffix slice30B; RinisoSpeech 1.1.2 still candidate. No Git or Play actions.
-
-Verification: 73/73 focused reader tests (6 new startup/launch regressions plus 67 existing reader, memory and launch-policy tests) and 33/33 selected VoiceLibrary tests (3 new poll regressions plus 30 earlier selected cases) passed; total 106/106, nine new app @Test methods. Host Kotlin/JVM, repository JUnit stand-in, coroutine compatibility helper for the older local jar; download tests use Android/manifest/archive substitutes as documented in prior harness. Actual storage and coroutine thread handoff tested; a deliberately blocked loader lets owner-thread work proceed before readiness. Idle test counts zero catalogue accesses in 60 conditional polls; explicit refresh still publishes; active and cancelled download tests pass. Initial harness invocations omitted NowPlaying and range-aware EngineHost dependencies; fixed compile list, both final runs passed. Static checker: 109 Kotlin files, 0 warnings, only two expected omitted asset errors. Source has 375 @Test annotations; real Gradle count authoritative. Android AppGraph/Activity/Compose/ViewModel integration not compiled here, no device or battery profiling. Reproduce using `bash verification/30B-focused-harness/run.sh /path/to/QVoice` from extracted handover. Large binaries deliberately excluded; use existing Windows folder and tools/get-binaries.ps1.
-
-Limitations: disk read/decode moved off Main, but rebuilding sentence indexes, state writes' encoding, initial preference reads, catalogue lazy first access and some system IPC remain; no claim that all startup I/O or ANRs are eliminated. Slow disk may delay reader availability and fresh share until restore finishes; no arbitrary timeout that could risk overwriting memory. A load failure may leave no restored text for that session. Free space/speed indicators can be stale until next fifth poll (~5 seconds plus execution time); actual download preflight still checks current space/speed. One-second poll loop still runs while library visible and checks tracked preferences. No measured startup speed, memory, CPU or battery improvement on phone. Additional profiling needed before further broad optimisation.
-
-Manual acceptance: save harmless multi-paragraph text and place; stop/pause and let writer finish; force-stop debug app (does not clear data) and reopen Home/Reader; expect restoration and correct place without autoplay. Try empty/damaged memory, quick fresh text share, two shares, rotation/background/back during restore, new clipboard tile and launcher shortcut (no automatic private speech), sensitive clipboard confirmation, normal Home Continue and reading notification. During active voice download verify progress/cancel/retry/installation; while idle reopen library and check list/speed/space. Run 30A accessibility checks. Optional performance comparison: use same saved text/device/build type, run five cold starts each for 30A and 30B using `adb shell am force-stop com.riniso.qvoice.debug` then `adb shell am start -W -n com.riniso.qvoice.debug/com.riniso.qvoice.ui.MainActivity`; record TotalTime and manually note time to reader ready. Force-stop ends any active speech. Compare median and variability; am start does not measure fully restored content. Profile idle library vs active download using Android Studio CPU/energy profiler or local adb dumpsys, without uploading or logging private reader text; document device, duration and conditions. No need to clear storage. Verify new build first; treat measurements as future evidence, not results from this environment.
-
-Next: Slice 31A advanced local voice library (search, language/installed/available/speed filters, accessible empty states, retain external language filter and no automatic downloads). 31B–C secure catalogue and previews; 32A+ Indian languages; 33A+ international voices/translations; 34 Tamil feasibility; 35+ pronunciation, export and diagnostics; release gates. If Windows cumulative build fails, fix 30A/30B before 31A. Preserve versionCode 2 until owner confirms Play upload and continue cumulative source + handover each checkpoint. Keep sister-app candidate isolated pending real pilot. No secret/signing data in package.
-
-## Historical checkpoint notes (superseded where inconsistent)
-
-## Slice 29 — current checkpoint (2026-12-10)
-
-Owner's Slice 28B Windows `test assembleDebug --continue` succeeded in 29s (44 tasks: 16 executed, 28 up-to-date); binaries present; ADB non-streaming install returned Success for 158675546-byte APK on Galaxy M31 Android 12. This supersedes previous pending build/install notes. Exact test count not printed. Manual playback range alignment, language links, earlier recovery/privacy checks and separate RinisoSpeech pilot not confirmed.
-
-Quick Settings tile implemented as a momentary navigation action, `reader.ReadClipboardTileService`. Manifest exports only with signature-level `android.permission.BIND_QUICK_SETTINGS_TILE` service binding restriction (not a uses-permission), QS_TILE intent filter, static monochrome QVoice icon and explicit label. No clipboard or speech access in tile. Unlocked tap opens ReaderActivity with existing ACTION_READ_CLIPBOARD, which only offers confirmation. Locked tap uses unlockAndRun, rechecks lock and invalidates obsolete/duplicate callbacks through per-tap ownership; removal and service destruction invalidate outstanding callbacks. ReaderActivity retains focus/keyguard/explicit consent requirements, sensitive-clipboard second confirmation, and no automatic reading on recreation. Existing speech may continue if already playing. API 26–33 uses Intent launch; API 34+ uses immutable one-shot PendingIntent with NEW_TASK, per Android documentation https://developer.android.com/reference/android/service/quicksettings/TileService and https://developer.android.com/develop/ui/views/quicksettings-tiles . Exceptions in tile launch are logged without private content. No automatic tile addition, persistent listener, background clipboard access, new uses-permissions, dependencies or changes to engine/reader code or sister-app contract. Help has manual tile setup instructions; existing help indices preserved. versionName 1.0.1, versionCode 2, debug suffix slice29; shared helper 1.1.2 candidate unchanged. No Git/Play actions.
-
-Verification: standalone harness compiles actual tile service and ReaderLaunchPolicy against simulated Android classes and JUnit stand-in: 15/15 passed (10 new service tests and 5 existing policy tests). These new service tests are outside app Gradle suite; expected app test count remains 358 (estimate, actual Gradle report authoritative). Static checker: 105 Kotlin files, 0 warnings, two expected missing bundled assets. Full Android compile, manifest merge and actual SystemUI integration unverified locally. No lock-screen or API 34+ device claim. OEMs may differ in tile editor, unlock callback timing and background launch policy; if still locked or callback becomes stale, no launch, user may retap after unlock. No automatic add-tile prompt; user must add tile manually. Tile is navigation only, not a live playback toggle. A previously submitted Android launch cannot be recalled by the service; reader still requires consent. User-facing error feedback on launch failure is not added; retry or use launcher shortcut.
-
-Manual acceptance: install debug update preserving app data; edit expanded Quick Settings, add QVoice: Read copied text (choose debug app if both builds installed). Copy harmless text; tap tile; verify no new speech until explicit Read copied text confirmation. Cancel or dismiss; no new speech. Confirm and listen. Repeat from an existing ReaderActivity with remembered text, empty clipboard, sensitive clip (where supported), rotation/background, rapid taps, locked screen and cancelled unlock. Test removal/re-addition, TalkBack label and both API 26–33 and 34+ on device/emulator if available. Verify launcher clipboard shortcut, normal sharing and existing reader playback still work. No new private text should be read from tile without explicit consent. Continue previous manual checks separately.
-
-Next: Slice 30A accessibility and onboarding; inventory existing Compose semantics, focus/navigation, large fonts, contrast, screen reader labels, first-run engine setup and useful help entry points. Prioritise small testable fixes, then 30B performance. Preserve versionCode 2 until upload confirmation and deliver cumulative source ZIP and self-contained handover ZIP for every checkpoint.
-
-
-## Slice 28B — current checkpoint (2026-12-10)
-
-Owner's cumulative 28A Windows test/assemble passed in 40s (44 tasks: 23 executed, 21 up-to-date). All binary assets in place; ADB initially not running, subsequently started; non-streaming push install of 158675546-byte APK returned Success on Galaxy M31 (Android 12). Thus 26C/27/28A cumulative app build and installation verified; exact test count not printed, manual language-filter/playback and separate shared-helper pilot not confirmed. This status supersedes older pending notes below.
-
-A-04: RangedPcmOutput supplies Android SynthesisCallback.rangeStart before the first nonempty post-Sonic PCM buffer of each valid forward source span. Counts accepted mono PCM16 bytes / 2 in Long, skips unrepresentable frame markers, null/out-of-bounds/overlapping/older ranges, and deduplicates repeated native buffers. Stop checked before marking and between PCM writes; rejected output terminates this request. RuntimeException from optional marker disables further markers for the request while audio continues; logs best effort. Existing completion protocol, reader sentence highlighting, text splitting, native generation and audio processing otherwise unchanged. Initial marker at frame 0 is passed as specified; AOSP playback queue maps it to AudioTrack marker 1. See https://android.googlesource.com/platform/frameworks/base/+/HEAD/core/java/android/speech/tts/SynthesisPlaybackQueueItem.java . Markers must precede audio submission; cancellation or rejection racing the marker can leave an already submitted marker, whose delivery is framework-owned. No word-level timing, actual audible timing, file-synthesis callback delivery or third-party highlighting guaranteed. Client must listen to onRangeStart and track utterance ownership. No new reader UI, no new permissions/dependencies, no changes to RinisoSpeech candidate 1.1.2, no Git/Play actions. versionName 1.0.1, versionCode 2, debug suffix slice28B.
-
-Verification: 59/59 selected JVM tests passed (12 new RangedPcmOutputTest cases; 47 prior range/chunker/read-ahead/prosody cases), using actual PCM, Sonic Java, reader text and queue code plus repository JUnit stand-in. Test harness included. Static checker: 104 Kotlin files, zero warnings, two expected omitted bundled assets. Full Android service compile and device marker timing not tested here. Expected full Gradle count 358 (prior estimate 346 + 12); actual report authoritative. Retain existing binary assets and use non-streaming ADB. Next: Slice 29, privacy-safe Quick Settings reading tile, preserve explicit confirmation for clipboard and locked-screen safety; no automatic clipboard access. Keep versionCode 2 until upload confirmation. Deliver complete cumulative source and handover each checkpoint.
-
-Manual acceptance: use a TTS client with onRangeStart logging and QVoice debug selected; test repeated sentences, long text, Hindi/English where available, normal/fast/slow rates and pitch. Check monotonic frames and UTF-16 ranges, no repeated native-buffer markers, audible alignment, stop/flush with a new utterance, and plain playback/WAV output. QVoice reader still has sentence highlighting, not a new chunk-level UI. Test Slice 27 language link and previous manual privacy/download checks; pilot RinisoSpeech separately. Do not infer device results from JVM tests.
-
-## Slice 28A range provenance
-
-TextChunker.Chunk → SherpaSpeechModel.generateWithRanges → SpeechAudioChunk → ReadAhead.runWithRanges → QVoiceTtsService consumer. UTF-16 end-exclusive source span, not a word or audio timestamp; legacy float-array methods remain available. Slice 28B owns output-frame reporting.
 
 Read this before changing anything structural. Each decision records why, so
 a later change doesn't undo it by accident.
@@ -809,6 +729,59 @@ supply its own text, by design; this is not a screen-content or overlay lock.
 No permissions, TTS contract, or notification actions changed. References:
 https://developer.android.com/guide/components/intents-filters and
 https://developer.android.com/privacy-and-security/risks/secure-clipboard-handling.
+
+**D-057 One ending per request (`SynthesisCompletion`, slice 26A, ChatGPT).**
+Every path through `onSynthesizeText` (refusal, a voice that can't be
+prepared, a model or output failure, an exception anywhere) goes through one
+object on the synthesis thread. It sends `error(code)` at most once, then
+`done()` exactly once, unless the framework already finished the request.
+A refusal keeps `ERROR_NOT_INSTALLED_YET` (D-011: the client falls back to
+another engine); other failures are `ERROR_SYNTHESIS` or `ERROR_OUTPUT`. A
+stop the framework reports (`STOPPED`) is never turned into an error.
+Without this, a failure after `start()` could leave a client (TalkBack, a
+sister app) waiting for a callback that never came.
+
+**D-058 Progress markers come from the audio actually delivered (slices
+28A–28B, ChatGPT).** `TextChunker` keeps each chunk's UTF-16 range in the
+original text; `SherpaSpeechModel` tags every native buffer with it;
+`RangedPcmOutput` calls `rangeStart(frame, start, end)` before the first
+buffer of each new range, where the frame counts PCM the framework accepted,
+after Sonic's tempo and pitch. Ranges that go backwards, overlap or fall
+outside the text are skipped, never invented, and a failing marker never
+stops the audio. The markers are chunk-level (a sentence or clause), not
+word timings.
+
+**D-059 The Quick Settings tile is navigation only (slice 29, ChatGPT).**
+`ReadClipboardTileService` opens the reader with the "Read copied text"
+offer, which the user confirms (D-056); the tile itself never reads the
+clipboard or speaks. On a locked phone it asks to unlock first
+(`unlockAndRun`). It's exported only to the system (`BIND_QUICK_SETTINGS_TILE`),
+needs no permission, and is added by the user, never automatically.
+
+**D-060 The online catalogue code stays switched off and frozen (slices
+31B1–31B4B2 by ChatGPT; frozen in slice 33).** Signature checks, a strict
+schema, an atomic cache and update rules exist under `catalog/`, with an empty
+key ring and no fetcher: nothing is downloaded, and the voice list bundled in
+the APK stays the only source. Its own notes list more than ten gates before
+it could go live. For the next voices (Tamil, then Malayalam and Telugu), a
+bundled list updated with each Play release is enough, so no further work
+goes into it until there are about 15 packs or Play updates become a real
+burden. Then, before activating: the simplest safe design (a signed JSON in
+QVoice's own GitHub release), reviewed afresh. The library no longer shows a
+catalogue status card (slice 33) except when the bundled list can't be read.
+
+**D-061 Research stays off `main`; Tamil enters the engine as a voice family
+(owner decision, 15 Dec 2026).** ChatGPT's private Tamil research (32B1–W)
+ran in a separate instrumentation app with its own player, staged by
+scripts; it proved the model on the phone but never reached users. It is
+kept on the branch `research/tamil-32B3A4W` (`docs/research/README.md`). The
+next step (roadmap R4) is an `INDIC_TINY` family in `engine/` behind the same
+`SpeechModel` interface as sherpa-onnx's families, its pack an ordinary voice
+folder (D-004), so `QVoiceTtsService`, the reader, TalkBack and the sister
+apps use it with no special path. Android plays the audio (it's a system
+voice), so nothing of the private player carries over. Its text frontend
+never throws on text (review A-T1): a TTS request with an unexpected
+character must still be read.
 
 ## What was taken from each reference app, and what was left behind
 

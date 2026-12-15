@@ -87,17 +87,6 @@
     <string name="library_available_title">Available to download</string>
     <string name="library_free_space">%1$s free on this phone</string>
     <string name="library_catalogue_status_title">Voice catalogue</string>
-    <string name="library_catalogue_version">Included with QVoice · Version %1$d</string>
-    <plurals name="library_catalogue_packs">
-        <item quantity="one">%1$d downloadable pack listed</item>
-        <item quantity="other">%1$d downloadable packs listed</item>
-    </plurals>
-    <string name="library_catalogue_refresh_disabled">Online catalogue refresh is not available in this version.</string>
-    <string name="library_catalogue_show_details">About offline availability</string>
-    <string name="library_catalogue_hide_details">Hide offline details</string>
-    <string name="library_catalogue_offline_detail">The included voice list can be browsed without internet.</string>
-    <string name="library_catalogue_download_detail">Ready-to-use voices on this phone speak offline; downloading or updating a voice needs an internet connection.</string>
-    <string name="library_catalogue_updates_detail">New catalogue entries arrive with QVoice app updates for now. This screen does not check for online catalogue updates.</string>
     <string name="library_catalogue_unavailable">The included downloadable voice list could not be read. Installed voices may still be usable.</string>
     <string name="library_catalogue_recovery">Close and reopen QVoice. If the problem continues, check for an app update or contact support. Do not clear app data or uninstall just to recover the voice list.</string>
     <string name="pack_languages_more">%1$s and %2$d more</string>
@@ -303,7 +292,6 @@
         <item quantity="one">%1$d voice</item>
         <item quantity="other">%1$d voices</item>
     </plurals>
-    <string name="preview_before_download_unavailable">No verified pre-download sample. Install the voice to preview supported speakers offline.</string>
     <string name="preview_open">Preview installed speakers</string>
     <string name="preview_title">Preview: %1$s</string>
     <string name="preview_detail">Listen to a short sample offline. This does not change your preferred voice. Stop any ongoing reading first.</string>

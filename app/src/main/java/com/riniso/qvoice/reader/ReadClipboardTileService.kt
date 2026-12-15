@@ -1,5 +1,6 @@
 package com.riniso.qvoice.reader
 
+import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.Intent
 import android.os.Build
@@ -32,6 +33,11 @@ class ReadClipboardTileService : TileService() {
         }
     }
 
+    // The Intent overload is used only below Android 14 (API 34), where the
+    // PendingIntent one doesn't exist; lint's StartActivityAndCollapseDeprecated
+    // check (an error) doesn't see the version gate, so it's suppressed here
+    // rather than in the whole file (slice 33; GitHub's lint gate caught it).
+    @SuppressLint("StartActivityAndCollapseDeprecated")
     private fun launchIfCurrent(tap: Long) {
         if (tap != generation) return
         ++generation // Consume before any platform call; duplicate callbacks do nothing.

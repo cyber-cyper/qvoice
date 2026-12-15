@@ -1,8 +1,0 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application android:label="QVoice Tamil Research Probe" android:allowBackup="false" android:supportsRtl="true">
-        <activity android:name=".TamilResearchActivity" android:exported="true">
-            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
-        </activity>
-    </application>
-    <instrumentation android:name=".ProbeInstrumentation" android:targetPackage="com.riniso.qvoice.indicprobe" android:label="Tamil research" />
-</manifest>

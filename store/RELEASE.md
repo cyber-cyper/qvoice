@@ -16,8 +16,9 @@ if a button is named a little differently, the order still holds.
 
 Version numbers (D-037): every upload to Play needs a versionCode Play
 hasn't seen, so each one goes up by exactly 1, with the versionName's last
-number. 1 (1.0.0) is the first upload, in closed testing since 6 October
-2026; the next is 2 (1.0.1). The same bundle can move between tracks
+number. 1 (1.0.0) is the first upload (closed testing from 6 October
+2026, then production). Whether or not 2 (1.0.1) was uploaded, the next
+upload is 3 (1.1.0); a skipped number is harmless. The same bundle can move between tracks
 (internal → closed → production) without a new upload or number. Tell me
 when you upload, and I raise the number for the one after.
 

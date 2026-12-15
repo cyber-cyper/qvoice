@@ -208,7 +208,7 @@ fun VoicesScreen(
                         )
                     }
                 }
-                item { BundledCatalogueCard(vm.catalogueStatus) }
+                if (vm.catalogueStatus.unavailable) item { CatalogueUnreadableCard() }
                 if (installed.isNotEmpty()) {
                     item { SectionTitle(stringResource(R.string.library_installed_title)) }
                     items(installed, key = { it.id }) { item -> PackCard(item, speeds[item.id], vm, onPreview = { previewPackId = item.id }) }
@@ -229,36 +229,21 @@ fun VoicesScreen(
     dialog?.let { VoicesDialogs(it, vm) }
 }
 
-/** Status only: production remote refresh is intentionally unavailable. No network action. */
+/**
+ * Shown only when the voice list bundled in the APK can't be read (slice 33).
+ * A card stating the catalogue's version, pack count and "online refresh not
+ * available" (slice 31B4B2) was removed: it described internals, not anything
+ * a user can act on, and pushed the voices down. The remote-catalogue code
+ * stays dormant (docs/ARCHITECTURE.md, D-060).
+ */
 @Composable
-private fun BundledCatalogueCard(status: BundledCatalogueStatus) {
-    var expanded by rememberSaveable { mutableStateOf(false) }
+private fun CatalogueUnreadableCard() {
     ElevatedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(stringResource(R.string.library_catalogue_status_title),
                 style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
-            val version = status.version
-            if (version == null) {
-                Text(stringResource(R.string.library_catalogue_unavailable), color = MaterialTheme.colorScheme.error)
-                Text(stringResource(R.string.library_catalogue_recovery), style = MaterialTheme.typography.bodySmall)
-            } else {
-                Text(stringResource(R.string.library_catalogue_version, version),
-                    style = MaterialTheme.typography.bodyMedium)
-                Text(pluralStringResource(R.plurals.library_catalogue_packs, status.packCount, status.packCount),
-                    style = MaterialTheme.typography.bodySmall)
-            }
-            Text(stringResource(R.string.library_catalogue_refresh_disabled),
-                style = MaterialTheme.typography.bodySmall)
-            TextButton(onClick = { expanded = !expanded }) {
-                Text(stringResource(if (expanded) R.string.library_catalogue_hide_details else R.string.library_catalogue_show_details))
-            }
-            if (expanded) {
-                if (!status.unavailable) {
-                    Text(stringResource(R.string.library_catalogue_offline_detail), style = MaterialTheme.typography.bodySmall)
-                }
-                Text(stringResource(R.string.library_catalogue_download_detail), style = MaterialTheme.typography.bodySmall)
-                Text(stringResource(R.string.library_catalogue_updates_detail), style = MaterialTheme.typography.bodySmall)
-            }
+            Text(stringResource(R.string.library_catalogue_unavailable), color = MaterialTheme.colorScheme.error)
+            Text(stringResource(R.string.library_catalogue_recovery), style = MaterialTheme.typography.bodySmall)
         }
     }
 }
@@ -383,14 +368,12 @@ private fun PackCard(item: PackItem, speed: SpeedEstimate?, vm: VoicesViewModel,
             }
             speed?.let { SpeedLine(it) }
             PackStateRow(item, vm)
+            // Not-installed packs used to say "No verified pre-download sample"
+            // (slice 31C2): a line on every card about a feature that doesn't
+            // exist yet. Removed in slice 33; samples before download are on
+            // the roadmap ("Later").
             if (item.state is PackState.Installed && item.installed != null) {
                 OutlinedButton(onClick = onPreview) { Text(stringResource(R.string.preview_open)) }
-            } else if (item.state is PackState.Available && item.entry != null && item.installed == null) {
-                Text(
-                    stringResource(R.string.preview_before_download_unavailable),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
             }
             TextButton(onClick = { vm.onShowLicence(item) }, contentPadding = PaddingValues(horizontal = 0.dp)) {
                 Text(stringResource(R.string.action_licence, m.license.name))

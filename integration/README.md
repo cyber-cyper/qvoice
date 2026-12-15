@@ -6,9 +6,16 @@ Prepared 25 November 2026 from the QVoice project (repository state: version
 needs to add QVoice's voices to that app, plus a template for the handover
 that chat sends back.
 
-## Slice 26C candidate — pilot only, not yet for distribution
+## RinisoSpeech 1.1.2 candidate: on hold (15 Dec 2026)
 
-Canonical RinisoSpeech 1.1.2 adds ordered requests and safe file publication after the 26B initialisation changes. Keep deployed 1.1.0 until a sister-app pilot passes. Run the current 29-test harness at `verification/26C/run.sh`. The historical 26B harness applies to the 26B source only. File publication requires API 26+ and an atomic move capable filesystem; check the client app's minSdk and output paths before adopting. The historical 1.1.0 documentation below describes the public API; its old build results do not verify this candidate.
+`code/` holds the 1.1.2 candidate (slice 26C): one request at a time, file
+renders included, with fallback keeping the queue position. It was tested
+against a fake TextToSpeech only, and it has no watchdog after a request
+starts, so an engine that never answers stalls the queue, and in LifeCue
+that would mean a silent alarm (`../docs/REVIEW-2026-12.md`, A-C3). **The
+apps stay on 1.1.0** (commit `bbd1f4c`, `integration/code/`) until 1.1.2
+has a watchdog and has passed a phone test in one app. Its pilot notes:
+`26C-PILOT.md`.
 
 ## The apps
 

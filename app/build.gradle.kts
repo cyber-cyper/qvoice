@@ -73,12 +73,16 @@ android {
         targetSdk = 36
         // One more for every upload to Play, on the owner's go-ahead (D-037):
         // Play refuses a code it has seen. 1 = 1.0.0, the first upload (closed
-        // testing, 6 Oct 2026, built from slice 20); 2 = the next upload.
-        versionCode = 2
+        // testing, 6 Oct 2026, built from slice 20). 2 (1.0.1) may or may not
+        // have been uploaded, so the next release takes 3: Play only needs
+        // the number to go up, and a skipped number is harmless.
+        versionCode = 3
         // What Play and the About screen show; its last number goes up with
         // every upload, so testers and feedback emails tell builds apart.
+        // 1.1.0, not 1.0.2: slices 21-33 are a major update (reader, Quick
+        // Settings tile, voice search, previews, safer installs).
         // Debug builds add the slice (buildTypes.debug below).
-        versionName = "1.0.1"
+        versionName = "1.1.0"
 
         buildConfigField("String", "SOURCE_CODE_URL", "\"$sourceUrl\"")
 
@@ -92,8 +96,9 @@ android {
 
     buildTypes {
         debug {
-            // Which development slice a test build is; release builds say "1.0.0".
-            versionNameSuffix = "-slice32B1"
+            // Which development slice a test build is ("1.1.0-slice33");
+            // release builds show the versionName alone.
+            versionNameSuffix = "-slice33"
             // A separate app (com.riniso.qvoice.debug, "QVoice debug"), so test
             // builds install next to the version from Google Play instead of
             // clashing with it: different signing keys can't update each other,

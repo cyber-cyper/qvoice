@@ -13,8 +13,9 @@ Marmalade TTS, AudioLab) into one clean app built on a single speech runtime,
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for what was taken from each and
 why.
 
-**Status:** version 1.0.1 (versionCode 2), slice 24 of the
-[backlog](docs/BACKLOG.md): the system engine with a built-in English voice
+**Status:** version 1.1.0 (versionCode 3), slice 33, the release
+candidate after 1.0.0 on Play ([changelog](CHANGELOG.md), what's next:
+[roadmap](docs/ROADMAP.md), [backlog](docs/BACKLOG.md)): the system engine with a built-in English voice
 (8 speakers, read straight from the APK), generation that runs ahead of
 playback, speech rates up to 6× with pitch, a voice library of seven
 validated, downloadable voice packs — Kokoro (48 voices in 8 languages),
@@ -22,8 +23,9 @@ Supertonic 3 (10 voices in 31 languages, including Hindi) and five fast Piper
 English voices — that knows how fast each runs on the phone, and "Read
 aloud" for text selected, shared (text or .txt files) or copied in any app,
 which keeps reading with the screen off (lock screen and headset controls,
-sleep timer) and picks up where it stopped, even after a restart. How
-each was chosen and checked: [docs/CATALOGUE.md](docs/CATALOGUE.md). The Play
+sleep timer), sentence by sentence, and picks up where it stopped, even after
+a restart; a Quick Settings tile for copied text; voice search and previews.
+How each was chosen and checked: [docs/CATALOGUE.md](docs/CATALOGUE.md). The Play
 Store kit (icon, feature graphic, listing text, privacy policy page, release
 guide) is in [store/](store/LISTING.md).
 

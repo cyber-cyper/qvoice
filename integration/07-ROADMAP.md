@@ -1,18 +1,9 @@
 # Roadmap: QVoice for every common language, and the apps around it
 
-## Slice 28A — current checkpoint (2026-12-10)
-
-Owner authorized continuation. No QVoice Slice 27 Windows log was supplied; the latest pasted log is ProjectTrack and must not count toward QVoice acceptance. Slice 26C passed Windows test/assemble but installation timed out; last confirmed installed QVoice is 26B. Slice 27 and 28A need cumulative Windows verification. No sister-app pilot or manual playback confirmed.
-
-A-04, provenance foundation: TextChunker now returns chunks with original UTF-16 start/end-exclusive ranges, tracked through whitespace collapse, trimming, sentence/early clause splits, hard splits and packed groups. Legacy string APIs delegate to the same implementation. ReaderText.sentenceRanges uses source offsets instead of substring search. SherpaSpeechModel attaches a chunk range to each native audio buffer, SpeechModel offers an optional range-aware method (default null provenance), ReadAhead preserves metadata in its existing FIFO with sample-based backpressure and cancellation, and QVoiceTtsService receives tagged buffers. JNI callback remains a concrete SherpaChunkCallback. No Android rangeStart call yet: Slice 28B must map output frames after pitch/rate stretching and deduplicate repeated model-input spans. Source spans refer to the exact text submitted to the chunker, not raw imported text before ReaderText.prepare; packed spans may include whitespace or line breaks not spoken. No exact word timing; hard splits preserve surrogate pairs but may split extended grapheme clusters/combining sequences as before. Mapping arrays add linear memory overhead; no performance benchmark yet. No new permissions, dependencies, schema, public sister-app contract or native model changes. versionName 1.0.1, versionCode 2, debug suffix slice28A; RinisoSpeech 1.1.2 candidate remains isolated. No Git or Play changes.
-
-Verification: 36/36 focused JVM tests passed (11 new TextRangeTest tests, 14 existing TextChunker tests, 11 existing ReadAhead tests), using actual Kotlin chunking, reader text, and queue code and repository JUnit stand-in. Differential harness compared 500 deterministic inputs with Slice 27: 1500 sentence/split/group comparisons passed. Static checker: 102 Kotlin files, zero warnings, two expected omitted bundled assets. Full Android build, native Sherpa wrapper/Android service compilation and runtime, actual timing, accessibility, and device tests remain pending. Expected app test count 346 (prior estimate 335 + 11; actual Gradle output authoritative). Initial static check failed due to wildcard import in new test; replaced with explicit imports, rerun confirmed expected two asset errors only. The source does not include large binaries; use tools/get-binaries.ps1 and existing build directory.
-
-Next: Slice 28B, actual output-frame reporting (rangeStart) on consumer side; validate post-Sonic sample offsets, repeated buffers, empty output, cancellation and error paths, and do not invent word boundaries. Maintain versionCode 2 until upload confirmation; deliver cumulative source and handover ZIPs. Sister-app pilot remains separate.
-
-Written 26 November 2026. QVoice phases are numbered **Q**, app phases **A**.
-Each phase is one or a few small slices, shipped as its own Play update
-(versionCode +1).
+**Superseded for QVoice itself on 15 December 2026** by
+`../docs/ROADMAP.md` (steps R1–R10). Q1 is done and ships in QVoice 1.1.0;
+Q2 is frozen (D-060); Q3–Q6 became R4–R10, starting with Tamil on the Indic
+Tiny model. The app phases below still describe the sister apps' order.
 
 ## Where QVoice stands
 

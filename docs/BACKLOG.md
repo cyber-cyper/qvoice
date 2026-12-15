@@ -6,8 +6,10 @@ ChatGPT's per-slice backlog (25A–32B3A4W) is in commit `8027f6b`.
 
 ## Now
 
-- **R1, owner: the 1.1.0 phone check**, about 40 minutes:
-  `TESTING.md`, "1.1.0 release acceptance". Paste back anything that fails.
+- **R1, owner: the 1.1.0 phone check: passed** (15 Dec 2026). Commit
+  `f85ea6c` built, tested and installed on the M31 from GitHub with the new
+  block; the owner reports the checks fine. GitHub's build (unit tests,
+  release build with R8, lint) green.
 - **R2, owner: upload 1.1.0 (versionCode 3) to Play** once R1 passes (or
   its fixes do): `../store/RELEASE.md`, plus the two extra steps in
   `TESTING.md` (privacy page, What's new).

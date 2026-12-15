@@ -64,6 +64,7 @@ class ArchiveInstaller(
         if (actual != d.sha256) {
             throw InstallException(Failure.CHECKSUM, "${entry.id}: sha256 $actual, expected ${d.sha256}")
         }
+        checkCancelled(isCancelled)
         if (entry.manifest.espeakData == EspeakData.SHARED) {
             try {
                 prepareSharedData()
@@ -72,6 +73,7 @@ class ArchiveInstaller(
             }
         }
         synchronized(paths.installLock) {
+            checkCancelled(isCancelled)
             val needed = entry.installedSize + SPACE_MARGIN
             paths.filesDir.mkdirs()
             if (freeBytes(paths.filesDir) < needed) {
@@ -91,13 +93,17 @@ class ArchiveInstaller(
                         TarExtractor.extractTarBz2(input, staging, d.root, skip, cap, isCancelled)
                     }
                 }
-                val missing = entry.manifest.requiredFiles().filterNot { File(staging, it).exists() }
-                if (missing.isNotEmpty()) {
-                    throw InstallException(Failure.CORRUPT, "${entry.id}: archive lacks ${missing.joinToString()}")
+                checkCancelled(isCancelled)
+                VoiceIntegrity.problem(staging, entry.manifest, checkReceipt = false)?.let {
+                    throw InstallException(Failure.CORRUPT, "${entry.id}: $it")
                 }
                 val manifest = entry.manifest.copy(sourceUrl = d.url, sourceSha256 = d.sha256)
+                VoiceIntegrity.record(staging, manifest)
                 // Manifest last: its presence is what marks the install complete.
                 File(staging, VoiceManifest.FILE_NAME).writeText(VoiceManifestJson.toJson(manifest))
+                // Last cancellation boundary. Once the swap begins, finish the
+                // local transaction even if the scheduler stops the job.
+                checkCancelled(isCancelled)
                 swapIntoPlace(staging, paths.voiceDir(entry.id), paths.stagingRoot)
                 return manifest
             } catch (e: InstallException) {
@@ -112,6 +118,10 @@ class ArchiveInstaller(
                 throw InstallException(Failure.CORRUPT, "${entry.id}: ${e.message}", e)
             }
         }
+    }
+
+    private fun checkCancelled(isCancelled: () -> Boolean) {
+        if (isCancelled()) throw InstallException(Failure.CANCELLED, "cancelled")
     }
 
     private fun sha256(file: File, total: Long, progress: Progress, isCancelled: () -> Boolean): String {

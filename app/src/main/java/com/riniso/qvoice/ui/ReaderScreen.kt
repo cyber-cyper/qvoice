@@ -6,6 +6,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -63,6 +66,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -97,6 +102,7 @@ fun ReaderScreen(
     onDismissNotice: () -> Unit,
     /** Reads a clip marked sensitive after all (the notice's "Read it anyway"). */
     onReadClipboardAnyway: () -> Unit,
+    onConfirmClipboard: () -> Unit,
     onClose: () -> Unit,
     onOpenVoices: () -> Unit,
     /** The voices for a language, the one reading it marked (VoiceRow.listFor). */
@@ -153,6 +159,8 @@ fun ReaderScreen(
                     reader.load(text, play = true)
                 },
                 onReadClipboardAnyway = onReadClipboardAnyway,
+                onConfirmClipboard = onConfirmClipboard,
+                onDismissNotice = onDismissNotice,
                 onBackToPrevious = cleared?.let { previous ->
                     {
                         reader.restore(previous.paragraphs, previous.index, previous.sentence, previous.truncated)
@@ -161,7 +169,7 @@ fun ReaderScreen(
                 },
             )
         } else {
-            Paragraphs(state, notice, onDismissNotice, onReadClipboardAnyway, padding, reader, onOpenVoices, textScale)
+            Paragraphs(state, notice, onDismissNotice, onReadClipboardAnyway, onConfirmClipboard, padding, reader, onOpenVoices, textScale)
         }
     }
 }
@@ -172,6 +180,7 @@ private fun Paragraphs(
     notice: ShareNotice?,
     onDismissNotice: () -> Unit,
     onReadClipboardAnyway: () -> Unit,
+    onConfirmClipboard: () -> Unit,
     padding: PaddingValues,
     reader: ReadAloud,
     onOpenVoices: () -> Unit,
@@ -225,7 +234,7 @@ private fun Paragraphs(
         ) {
             // Always NOTICE_ROWS items before the paragraphs, so scrolling to a
             // paragraph doesn't depend on whether a notice is showing.
-            item { Notice(state, notice, onDismissNotice, onReadClipboardAnyway, reader, onOpenVoices) }
+            item { Notice(state, notice, onDismissNotice, onReadClipboardAnyway, onConfirmClipboard, reader, onOpenVoices) }
             itemsIndexed(state.paragraphs) { index, paragraph ->
                 val current = index == state.index && state.status != ReadAloud.Status.FINISHED
                 val ranges = remember(paragraph) { ReaderText.sentenceRanges(paragraph) }
@@ -264,12 +273,14 @@ private fun Paragraphs(
 }
 
 /** Why a share wasn't read, why reading stopped, or what to know, above the text; empty when all is well. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Notice(
     state: ReadAloud.State,
     share: ShareNotice?,
     onDismissShare: () -> Unit,
     onReadClipboardAnyway: () -> Unit,
+    onConfirmClipboard: () -> Unit,
     reader: ReadAloud,
     onOpenVoices: () -> Unit,
 ) {
@@ -282,8 +293,12 @@ private fun Notice(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
             ) {
                 Column(Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 4.dp)) {
-                    Text(shareMessage(share, inPasteBox = false), style = MaterialTheme.typography.bodyMedium)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(shareMessage(share, inPasteBox = false), style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        if (share == ShareNotice.CLIPBOARD_CONFIRM) {
+                            TextButton(onClick = onConfirmClipboard) { Text(stringResource(R.string.action_confirm_clipboard)) }
+                        }
                         if (share == ShareNotice.CLIPBOARD_SENSITIVE) {
                             TextButton(onClick = onReadClipboardAnyway) { Text(stringResource(R.string.action_read_anyway)) }
                         }
@@ -306,8 +321,9 @@ private fun Notice(
                         ReadAloud.Problem.AUDIO_BUSY -> stringResource(R.string.reader_problem_audio)
                         null -> stringResource(R.string.reader_truncated, NumberFormat.getIntegerInstance().format(ReaderText.MAX_CHARS))
                     }
-                    Text(message, style = MaterialTheme.typography.bodyMedium)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(message, style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         when (problem) {
                             ReadAloud.Problem.NO_VOICE -> {
                                 TextButton(onClick = onOpenVoices) { Text(stringResource(R.string.library_title)) }
@@ -469,6 +485,7 @@ private fun VoiceChoiceRow(row: VoiceRow, onClick: () -> Unit) {
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .selectable(selected = row.isDefault, role = Role.RadioButton, onClick = onClick)
+            .heightIn(min = 48.dp)
             .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -599,6 +616,7 @@ private fun shareMessage(notice: ShareNotice, inPasteBox: Boolean): String = whe
     ShareNotice.LINK_ONLY -> stringResource(R.string.reader_link_only)
     ShareNotice.UNREADABLE_FILE ->
         stringResource(if (inPasteBox) R.string.reader_file_unreadable else R.string.reader_file_unreadable_kept)
+    ShareNotice.CLIPBOARD_CONFIRM -> stringResource(R.string.reader_clipboard_confirm)
     ShareNotice.CLIPBOARD_EMPTY -> stringResource(R.string.reader_clipboard_empty)
     ShareNotice.CLIPBOARD_SENSITIVE -> stringResource(R.string.reader_clipboard_sensitive)
 }
@@ -615,6 +633,9 @@ enum class ShareNotice {
     /** A shared file that couldn't be read, or isn't text. */
     UNREADABLE_FILE,
 
+    /** Public shortcut asks the user before even inspecting the clipboard. */
+    CLIPBOARD_CONFIRM,
+
     /** "Read copied text" with no text on the clipboard. */
     CLIPBOARD_EMPTY,
 
@@ -629,6 +650,8 @@ private fun PasteBox(
     padding: PaddingValues,
     onRead: (String) -> Unit,
     onReadClipboardAnyway: () -> Unit,
+    onConfirmClipboard: () -> Unit,
+    onDismissNotice: () -> Unit,
     /** Brings back the text "Read something else" just put away; null when there is none. */
     onBackToPrevious: (() -> Unit)?,
 ) {
@@ -650,9 +673,13 @@ private fun PasteBox(
                 Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
                     Column(Modifier.padding(16.dp)) {
                         Text(shareMessage(notice, inPasteBox = true))
+                        if (notice == ShareNotice.CLIPBOARD_CONFIRM) {
+                            TextButton(onClick = onConfirmClipboard) { Text(stringResource(R.string.action_confirm_clipboard)) }
+                        }
                         if (notice == ShareNotice.CLIPBOARD_SENSITIVE) {
                             TextButton(onClick = onReadClipboardAnyway) { Text(stringResource(R.string.action_read_anyway)) }
                         }
+                        TextButton(onClick = onDismissNotice) { Text(stringResource(R.string.action_dismiss)) }
                     }
                 }
             }

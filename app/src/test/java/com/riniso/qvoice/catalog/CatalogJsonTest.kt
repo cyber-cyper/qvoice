@@ -30,6 +30,12 @@ class CatalogJsonTest {
 
     private val catalog = CatalogJson.parse(TestFiles.catalogText())
 
+    /** Remote schema must preserve every field of the current bundled catalogue. */
+    @Test
+    fun strictCandidateMatchesBundledParserExactly() {
+        assertEquals(catalog, RemoteCatalogueSchema.parseUntrusted(TestFiles.catalogText().toByteArray()).catalogue)
+    }
+
     @Test
     fun shippedCatalogueParsesAndIsConsistent() {
         assertTrue(catalog.entries.size >= 7)

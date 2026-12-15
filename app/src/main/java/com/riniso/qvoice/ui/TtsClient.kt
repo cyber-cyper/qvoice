@@ -2,6 +2,8 @@ package com.riniso.qvoice.ui
 
 import android.content.Context
 import android.os.Bundle
+import android.media.AudioAttributes
+import com.riniso.qvoice.service.QVoiceTtsService
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import java.util.concurrent.atomic.AtomicInteger
@@ -86,6 +88,24 @@ class TtsClient(context: Context, private val events: Events) {
         return if (tts.speak(text, TextToSpeech.QUEUE_FLUSH, Bundle(), id) == TextToSpeech.SUCCESS) id else null
     }
 
+    /** Preview only: never silently use the previous voice after a failed selection. */
+    internal fun speakPreview(choice: PreviewChoice, id: String, packageName: String): Boolean {
+        if (!isReady) return false
+        val voice = tts.voices?.firstOrNull { it.name == choice.name && !it.isNetworkConnectionRequired &&
+            it.features.contains(packageName + QVoiceTtsService.PREVIEW_FEATURE_SUFFIX) &&
+            it.locale.toLanguageTag().equals(choice.languageTag, ignoreCase = true) }
+            ?: return false
+        if (tts.setVoice(voice) != TextToSpeech.SUCCESS || tts.voice?.name != choice.name) return false
+        if (tts.setSpeechRate(1f) != TextToSpeech.SUCCESS || tts.setPitch(1f) != TextToSpeech.SUCCESS) return false
+        if (tts.setAudioAttributes(AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()) != TextToSpeech.SUCCESS) return false
+        val params = Bundle().apply {
+            putString(packageName + QVoiceTtsService.PARAM_PREVIEW_NAME_SUFFIX, choice.name)
+            putInt(packageName + QVoiceTtsService.PARAM_PREVIEW_VERSION_SUFFIX, choice.version)
+        }
+        return tts.speak(choice.sample, TextToSpeech.QUEUE_FLUSH, params, id) == TextToSpeech.SUCCESS
+    }
+
     fun stop() {
         if (isReady) tts.stop()
     }
@@ -94,9 +114,7 @@ class TtsClient(context: Context, private val events: Events) {
     fun defaultEngine(): String? = runCatching { tts.defaultEngine }.getOrNull()
 
     fun shutdown() {
-        runCatching {
-            tts.stop()
-            tts.shutdown()
-        }
+        runCatching { tts.stop() }
+        runCatching { tts.shutdown() }
     }
 }

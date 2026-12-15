@@ -31,6 +31,8 @@ enum class Problem {
     NETWORK,
     /** The file is no longer on the server (HTTP 404/410): this QVoice's catalogue is out of date. */
     GONE,
+    /** The confirmed catalogue entry changed before enqueue. Ask again. */
+    CATALOGUE_CHANGED,
     /** Shared storage (where downloads land) is missing or unwritable. */
     NO_STORAGE,
     /** The download is not the file the catalogue validated. */
@@ -50,10 +52,14 @@ interface Downloads {
     /** Starts a download into [folder]/[fileName]; returns DownloadManager's id for it. */
     fun enqueue(url: String, fileName: String, title: String, allowMetered: Boolean): Long
 
-    /** Current state of each id DownloadManager still knows (unknown ids are left out). */
+    /**
+     * Current state of each id DownloadManager still knows (unknown ids are left out).
+     * Omission means a successful lookup found no such row. Throw an Exception
+     * if the lookup could not be completed; never return an empty/partial map for that case.
+     */
     fun query(ids: Collection<Long>): Map<Long, DownloadProgress>
 
-    /** Where a finished download's file is. */
+    /** Where a finished download's file is; throw if the lookup itself fails. */
     fun localFile(id: Long): File?
 
     /** Cancels a download, or deletes a finished one's file. */

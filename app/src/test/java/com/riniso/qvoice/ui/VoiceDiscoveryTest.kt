@@ -1,0 +1,34 @@
+package com.riniso.qvoice.ui
+
+import java.util.Locale
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class VoiceDiscoveryTest {
+    private val english = VoiceDiscovery.Entry("kitten", "Kitten Nano", listOf("en-US"), listOf("Rosie", "Apache-2.0"), true, null, 2f)
+    private val multi = VoiceDiscovery.Entry("multi", "Multilingual", listOf("en-GB", "hi-IN"), listOf("Hindi speaker", "Alpha"), false, 200, 1.5f)
+    private val tamil = VoiceDiscovery.Entry("tamil", "Tamil model", listOf("tam-IND"), listOf("VITS"), false, 100, null)
+    private val slow = VoiceDiscovery.Entry("slow", "Slow English", listOf("en"), emptyList(), true, 50, 0.5f)
+    private val all = listOf(english, multi, tamil, slow)
+    private fun select(query: String = "", language: String? = null,
+                       status: VoiceDiscovery.Status = VoiceDiscovery.Status.ALL, fast: Boolean = false,
+                       sort: VoiceDiscovery.Sort = VoiceDiscovery.Sort.DEFAULT,
+                       entries: List<VoiceDiscovery.Entry> = all) =
+        VoiceDiscovery.select(entries, query, language, status, fast, sort, Locale.ENGLISH, 1.5f).map { it.id }
+    @Test fun defaultPreservesCatalogueOrder() { assertEquals(listOf("kitten", "multi", "tamil", "slow"), select()) }
+    @Test fun searchFindsPackNameAndSpeaker() { assertEquals(listOf("kitten"), select("  KITTEN  rosie ")) }
+    @Test fun searchFindsLanguageAndTag() { assertEquals(listOf("multi"), select("hi-IN")); assertEquals(listOf("multi"), select("Hindi")) }
+    @Test fun searchFindsNativeLanguageName() { assertEquals(listOf("tamil"), select("தமிழ்")) }
+    @Test fun searchFindsLicenceAndFamily() { assertEquals(listOf("kitten"), select("apache-2.0")); assertEquals(listOf("tamil"), select("vits")) }
+    @Test fun searchTermsMustAllMatch() { assertEquals(emptyList<String>(), select("kitten Hindi")) }
+    @Test fun languageIncludesRegionalAndLegacyCodes() { assertEquals(listOf("kitten", "multi", "slow"), select(language = "en")); assertEquals(listOf("tamil"), select(language = "ta")) }
+    @Test fun unsupportedLanguageDoesNotFallBack() { assertEquals(emptyList<String>(), select(language = "ml")) }
+    @Test fun installationStatusUsesInstalledFlag() { assertEquals(listOf("kitten", "slow"), select(status = VoiceDiscovery.Status.INSTALLED)); assertEquals(listOf("multi", "tamil"), select(status = VoiceDiscovery.Status.AVAILABLE)) }
+    @Test fun fastFilterExcludesSlowUnknownAndInvalid() { assertEquals(listOf("kitten", "multi"), select(fast = true, entries = all + tamil.copy(id = "bad", speed = Float.POSITIVE_INFINITY))) }
+    @Test fun filtersIntersect() { assertEquals(listOf("multi"), select("Hindi", "en", VoiceDiscovery.Status.AVAILABLE, true)); assertEquals(emptyList<String>(), select("Hindi", "en", VoiceDiscovery.Status.INSTALLED, true)) }
+    @Test fun nameSortIsStable() { assertEquals(listOf("kitten", "multi", "slow", "tamil"), select(sort = VoiceDiscovery.Sort.NAME)); assertEquals(listOf("a", "b"), select(sort = VoiceDiscovery.Sort.NAME, entries = listOf(english.copy(id = "b"), english.copy(id = "a")))) }
+    @Test fun smallestDownloadSortPutsUnknownLast() { assertEquals(listOf("slow", "tamil", "multi", "kitten"), select(sort = VoiceDiscovery.Sort.DOWNLOAD_SIZE)) }
+    @Test fun speedSortPutsUnknownLast() { assertEquals(listOf("kitten", "multi", "slow", "tamil"), select(sort = VoiceDiscovery.Sort.SPEED)) }
+    @Test fun languageChoicesAreDeduplicatedAndSorted() { assertEquals(listOf("en", "hi", "ta"), VoiceDiscovery.languages(all, Locale.ENGLISH)) }
+    @Test fun blankSearchAndEmptyListAreSafe() { assertEquals(select(), select(" \t ")); assertEquals(emptyList<String>(), select(entries = emptyList())) }
+}

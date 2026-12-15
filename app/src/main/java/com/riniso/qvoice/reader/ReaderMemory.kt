@@ -1,6 +1,8 @@
 package com.riniso.qvoice.reader
 
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.util.concurrent.Executor
 
 /**
@@ -20,8 +22,8 @@ import java.util.concurrent.Executor
  * a place can never be applied to another text: if the two don't match (the
  * phone died between the writes), reading resumes at the start.
  *
- * Plain Kotlin and confined to the main thread like ReadAloud; the file work
- * is the [Store]'s.
+ * Plain Kotlin. Startup restore runs on IO before state collection begins;
+ * subsequent calls are confined to the reader's owning thread. Never overlap them.
  */
 class ReaderMemory(
     private val store: Store,
@@ -263,9 +265,12 @@ class FileMemoryStore(private val textFile: File, private val executor: Executor
         try {
             file.parentFile?.mkdirs()
             temp.writeText(content, Charsets.UTF_8)
-            // Not expected to fail on Android's file systems; if it does, the
-            // previous copy stays.
-            if (!temp.renameTo(file)) temp.delete()
+            // Same-directory atomic move replaces existing files on Android
+            // and the usual Windows/Linux JDK providers. File.renameTo may
+            // return false on Windows when the target already exists.
+            // If atomic replacement fails, throw to flush: do not publish the
+            // new place after a failed text write or delete the old target.
+            Files.move(temp.toPath(), file.toPath(), StandardCopyOption.ATOMIC_MOVE)
         } catch (e: Exception) {
             temp.delete()
             throw e

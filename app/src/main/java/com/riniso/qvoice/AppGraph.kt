@@ -7,6 +7,9 @@ import android.util.Log
 import android.view.accessibility.AccessibilityManager
 import com.riniso.qvoice.catalog.Catalog
 import com.riniso.qvoice.catalog.CatalogJson
+import com.riniso.qvoice.catalog.AuthenticatedCatalogueCache
+import com.riniso.qvoice.catalog.CatalogueRefreshCoordinator
+import com.riniso.qvoice.catalog.CatalogueTrustRing
 import com.riniso.qvoice.download.InstallJobService
 import com.riniso.qvoice.download.SharedPrefsLibraryPrefs
 import com.riniso.qvoice.download.SystemDownloads
@@ -24,6 +27,7 @@ import com.riniso.qvoice.reader.ReadAloud
 import com.riniso.qvoice.reader.ReadAloudService
 import com.riniso.qvoice.reader.ReaderLanguage
 import com.riniso.qvoice.reader.ReaderMemory
+import com.riniso.qvoice.reader.ReaderStartup
 import com.riniso.qvoice.reader.SystemPlaybackGuard
 import com.riniso.qvoice.reader.TtsSpeaker
 import com.riniso.qvoice.service.ExposedVoice
@@ -124,6 +128,8 @@ class AppGraph(context: Context) {
 
     /** For main-thread work that lasts as long as the app (see [readAloud]). */
     private val mainScope = MainScope()
+    private val readerStartup = ReaderStartup()
+    val readerReady = readerStartup.ready
 
     /**
      * Read aloud (the reader screen, "Read aloud" in text selections, Share):
@@ -145,13 +151,21 @@ class AppGraph(context: Context) {
             // Counts through deep sleep and never jumps with a clock change.
             clock = SystemClock::elapsedRealtime,
         ).also { reader ->
-            // The last text and place, back after QVoice was closed or the
-            // phone restarted (D-050). Read here, on the main thread, once per
-            // process: a few hundred kilobytes at most, and the reader then
-            // never shows empty first and jumps a moment later. The engine
-            // never pays for it: the TTS service doesn't touch the reader.
-            val memory = readerMemory
-            memory.restore()?.let { reader.restore(it.paragraphs, it.index, it.sentence, it.truncated) }
+            // The first disk read and decoding are off the UI thread. Home and
+            // ReaderActivity gate reader actions until restoration finishes.
+            // ReaderMemory is handed back to Main before its state collector starts.
+            mainScope.launch {
+                var memory: ReaderMemory? = null
+                readerStartup.restore(
+                    load = { readerMemory.also { memory = it }.restore() },
+                    apply = { reader.restore(it.paragraphs, it.index, it.sentence, it.truncated) },
+                    onFailure = { Log.w(TAG, "Reader restore failed", it) },
+                )
+                // If creating the storage object failed, do not retry its
+                // construction on Main. The reader remains usable in memory.
+                val restoredMemory = memory ?: return@launch
+                reader.state.collect(restoredMemory::onState)
+            }
             // Reading on with the screen off or in another app needs the media
             // service: started when reading starts, it then follows the reader
             // by itself until the listening session ends. Dispatchers.Main
@@ -160,7 +174,6 @@ class AppGraph(context: Context) {
             mainScope.launch {
                 reader.state.collect { if (NowPlaying.startsService(it)) ReadAloudService.startIfNeeded(appContext) }
             }
-            mainScope.launch { reader.state.collect(memory::onState) }
         }
     }
 
@@ -180,6 +193,23 @@ class AppGraph(context: Context) {
         ReaderMemory(FileMemoryStore(File(File(appContext.noBackupFilesDir, "reader"), "last.txt"), writer))
     }
 
+    // Shared by live enqueue/install/delete claims and future catalogue admission.
+    private val catalogueOwnerLock = Any()
+
+    /** Process-owned, disabled integration. Never pass a fetch function or publish
+     * remote entries until durable attempt metadata, startup recovery and model
+     * origin review are complete. The existing bundled catalogue remains authoritative. */
+    private val catalogueCoordinator: CatalogueRefreshCoordinator by lazy {
+        val bytes = appContext.assets.open(CatalogJson.ASSET).use { it.readBytes() }
+        val ring = CatalogueTrustRing(emptyList())
+        CatalogueRefreshCoordinator(bytes,
+            AuthenticatedCatalogueCache(File(appContext.noBackupFilesDir, "catalogue"), bytes, ring),
+            catalogueOwnerLock, { library.catalogueInventory() }, fetch = null)
+    }
+
+    /** For a future status-only UI. Call on a worker (first access reads the bundled asset). */
+    internal fun catalogueRefreshStatus(): CatalogueRefreshCoordinator.View = catalogueCoordinator.view()
+
     /**
      * Lazy so the catalogue is first parsed off the main thread (by the
      * start-up refresh below), not in Application.onCreate.
@@ -193,7 +223,8 @@ class AppGraph(context: Context) {
             installer = ArchiveInstaller(paths, prepareSharedData = { bundledVoices.ensureInstalled() }),
             engine = engineHost,
             paths = paths,
-            scheduleInstall = { voiceId -> InstallJobService.schedule(appContext, voiceId) },
+            scheduleInstall = { voiceId, downloadId -> InstallJobService.schedule(appContext, voiceId, downloadId) },
+            lock = catalogueOwnerLock,
         )
     }
 
@@ -235,6 +266,7 @@ class AppGraph(context: Context) {
             }
             // Downloads that finished (or failed) while QVoice wasn't running.
             startupStep("download check") { library.refresh() }
+            startupStep("catalogue ownership") { catalogueCoordinator.initialize() }
         }
     }
 

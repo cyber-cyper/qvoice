@@ -10,15 +10,21 @@
     <string name="status_connecting">Starting the voice engine…</string>
     <string name="status_engine_failed">The voice engine could not start. Restart the app; if it keeps failing, please report it.</string>
     <string name="status_is_default_title">QVoice is your phone\'s voice</string>
-    <string name="status_is_default_body">Apps that read aloud now use QVoice.</string>
+    <string name="status_is_default_body">Apps that follow Android\'s preferred engine can use QVoice for installed languages.</string>
     <string name="action_open_tts_settings">Open text-to-speech settings</string>
     <string name="action_tts_settings_short">Text-to-speech settings</string>
 
     <!-- Home: first-run setup card (shown until QVoice is the preferred engine) -->
     <string name="setup_title">Make QVoice your phone\'s voice</string>
-    <string name="setup_body">Then every app that reads aloud — screen readers, e-book readers, maps — speaks with QVoice, even offline.</string>
+    <string name="setup_body">Apps that use Android\'s preferred engine can speak with QVoice, offline, in the languages you have installed.</string>
     <string name="setup_steps">In the settings that open, tap “Preferred engine” and choose “QVoice Text-to-Speech”.</string>
-    <string name="setup_note">Riniso apps can use QVoice without this step.</string>
+    <string name="setup_note">Optional: try speech below or use the reader without changing your phone\'s preferred engine. Compatible Riniso apps can also choose QVoice directly.</string>
+
+    <string name="status_default_unknown">QVoice is ready, but the preferred engine could not be checked.</string>
+    <string name="voice_not_selected">Not selected for “Try it”</string>
+    <string name="home_quick_title">Read from anywhere</string>
+    <string name="home_quick_body">Add the QVoice tile in Quick Settings, or long-press the QVoice app icon to read copied text. You confirm before QVoice reads the clipboard.</string>
+    <string name="home_quick_help">See setup instructions in Help</string>
 
     <!-- Home: try it -->
     <string name="try_title">Try it</string>
@@ -57,10 +63,43 @@
 
     <!-- Voice library -->
     <string name="library_title">Voices</string>
+    <string name="library_search">Search voices and languages</string>
+    <string name="library_filter_all">All packs</string>
+    <string name="library_filter_installed">Installed</string>
+    <string name="library_filter_available">Not installed</string>
+    <string name="library_filter_fast">Fast on this phone</string>
+    <string name="library_filter_fast_detail">Includes measured or estimated fast packs; packs without a speed estimate are hidden.</string>
+    <string name="library_filter_languages">All languages</string>
+    <string name="library_clear_filters">Clear filters</string>
+    <string name="library_discovery_count">Showing %1$d of %2$d packs</string>
+    <string name="library_discovery_empty">No packs match. Clear filters to see all voices and downloads.</string>
+    <string name="library_sort_label">Sort: %1$s</string>
+    <string name="library_sort_title">Sort packs</string>
+    <string name="library_sort_default">Catalogue order</string>
+    <string name="library_sort_name">Name</string>
+    <string name="library_sort_size">Smallest download</string>
+    <string name="library_sort_speed">Fastest first</string>
+    <string name="library_language_filter">Voices for %1$s</string>
+    <string name="library_language_filter_detail">Includes regional variants and multilingual packs.</string>
+    <string name="library_show_all">Show all voices</string>
+    <string name="library_no_language_matches">No matching voice packs are currently listed. Show all voices to explore the library.</string>
     <string name="library_installed_title">On this phone</string>
     <string name="library_available_title">Available to download</string>
     <string name="library_free_space">%1$s free on this phone</string>
-    <string name="library_empty_catalogue">The voice list could not be read. Please reinstall QVoice.</string>
+    <string name="library_catalogue_status_title">Voice catalogue</string>
+    <string name="library_catalogue_version">Included with QVoice · Version %1$d</string>
+    <plurals name="library_catalogue_packs">
+        <item quantity="one">%1$d downloadable pack listed</item>
+        <item quantity="other">%1$d downloadable packs listed</item>
+    </plurals>
+    <string name="library_catalogue_refresh_disabled">Online catalogue refresh is not available in this version.</string>
+    <string name="library_catalogue_show_details">About offline availability</string>
+    <string name="library_catalogue_hide_details">Hide offline details</string>
+    <string name="library_catalogue_offline_detail">The included voice list can be browsed without internet.</string>
+    <string name="library_catalogue_download_detail">Ready-to-use voices on this phone speak offline; downloading or updating a voice needs an internet connection.</string>
+    <string name="library_catalogue_updates_detail">New catalogue entries arrive with QVoice app updates for now. This screen does not check for online catalogue updates.</string>
+    <string name="library_catalogue_unavailable">The included downloadable voice list could not be read. Installed voices may still be usable.</string>
+    <string name="library_catalogue_recovery">Close and reopen QVoice. If the problem continues, check for an app update or contact support. Do not clear app data or uninstall just to recover the voice list.</string>
     <string name="pack_languages_more">%1$s and %2$d more</string>
     <string name="pack_sizes_download">%1$s download · %2$s on your phone</string>
     <string name="pack_size_installed">%1$s on your phone</string>
@@ -80,14 +119,16 @@
     <string name="state_waiting_wifi">Waiting for Wi-Fi…</string>
     <string name="state_retrying">Connection lost; trying again soon…</string>
     <string name="state_verifying">Checking the download…</string>
+    <string name="state_waiting_install">Downloaded; waiting to retry installation…</string>
     <string name="state_installing">Installing… %1$d%%</string>
     <string name="state_deleting">Removing…</string>
     <string name="problem_no_space">Not enough free space. Free up some space and try again.</string>
     <string name="problem_network">The download failed. Check your connection and try again.</string>
+    <string name="problem_catalogue_changed">Voice details changed. Review the current details and try again.</string>
     <string name="problem_gone">This voice is no longer available for download. Update QVoice to get the current list.</string>
     <string name="problem_no_storage">Your phone\'s shared storage isn\'t available right now, so the voice can\'t be downloaded.</string>
     <string name="problem_checksum">The downloaded file was damaged or has changed. Try again.</string>
-    <string name="problem_install">The voice couldn\'t be installed. Try again.</string>
+    <string name="problem_install">The voice couldn\'t be installed or removed. Try again.</string>
     <string name="download_notification_description">QVoice voice download</string>
 
     <!-- Voice library: each voice's speed on this phone (measured, or expected before download) -->
@@ -150,19 +191,19 @@
     <string name="help_q_engine">How do I make apps speak with QVoice?</string>
     <string name="help_a_engine">Make QVoice your phone\'s preferred engine: in Android\'s text-to-speech settings, tap Preferred engine and choose QVoice Text-to-Speech. On Pixel phones they are in Settings › Accessibility › Text-to-speech output; on Samsung phones, Settings › General management › Text-to-speech. Other phones put them in similar places.</string>
     <string name="help_q_read">How do I have any text read aloud?</string>
-    <string name="help_a_read">Select text in any app and choose Read aloud (sometimes under ⋮ in the selection menu), share text or a .txt file to QVoice, or copy text and long-press QVoice\'s icon › Read copied text. The reader goes on with the screen off, remembers where you stopped, and the notification and your headset control it.</string>
+    <string name="help_a_read">Select text in any app and choose Read aloud (sometimes under ⋮ in the selection menu), share text or a .txt file to QVoice, or copy text and long-press QVoice\'s icon › Read copied text, then confirm in the reader. The reader goes on with the screen off, remembers where you stopped, and the notification and your headset control it.</string>
     <string name="help_q_other_app">An app still uses another voice</string>
     <string name="help_a_other_app">Some apps choose their engine themselves: look in that app\'s settings for a text-to-speech or voice option and choose QVoice. Close and reopen the app after changing the preferred engine. QVoice speaks only languages it has voices for.</string>
     <string name="help_q_screen_off">Reading stops when the screen turns off</string>
     <string name="help_a_screen_off">Battery saving is the usual cause. In QVoice\'s app settings, open Battery and choose Unrestricted (on some phones: “Allow background activity” or “Don\'t optimize”). If another app reads with QVoice, do the same for that app.</string>
     <string name="help_q_talkback">Which voice is best with TalkBack?</string>
-    <string name="help_a_talkback">A fast one, so TalkBack answers at once: the built-in voice, or the Piper voices (LJ, Kristin, Norman, John, Cori). Kokoro and Supertonic sound more natural but can take a moment to start on mid-range phones; QVoice shows each voice\'s speed on your phone.</string>
+    <string name="help_a_talkback">Test a fast voice before changing your screen reader engine. Keep a working alternative available. Try the built-in voice, or the Piper voices (LJ, Kristin, Norman, John, Cori). Kokoro and Supertonic sound more natural but can take a moment to start on mid-range phones; QVoice shows each voice\'s speed on your phone.</string>
     <string name="help_q_language">QVoice doesn\'t read my language</string>
     <string name="help_a_language">QVoice speaks the languages of the voices on your phone. In Voices, Supertonic adds 31 languages and Kokoro 8, Hindi among them. For a language QVoice has no voice for yet, keep another engine as the phone\'s preferred engine.</string>
     <string name="help_q_private">Does my text leave my phone?</string>
     <string name="help_a_private">No. Everything QVoice says is made on your phone, and QVoice collects no data. The reader keeps only the last text you opened, on this phone, so you can continue later.</string>
     <string name="help_q_clipboard">Why does Android say QVoice pasted from the clipboard?</string>
-    <string name="help_a_clipboard">Android shows that whenever an app reads the clipboard. QVoice reads it only when you tap Paste in the reader or use Read copied text.</string>
+    <string name="help_a_clipboard">Android shows that whenever an app reads the clipboard. QVoice reads it only when you tap Paste in the reader or confirm Read copied text.</string>
     <string name="help_q_storage">How do I free up storage?</string>
     <string name="help_a_storage">Delete voices you don\'t use: Voices › the voice › Delete. The built-in voice is part of the app.</string>
     <string name="help_more_title">Still stuck?</string>
@@ -174,11 +215,14 @@
 
     <!-- Read aloud: the reader screen, "Read aloud" in text selections, Share. -->
     <string name="reader_action">Read aloud</string>
+    <string name="reader_restoring">Restoring reader…</string>
     <string name="reader_title">Read aloud</string>
     <string name="reader_text_label">Text to read</string>
     <string name="reader_tip">Anywhere on your phone: select text and choose Read aloud, or share text to QVoice.</string>
     <string name="reader_link_only">QVoice reads text, not web pages. On the page, select the text and choose Read aloud.</string>
     <string name="reader_file_unreadable">QVoice couldn\'t read that file. It reads plain text files (.txt); from other documents, select the text and choose Read aloud, or paste it here.</string>
+    <string name="reader_clipboard_confirm">Read the text currently copied to your clipboard aloud?</string>
+    <string name="action_confirm_clipboard">Read copied text</string>
     <string name="reader_clipboard_empty">There\'s no text on the clipboard. Copy some text, then try again.</string>
     <string name="reader_clipboard_sensitive">The copied text is marked as private, like a password, so QVoice didn\'t read it out.</string>
     <string name="action_read_anyway">Read it anyway</string>
@@ -220,6 +264,10 @@
     <string name="home_read_paused">Paused · paragraph %1$d of %2$d</string>
     <string name="home_read_ready">Paragraph %1$d of %2$d</string>
 
+    <string name="tile_read_clipboard">QVoice: Read copied text</string>
+    <string name="help_q_quick_tile">How do I read copied text from Quick Settings?</string>
+    <string name="help_a_quick_tile">Swipe down twice from the top of the screen and open Edit (the pencil or menu). Find QVoice: Read copied text, add it to your active tiles, and save if asked. Copy some text, tap the tile, unlock if needed, then confirm Read copied text in the reader. The tile never reads automatically. Tile editing varies by phone.</string>
+
     <!-- Launcher shortcuts (long-press the icon). Short labels: 10 characters at most. -->
     <string name="shortcut_read_short">Read aloud</string>
     <string name="shortcut_read_long">Read text aloud</string>
@@ -255,4 +303,16 @@
         <item quantity="one">%1$d voice</item>
         <item quantity="other">%1$d voices</item>
     </plurals>
+    <string name="preview_before_download_unavailable">No verified pre-download sample. Install the voice to preview supported speakers offline.</string>
+    <string name="preview_open">Preview installed speakers</string>
+    <string name="preview_title">Preview: %1$s</string>
+    <string name="preview_detail">Listen to a short sample offline. This does not change your preferred voice. Stop any ongoing reading first.</string>
+    <string name="preview_search">Find speaker or language</string>
+    <string name="preview_play_named">Play sample: %1$s</string>
+    <string name="preview_connecting">Connecting for %1$s…</string>
+    <string name="preview_waiting">Preparing %1$s…</string>
+    <string name="preview_playing">Playing %1$s</string>
+    <string name="preview_failed">Could not preview %1$s. Stop any ongoing reading, check the voice is installed and try again.</string>
+    <string name="preview_unavailable">No installed speaker with a supported sample is available.</string>
+    <string name="preview_no_matches">No matching speakers or languages.</string>
 </resources>

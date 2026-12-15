@@ -12,6 +12,17 @@ object SampleTexts {
         "hi" to "नमस्ते, यह क्यूवॉइस की आवाज़ है।",
         "ta" to "வணக்கம், இது க்யூவாய்ஸ் குரல்.",
         "ml" to "നമസ്കാരം, ഇത് ക്യൂവോയ്സ് ശബ്ദമാണ്.",
+        // Native-script samples for future installed Indic voices. These do not
+        // advertise a language or install a model by themselves.
+        "te" to "నమస్కారం! మిమ్మల్ని కలవడం చాలా సంతోషంగా ఉంది.",
+        "kn" to "ನಮಸ್ಕಾರ! ನಿಮ್ಮನ್ನು ಭೇಟಿಯಾಗಲು ಸಂತೋಷವಾಗಿದೆ.",
+        "bn" to "নমস্কার! আপনার সঙ্গে পরিচিত হয়ে ভালো লাগল।",
+        "mr" to "नमस्कार! तुम्हाला भेटून आनंद झाला.",
+        "gu" to "નમસ્તે! તમને મળીને આનંદ થયો.",
+        "pa" to "ਸਤ ਸ੍ਰੀ ਅਕਾਲ! ਤੁਹਾਨੂੰ ਮਿਲ ਕੇ ਖੁਸ਼ੀ ਹੋਈ।",
+        "or" to "ନମସ୍କାର! ଆପଣଙ୍କୁ ଭେଟି ଖୁସି ଲାଗିଲା।",
+        "as" to "নমস্কাৰ! আপোনাক লগ পাই ভাল লাগিল।",
+        "ur" to "السلام علیکم! آپ سے مل کر خوشی ہوئی۔",
         "es" to "Hola, esta es la voz de QVoice.",
         "fr" to "Bonjour, voici la voix de QVoice.",
         "de" to "Hallo, das ist die Stimme von QVoice.",

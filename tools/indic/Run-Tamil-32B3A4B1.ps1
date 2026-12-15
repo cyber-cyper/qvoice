@@ -1,0 +1,69 @@
+param([string]$SherpaAar = 'C:\Users\Public\QVoice-slice02-fix1-src\QVoice\app\libs\sherpa-onnx-1.13.8.aar', [string]$OrtAar, [string]$Bundled, [string]$serial = 'RZ8R81PTYHV')
+$ErrorActionPreference = 'Stop'
+$work = Join-Path $env:USERPROFILE 'QVoice-Tamil-32B1'
+$py = Join-Path $work 'venv\Scripts\python.exe'
+$gradle = 'C:\Users\Public\gradle-9.4.1-all\gradle-9.4.1\bin\gradle.bat'
+$adb = 'C:\Users\Public\sdk\platform-tools\adb.exe'
+$downloads = Join-Path $env:USERPROFILE 'Downloads'
+$zip = Join-Path $PSScriptRoot 'QVoice-slice32B3A4B1-src.zip'
+if (-not $OrtAar) { $OrtAar = Join-Path $downloads 'onnxruntime-android-1.28.2.zip' }
+if (-not $Bundled) { $Bundled = Join-Path (Split-Path -Parent (Split-Path -Parent $SherpaAar)) 'src\main\assets\bundled' }
+$aapt = Get-ChildItem -LiteralPath 'C:\Users\Public\sdk\build-tools' -Directory | Sort-Object Name -Descending | ForEach-Object { Join-Path $_.FullName 'aapt.exe' } | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
+if (-not $aapt) { throw 'Android SDK aapt.exe missing; do not install unverified APK' }
+foreach ($p in @($zip,$py,$gradle,$adb,$SherpaAar,$OrtAar,$Bundled)) { if (-not (Test-Path -LiteralPath $p)) { throw "Missing: $p" } }
+$sourceHash = (Get-Content -LiteralPath (Join-Path $PSScriptRoot 'SOURCE-SHA256.txt') -TotalCount 1).Split(' ')[0]
+if ($sourceHash -notmatch '^[0-9a-fA-F]{64}$' -or (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne $sourceHash) { throw 'Source ZIP hash mismatch' }
+$stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+$source = Join-Path $work "source-32B3A4B1-$stamp"
+if (Test-Path -LiteralPath $source) { throw 'Source destination exists' }
+Expand-Archive -LiteralPath $zip -DestinationPath $source
+$root = Join-Path $source 'QVoice'
+$script = Join-Path $root 'tools\indic\guarded_app_integration.py'
+if (-not (Test-Path -LiteralPath $script -PathType Leaf)) { throw 'Integration script missing' }
+$stage = Join-Path $downloads "QVoice-Integration-Stage-32B3A4B1-$stamp.json"
+$native = Join-Path $downloads "QVoice-Integration-APK-32B3A4B1-$stamp.json"
+$manifest = Join-Path $downloads "QVoice-Integration-Manifest-32B3A4B1-$stamp.txt"
+$report = Join-Path $downloads "QVoice-Integration-Comparison-32B3A4B1-$stamp.json"
+$apk = Join-Path $root 'app\build\outputs\apk\debug\app-debug.apk'
+$pkg = 'com.riniso.qvoice.debug.integration'
+& $py $script stage $root $SherpaAar $OrtAar $Bundled $stage
+if ($LASTEXITCODE -ne 0) { throw 'Private staging failed; upload output' }
+Push-Location -LiteralPath $root
+try {
+    'sdk.dir=C:/Users/Public/sdk' | Set-Content local.properties -Encoding ASCII
+    & $gradle :app:testDebugUnitTest :app:assembleDebug --offline --continue
+    if ($LASTEXITCODE -ne 0) { throw 'Private debug build/tests failed; upload output' }
+} finally { Pop-Location }
+& $py $script check-apk $apk $native
+if ($LASTEXITCODE -ne 0) { throw 'APK audit failed; do not install' }
+$badging = @(& $aapt dump badging $apk)
+if ($LASTEXITCODE -ne 0 -or -not ($badging | Where-Object { $_ -match "^package: name='com\.riniso\.qvoice\.debug\.integration' versionCode='2'" })) { throw 'Unexpected APK package/version; do not install' }
+$permissions = @(& $aapt dump permissions $apk)
+if ($LASTEXITCODE -ne 0 -or ($permissions -match 'android\.permission\.INTERNET')) { throw 'APK has INTERNET permission or permission inspection failed; do not install' }
+@($badging + $permissions) | Set-Content -LiteralPath $manifest -Encoding UTF8
+$verifiedHash = (Get-Content -LiteralPath $native -Raw | ConvertFrom-Json).apk.sha256
+Write-Host 'Private instrumentation-only actual QVoice debug package. No Tamil weights, no INTERNET, no original exported app components enabled. Never distribute.'
+Write-Host 'Disconnect networking on phone and PC. Only com.riniso.qvoice.debug.integration will be installed.'
+if ((Read-Host 'Type RUN to install and execute both private integration tests') -cne 'RUN') { throw 'Cancelled by operator' }
+if ((Get-FileHash -LiteralPath $apk -Algorithm SHA256).Hash -ne $verifiedHash) { throw 'APK changed after verification' }
+$logs = @(); $ErrorActionPreference = 'Continue'
+try {
+    & $adb start-server
+    if ($LASTEXITCODE -ne 0) { throw 'ADB startup failed' }
+    $devices = @(& $adb devices -l); $deviceExit = $LASTEXITCODE; $devices | Write-Host
+    if ($deviceExit -ne 0 -or -not ($devices | Where-Object { $_ -match ('^' + [regex]::Escape($serial) + '\s+device(?:\s|$)') })) { throw 'Target phone unavailable' }
+    & $adb -s $serial install --no-streaming -r $apk
+    if ($LASTEXITCODE -ne 0) { throw 'Private installation failed' }
+    foreach ($order in @('english-first','java-first')) {
+        $log = Join-Path $downloads "QVoice-Integration-Runtime-32B3A4B1-$order-$stamp.txt"
+        & $adb -s $serial shell am force-stop $pkg
+        if ($LASTEXITCODE -ne 0) { throw 'Unable to stop private package' }
+        & $adb -s $serial shell am instrument -w -e order $order "$pkg/com.riniso.qvoice.integrationcheck.RuntimeInstrumentation" 2>&1 | Tee-Object -FilePath $log
+        $code = $LASTEXITCODE
+        if ($code -ne 0 -or -not (Select-String -LiteralPath $log -Pattern '^QVOICE_INTEGRATION_COMPLETED$' -Quiet)) { throw "Integration failed; upload $log and available reports" }
+        $logs += $log
+    }
+    & $py $script compare $logs[0] $logs[1] $report
+    if ($LASTEXITCODE -ne 0) { throw 'Integration comparison failed; upload reports' }
+    Write-Host 'Upload all six QVoice-Integration-*32B3A4B1* files and console output.'
+} finally { $ErrorActionPreference = 'Stop' }

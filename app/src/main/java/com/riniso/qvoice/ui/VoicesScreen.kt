@@ -5,15 +5,19 @@ import android.text.format.Formatter
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -23,6 +27,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -32,12 +38,20 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -55,6 +69,7 @@ import com.riniso.qvoice.service.SpeechStats
 import com.riniso.qvoice.service.TtsLocales
 import com.riniso.qvoice.voices.ArchiveInstaller
 import com.riniso.qvoice.voices.VoiceManifest
+import java.util.Locale
 
 /**
  * The voice library: voices on the phone (with Delete), voices to download
@@ -63,16 +78,72 @@ import com.riniso.qvoice.voices.VoiceManifest
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun VoicesScreen(onBack: () -> Unit, vm: VoicesViewModel = viewModel()) {
+fun VoicesScreen(
+    onBack: () -> Unit,
+    languageFilter: String? = null,
+    onClearLanguage: () -> Unit = {},
+    vm: VoicesViewModel = viewModel(),
+) {
     val items by vm.items.collectAsStateWithLifecycle()
     val dialog by vm.dialog.collectAsStateWithLifecycle()
+    var previewPackId by remember { mutableStateOf<String?>(null) }
+    val previewState by vm.preview.state.collectAsStateWithLifecycle()
+    val previewItem = items.firstOrNull { it.id == previewPackId && it.state is PackState.Installed }
+    LaunchedEffect(previewItem) {
+        if (previewItem == null) {
+            vm.preview.stop()
+            previewPackId = null
+        } else {
+            val active = vm.preview.state.value.choice
+            if (active != null && previewItem.installed?.let { PreviewChoice.list(it).contains(active) } != true) vm.preview.stop()
+        }
+    }
     val free by vm.freeSpace.collectAsStateWithLifecycle()
     val speeds by vm.speeds.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val locale = LocalConfiguration.current.locales[0] ?: Locale.ENGLISH
+    // Local controls are saveable but a new externally requested language starts a fresh search.
+    var query by rememberSaveable(languageFilter) { mutableStateOf("") }
+    var localLanguage by rememberSaveable(languageFilter) { mutableStateOf<String?>(null) }
+    var status by rememberSaveable(languageFilter) { mutableStateOf(VoiceDiscovery.Status.ALL) }
+    var fastOnly by rememberSaveable(languageFilter) { mutableStateOf(false) }
+    var sort by rememberSaveable(languageFilter) { mutableStateOf(VoiceDiscovery.Sort.DEFAULT) }
+    val language = languageFilter ?: localLanguage
+    val entries = remember(items, speeds) {
+        items.map { item ->
+            val manifest = item.manifest
+            VoiceDiscovery.Entry(
+                id = item.id, name = manifest.displayName, languages = manifest.languages,
+                searchFields = listOfNotNull(manifest.family.key, manifest.license.name, item.entry?.summary) +
+                    manifest.speakers.flatMap { listOf(it.displayName, it.key) },
+                installed = item.installed != null, downloadBytes = item.entry?.download?.size,
+                speed = speeds[item.id]?.factor,
+            )
+        }
+    }
+    val languages = remember(entries, locale) { VoiceDiscovery.languages(entries, locale) }
+    val visibleIds = remember(entries, query, language, status, fastOnly, sort, locale) {
+        VoiceDiscovery.select(entries, query, language, status, fastOnly, sort, locale, SpeedEstimate.FAST_AT).map { it.id }
+    }
+    val visible = remember(items, visibleIds) {
+        val byId = items.associateBy { it.id }
+        visibleIds.mapNotNull { byId[it] }
+    }
+    val clearFilters: () -> Unit = {
+        query = ""
+        localLanguage = null
+        status = VoiceDiscovery.Status.ALL
+        fastOnly = false
+        sort = VoiceDiscovery.Sort.DEFAULT
+        if (languageFilter != null) onClearLanguage()
+    }
+    val listState = rememberLazyListState()
+    // A different request should start at the filter banner, not the old scroll position.
+    LaunchedEffect(languageFilter) { listState.scrollToItem(0) }
     // Poll DownloadManager only while this screen is visible.
     LifecycleResumeEffect(Unit) {
         vm.startPolling()
-        onPauseOrDispose { vm.stopPolling() }
+        onPauseOrDispose { vm.stopPolling(); previewPackId = null }
     }
 
     Scaffold(
@@ -87,14 +158,47 @@ fun VoicesScreen(onBack: () -> Unit, vm: VoicesViewModel = viewModel()) {
             )
         },
     ) { padding ->
-        val installed = items.filter { it.installed != null }
-        val available = items.filter { it.installed == null }
+        val installed = visible.filter { it.installed != null }
+        val available = visible.filter { it.installed == null }
         BoxWithConstraints(Modifier.fillMaxSize()) {
             LazyColumn(
+                state = listState,
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = readablePadding(padding, top = 8.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                if (languageFilter != null) {
+                    item {
+                        ElevatedCard(Modifier.fillMaxWidth()) {
+                            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text(
+                                    stringResource(R.string.library_language_filter, TtsLocales.localeFor(languageFilter).displayLanguage),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    modifier = Modifier.semantics { heading() },
+                                )
+                                Text(stringResource(R.string.library_language_filter_detail), style = MaterialTheme.typography.bodySmall)
+                                OutlinedButton(onClick = onClearLanguage) {
+                                    Text(stringResource(R.string.library_show_all))
+                                }
+                            }
+                        }
+                    }
+                }
+                item {
+                    DiscoveryControls(
+                        query = query, onQuery = { query = it.take(VoiceDiscovery.MAX_QUERY) },
+                        status = status, onStatus = { status = it }, fastOnly = fastOnly,
+                        onFastOnly = { fastOnly = it }, sort = sort, onSort = { sort = it },
+                        language = localLanguage, languages = languages, locale = locale,
+                        onLanguage = { localLanguage = it }, externalLanguage = languageFilter != null,
+                        count = visible.size, total = items.size, onClear = clearFilters,
+                    )
+                }
+                if (visible.isEmpty() && items.isNotEmpty()) {
+                    item {
+                        Text(stringResource(if (languageFilter != null && entries.none { VoiceLibraryLanguage.matches(languageFilter, it.languages) }) R.string.library_no_language_matches else R.string.library_discovery_empty), modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                    }
+                }
                 if (free > 0) {
                     item {
                         Text(
@@ -104,23 +208,149 @@ fun VoicesScreen(onBack: () -> Unit, vm: VoicesViewModel = viewModel()) {
                         )
                     }
                 }
-                if (vm.catalogueMissing) {
-                    item { Text(stringResource(R.string.library_empty_catalogue), color = MaterialTheme.colorScheme.error) }
-                }
+                item { BundledCatalogueCard(vm.catalogueStatus) }
                 if (installed.isNotEmpty()) {
                     item { SectionTitle(stringResource(R.string.library_installed_title)) }
-                    items(installed, key = { it.id }) { item -> PackCard(item, speeds[item.id], vm) }
+                    items(installed, key = { it.id }) { item -> PackCard(item, speeds[item.id], vm, onPreview = { previewPackId = item.id }) }
                 }
                 if (available.isNotEmpty()) {
                     item { SectionTitle(stringResource(R.string.library_available_title)) }
-                    items(available, key = { it.id }) { item -> PackCard(item, speeds[item.id], vm) }
+                    items(available, key = { it.id }) { item -> PackCard(item, speeds[item.id], vm, onPreview = { previewPackId = item.id }) }
                 }
             }
         }
     }
 
+    previewItem?.installed?.let { voice ->
+        InstalledPreviewDialog(voice.manifest.displayName, remember(voice) { PreviewChoice.list(voice) },
+            previewState, vm.preview::start, vm.preview::stop,
+            onClose = { vm.preview.stop(); previewPackId = null })
+    }
     dialog?.let { VoicesDialogs(it, vm) }
 }
+
+/** Status only: production remote refresh is intentionally unavailable. No network action. */
+@Composable
+private fun BundledCatalogueCard(status: BundledCatalogueStatus) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    ElevatedCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(stringResource(R.string.library_catalogue_status_title),
+                style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+            val version = status.version
+            if (version == null) {
+                Text(stringResource(R.string.library_catalogue_unavailable), color = MaterialTheme.colorScheme.error)
+                Text(stringResource(R.string.library_catalogue_recovery), style = MaterialTheme.typography.bodySmall)
+            } else {
+                Text(stringResource(R.string.library_catalogue_version, version),
+                    style = MaterialTheme.typography.bodyMedium)
+                Text(pluralStringResource(R.plurals.library_catalogue_packs, status.packCount, status.packCount),
+                    style = MaterialTheme.typography.bodySmall)
+            }
+            Text(stringResource(R.string.library_catalogue_refresh_disabled),
+                style = MaterialTheme.typography.bodySmall)
+            TextButton(onClick = { expanded = !expanded }) {
+                Text(stringResource(if (expanded) R.string.library_catalogue_hide_details else R.string.library_catalogue_show_details))
+            }
+            if (expanded) {
+                if (!status.unavailable) {
+                    Text(stringResource(R.string.library_catalogue_offline_detail), style = MaterialTheme.typography.bodySmall)
+                }
+                Text(stringResource(R.string.library_catalogue_download_detail), style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.library_catalogue_updates_detail), style = MaterialTheme.typography.bodySmall)
+            }
+        }
+    }
+}
+
+/** Controls affect the displayed list only; no downloads or voice settings are changed. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun DiscoveryControls(
+    query: String, onQuery: (String) -> Unit,
+    status: VoiceDiscovery.Status, onStatus: (VoiceDiscovery.Status) -> Unit,
+    fastOnly: Boolean, onFastOnly: (Boolean) -> Unit,
+    sort: VoiceDiscovery.Sort, onSort: (VoiceDiscovery.Sort) -> Unit,
+    language: String?, languages: List<String>, locale: Locale, onLanguage: (String?) -> Unit,
+    externalLanguage: Boolean, count: Int, total: Int, onClear: () -> Unit,
+) {
+    var choosingLanguage by remember { mutableStateOf(false) }
+    var choosingSort by remember { mutableStateOf(false) }
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        OutlinedTextField(
+            value = query, onValueChange = onQuery, singleLine = true,
+            label = { Text(stringResource(R.string.library_search)) },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            VoiceDiscovery.Status.entries.forEach { option ->
+                FilterChip(selected = status == option, onClick = { onStatus(option) }, label = {
+                    Text(stringResource(when (option) {
+                        VoiceDiscovery.Status.ALL -> R.string.library_filter_all
+                        VoiceDiscovery.Status.INSTALLED -> R.string.library_filter_installed
+                        VoiceDiscovery.Status.AVAILABLE -> R.string.library_filter_available
+                    }))
+                })
+            }
+            FilterChip(selected = fastOnly, onClick = { onFastOnly(!fastOnly) }, label = {
+                Text(stringResource(R.string.library_filter_fast))
+            })
+        }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (!externalLanguage) {
+                OutlinedButton(onClick = { choosingLanguage = true }) {
+                    Text(language?.let { VoiceDiscovery.languageLabel(it, locale) } ?: stringResource(R.string.library_filter_languages))
+                }
+            }
+            OutlinedButton(onClick = { choosingSort = true }) {
+                Text(stringResource(R.string.library_sort_label, discoverySortLabel(sort)))
+            }
+            TextButton(onClick = onClear) { Text(stringResource(R.string.library_clear_filters)) }
+        }
+        Text(stringResource(R.string.library_discovery_count, count, total), style = MaterialTheme.typography.bodySmall)
+        if (fastOnly) Text(stringResource(R.string.library_filter_fast_detail), style = MaterialTheme.typography.bodySmall)
+    }
+    if (choosingLanguage && !externalLanguage) {
+        AlertDialog(
+            onDismissRequest = { choosingLanguage = false },
+            title = { Text(stringResource(R.string.library_filter_languages)) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    (listOf<String?>(null) + languages).forEach { option ->
+                        FilterChip(selected = language == option,
+                            onClick = { onLanguage(option); choosingLanguage = false },
+                            label = { Text(option?.let { VoiceDiscovery.languageLabel(it, locale) } ?: stringResource(R.string.library_filter_languages)) })
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { choosingLanguage = false }) { Text(stringResource(R.string.action_cancel)) } },
+        )
+    }
+    if (choosingSort) {
+        AlertDialog(
+            onDismissRequest = { choosingSort = false },
+            title = { Text(stringResource(R.string.library_sort_title)) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    VoiceDiscovery.Sort.entries.forEach { option ->
+                        FilterChip(selected = sort == option,
+                            onClick = { onSort(option); choosingSort = false },
+                            label = { Text(discoverySortLabel(option)) })
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { choosingSort = false }) { Text(stringResource(R.string.action_cancel)) } },
+        )
+    }
+}
+
+@Composable
+private fun discoverySortLabel(sort: VoiceDiscovery.Sort): String = stringResource(when (sort) {
+    VoiceDiscovery.Sort.DEFAULT -> R.string.library_sort_default
+    VoiceDiscovery.Sort.NAME -> R.string.library_sort_name
+    VoiceDiscovery.Sort.DOWNLOAD_SIZE -> R.string.library_sort_size
+    VoiceDiscovery.Sort.SPEED -> R.string.library_sort_speed
+})
 
 @Composable
 private fun SectionTitle(text: String) {
@@ -128,7 +358,7 @@ private fun SectionTitle(text: String) {
 }
 
 @Composable
-private fun PackCard(item: PackItem, speed: SpeedEstimate?, vm: VoicesViewModel) {
+private fun PackCard(item: PackItem, speed: SpeedEstimate?, vm: VoicesViewModel, onPreview: () -> Unit) {
     val context = LocalContext.current
     val m = item.manifest
     ElevatedCard(Modifier.fillMaxWidth()) {
@@ -153,6 +383,15 @@ private fun PackCard(item: PackItem, speed: SpeedEstimate?, vm: VoicesViewModel)
             }
             speed?.let { SpeedLine(it) }
             PackStateRow(item, vm)
+            if (item.state is PackState.Installed && item.installed != null) {
+                OutlinedButton(onClick = onPreview) { Text(stringResource(R.string.preview_open)) }
+            } else if (item.state is PackState.Available && item.entry != null && item.installed == null) {
+                Text(
+                    stringResource(R.string.preview_before_download_unavailable),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             TextButton(onClick = { vm.onShowLicence(item) }, contentPadding = PaddingValues(horizontal = 0.dp)) {
                 Text(stringResource(R.string.action_licence, m.license.name))
             }
@@ -184,6 +423,7 @@ private fun SpeedLine(speed: SpeedEstimate) {
     Text(text, style = MaterialTheme.typography.bodySmall, color = color)
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PackStateRow(item: PackItem, vm: VoicesViewModel) {
     val context = LocalContext.current
@@ -212,6 +452,13 @@ private fun PackStateRow(item: PackItem, vm: VoicesViewModel) {
             }
         }
 
+        PackState.WaitingToInstall -> {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.state_waiting_install), style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                TextButton(onClick = { vm.onCancel(item) }) { Text(stringResource(R.string.action_cancel)) }
+            }
+        }
+
         is PackState.Installing -> {
             // Can't be cancelled: it is short, and stopping mid-way gains nothing.
             LinearProgressIndicator(progress = { state.fraction }, modifier = Modifier.fillMaxWidth())
@@ -225,9 +472,8 @@ private fun PackStateRow(item: PackItem, vm: VoicesViewModel) {
             )
         }
 
-        is PackState.Installed -> Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
+        is PackState.Installed -> Column(
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(
                 stringResource(
@@ -239,19 +485,23 @@ private fun PackStateRow(item: PackItem, vm: VoicesViewModel) {
                 ),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.weight(1f),
             )
-            if (state.updateAvailable) {
-                Button(onClick = { vm.onDownload(item) }) { Text(stringResource(R.string.action_update)) }
-            }
-            if (!item.bundled) {
-                OutlinedButton(onClick = { vm.onDelete(item) }) { Text(stringResource(R.string.action_delete)) }
+            if (state.updateAvailable || !item.bundled) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (state.updateAvailable) {
+                        Button(onClick = { vm.onDownload(item) }) { Text(stringResource(R.string.action_update)) }
+                    }
+                    if (!item.bundled) {
+                        OutlinedButton(onClick = { vm.onDelete(item) }) { Text(stringResource(R.string.action_delete)) }
+                    }
+                }
             }
         }
 
         is PackState.Failed -> {
-            Text(problemText(state.problem), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(problemText(state.problem), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 if (item.entry != null) {
                     Button(onClick = { vm.onDownload(item) }) { Text(stringResource(R.string.action_retry)) }
                 }
@@ -369,6 +619,7 @@ private fun problemText(problem: Problem): String = stringResource(
         Problem.NO_SPACE -> R.string.problem_no_space
         Problem.NETWORK -> R.string.problem_network
         Problem.GONE -> R.string.problem_gone
+        Problem.CATALOGUE_CHANGED -> R.string.problem_catalogue_changed
         Problem.NO_STORAGE -> R.string.problem_no_storage
         Problem.CHECKSUM -> R.string.problem_checksum
         Problem.INSTALL -> R.string.problem_install
@@ -390,3 +641,64 @@ private fun languageSummary(m: VoiceManifest): String {
 }
 
 private fun size(context: Context, bytes: Long): String = Formatter.formatShortFileSize(context, bytes)
+
+
+@Composable
+private fun InstalledPreviewDialog(
+    title: String, choices: List<PreviewChoice>, state: InstalledPreview.State,
+    onPlay: (PreviewChoice) -> Unit, onStop: () -> Unit, onClose: () -> Unit,
+) {
+    var query by remember { mutableStateOf("") }
+    val shown = remember(choices, query) {
+        choices.filter { choice ->
+            val language = TtsLocales.localeFor(choice.languageTag)
+            listOf(choice.label, choice.languageTag, language.displayName, language.getDisplayName(language))
+                .any { it.contains(query.trim(), ignoreCase = true) }
+        }
+    }
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text(stringResource(R.string.preview_title, title)) },
+        text = {
+            LazyColumn(Modifier.fillMaxWidth().heightIn(max = 420.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                item { Text(stringResource(R.string.preview_detail), style = MaterialTheme.typography.bodySmall) }
+                if (choices.isNotEmpty()) {
+                    item {
+                        OutlinedTextField(query, { query = it.take(100) }, singleLine = true,
+                            label = { Text(stringResource(R.string.preview_search)) }, modifier = Modifier.fillMaxWidth())
+                    }
+                }
+                val active = state.choice
+                if (active != null) {
+                    item {
+                        val status = when (state.phase) {
+                            InstalledPreview.Phase.CONNECTING -> R.string.preview_connecting
+                            InstalledPreview.Phase.WAITING -> R.string.preview_waiting
+                            InstalledPreview.Phase.PLAYING -> R.string.preview_playing
+                            InstalledPreview.Phase.FAILED -> R.string.preview_failed
+                            InstalledPreview.Phase.IDLE -> R.string.preview_waiting
+                        }
+                        Column {
+                            Text(stringResource(status, active.label), modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                            if (state.phase != InstalledPreview.Phase.FAILED) {
+                                Text(active.sample, style = MaterialTheme.typography.bodySmall)
+                                OutlinedButton(onClick = onStop) { Text(stringResource(R.string.action_stop)) }
+                            }
+                        }
+                    }
+                }
+                if (shown.isEmpty()) item { Text(stringResource(if (choices.isEmpty()) R.string.preview_unavailable else R.string.preview_no_matches)) }
+                items(shown, key = { it.name }) { choice ->
+                    Column {
+                        Text(choice.label, style = MaterialTheme.typography.titleSmall)
+                        Text(TtsLocales.localeFor(choice.languageTag).displayName, style = MaterialTheme.typography.bodySmall)
+                        TextButton(onClick = { onPlay(choice) }, enabled = active != choice || state.phase == InstalledPreview.Phase.FAILED) {
+                            Text(stringResource(R.string.preview_play_named, choice.label))
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.action_close)) } },
+    )
+}

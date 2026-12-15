@@ -83,10 +83,12 @@ engine (a decision taken in October 2026).
 
 - No Indian-language voices other than Hindi (Kokoro and Supertonic, which
   are slow on mid-range phones).
-- No API beyond Android's TextToSpeech. **"Open the library for language X"**
-  has a fixed contract: `ACTION_INSTALL_TTS_DATA` plus the extra
-  `com.riniso.qvoice.extra.LANGUAGE` (BCP-47). The helper already sends it;
-  QVoice will honour it from roadmap Q1. Until then the full library opens.
+- No custom speech API beyond Android's TextToSpeech. Since Slice 27,
+  **"Open the library for language X"** honours `ACTION_INSTALL_TTS_DATA`
+  plus `com.riniso.qvoice.extra.LANGUAGE` (BCP-47). The display filter covers
+  the primary language (including regional variants and multilingual packs);
+  Show all voices clears it. Invalid/absent input opens the full library.
+  A match is not a guarantee that an individual speaker is installed or usable.
 - **Before the first unlock after a restart, QVoice can't run** (it isn't
   direct-boot aware, like most apps). Alarms then speak with the phone's
   voice, or play audio the app rendered earlier into device-protected

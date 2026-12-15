@@ -1,13 +1,15 @@
 package com.riniso.qvoice.voices
 
 import java.io.File
+import java.io.IOException
+import java.util.UUID
 
 /**
  * Every on-disk location QVoice uses, in one place.
  *
  * All of it lives under the app's private `filesDir` so that staging folders
- * and final folders sit on the same filesystem: installs are made atomic by
- * `File.renameTo`, which only works within one filesystem.
+ * and final folders sit on the same filesystem. Individual renames are atomic;
+ * the two-rename replacement is recoverable, not a single atomic operation.
  *
  * ```
  * files/
@@ -16,7 +18,9 @@ import java.io.File
  *       qvoice-voice.json        written last; no manifest = not installed
  *   shared/espeak-ng-data/       the single espeak-ng data copy (see EspeakData.SHARED)
  *       .qvoice-data-version     marker naming which data build is present
- *   staging/                     half-written installs; wiped on start-up
+ *   voices/.qvoice-rollback-<id>   previous voice during a replacement
+ *   shared/.qvoice-rollback-espeak-ng-data  previous shared data
+ *   staging/                     disposable installs/trash; wiped on start-up
  * ```
  */
 class QVoicePaths(val filesDir: File) {
@@ -47,36 +51,101 @@ class QVoicePaths(val filesDir: File) {
         return dir
     }
 
-    /** Removes leftovers of installs that were interrupted (crash, reboot, kill). */
+    /** Recover interrupted replacements before deleting disposable staging files. */
     fun clearStaging() {
         synchronized(installLock) {
+            var failure: IOException? = null
+            for (parent in listOf(voicesDir, sharedDir)) {
+                for (backup in parent.listFiles().orEmpty()) {
+                    if (!backup.name.startsWith(ROLLBACK_PREFIX)) continue
+                    val name = backup.name.removePrefix(ROLLBACK_PREFIX)
+                    // Only the reserved sibling naming scheme is recoverable.
+                    if (name.isBlank() || name.startsWith(".")) continue
+                    try {
+                        recoverSwap(File(parent, name), stagingRoot)
+                    } catch (e: IOException) {
+                        val previous = failure
+                        if (previous == null) failure = e else previous.addSuppressed(e)
+                    }
+                }
+            }
             stagingRoot.listFiles()?.forEach { it.deleteRecursively() }
+            failure?.let { throw it }
         }
     }
 }
 
+private const val ROLLBACK_PREFIX = ".qvoice-rollback-"
+
+internal fun rollbackDir(target: File): File =
+    File(requireNotNull(target.parentFile), "$ROLLBACK_PREFIX${target.name}")
+
+/** Retire the intact backup by rename before any recursive deletion. A failed
+ * retirement leaves the complete backup available for a later recovery. */
+private fun retireBackup(backup: File, stagingRoot: File, move: (File, File) -> Boolean) {
+    stagingRoot.mkdirs()
+    val trash = File(stagingRoot, "trash-committed-${UUID.randomUUID()}")
+    if (!move(backup, trash)) throw IOException("could not retire rollback ${backup.path}")
+    trash.deleteRecursively() // disposable, even if cleanup is incomplete
+}
+
 /**
- * Replaces [target] with the fully written [staged] folder as close to
- * atomically as a filesystem allows: the old folder is first renamed aside,
- * then the new one renamed into place, then the old one deleted. If the
- * process dies midway, [target] is either the old voice, the new voice, or
- * missing — never a mix — and a missing manifest simply means "reinstall".
+ * Resolve a prior swap under installLock. If publication never completed,
+ * restore the old directory. If it completed, keep the new directory and
+ * retire the old one. A failed rename leaves both existing directories alone.
+ * Call before any deliberate deletion so recovery cannot resurrect it.
  */
-internal fun swapIntoPlace(staged: File, target: File, stagingRoot: File) {
+internal fun recoverSwap(
+    target: File,
+    stagingRoot: File,
+    move: (File, File) -> Boolean = { from, to -> from.renameTo(to) },
+) {
+    val backup = rollbackDir(target)
+    if (!backup.exists()) return
+    if (!target.exists()) {
+        if (!move(backup, target)) throw IOException("could not restore rollback ${backup.path}")
+    } else {
+        retireBackup(backup, stagingRoot, move)
+    }
+}
+
+/**
+ * Replace a fully prepared directory under installLock. Never delete the
+ * active directory as a fallback. The reserved backup is outside staging,
+ * so startup cleanup cannot erase it before recovery. A failed publish
+ * attempts immediate restoration; if that also fails, keep the backup for
+ * the next startup or install. After publication, failed backup retirement
+ * is not an installation failure. This protects process-interruption and
+ * rename failures, not storage corruption or power-loss durability.
+ */
+internal fun swapIntoPlace(
+    staged: File,
+    target: File,
+    stagingRoot: File,
+    move: (File, File) -> Boolean = { from, to -> from.renameTo(to) },
+) {
     target.parentFile?.mkdirs()
-    var trash: File? = null
-    if (target.exists()) {
-        stagingRoot.mkdirs()
-        val aside = File(stagingRoot, "trash-${target.name}-${System.nanoTime()}")
-        if (!target.renameTo(aside)) {
-            // Rename can fail on exotic storage; fall back to deleting in place.
-            target.deleteRecursively()
-        } else {
-            trash = aside
+    recoverSwap(target, stagingRoot, move)
+    val backup = rollbackDir(target)
+    if (target.exists() && !move(target, backup)) {
+        throw IOException("could not preserve previous ${target.path}")
+    }
+    if (!move(staged, target)) {
+        val failure = IOException("could not move ${staged.name} into ${target.path}")
+        try {
+            recoverSwap(target, stagingRoot, move)
+        } catch (e: IOException) {
+            failure.addSuppressed(e)
+        }
+        throw failure
+    }
+    // Commit: target is the fully staged directory. Keep a recoverable
+    // backup on retirement failure; retry retirement on the next recovery.
+    if (backup.exists()) {
+        try {
+            retireBackup(backup, stagingRoot, move)
+        } catch (_: IOException) {
+            // Do not report a successful publication as failed.
         }
     }
-    if (!staged.renameTo(target)) {
-        throw java.io.IOException("could not move ${staged.name} into ${target.path}")
-    }
-    trash?.deleteRecursively()
 }

@@ -270,7 +270,7 @@ def check_jni_callbacks(files: list[str]) -> None:
 
 
 def check_read_ahead(files: list[str]) -> None:
-    call = re.compile(r"\.generate\s*\(")
+    call = re.compile(r"\.generate(?:WithRanges)?\s*\(")
     inside_produce = re.compile(r"produce\s*=\s*\{[^{}]*$")
     for f in files:
         code = strip_code(open(f, encoding="utf-8").read())

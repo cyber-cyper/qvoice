@@ -141,6 +141,10 @@ class VoiceSelector(
         data class Refuse(val why: String) : Resolution()
     }
 
+    /** Auditions require the exact installed identity; no language/default fallback. */
+    fun findPreview(name: String?, version: Int): ExposedVoice? =
+        voices().firstOrNull { it.name == name && (it.voice.ready || it.voice.bundled) && it.voice.manifest.version == version }
+
     fun findByName(name: String?): ExposedVoice? {
         val parts = VoiceNames.parse(name) ?: return null
         val candidates = voices().filter { v ->

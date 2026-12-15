@@ -87,7 +87,8 @@ class BundledVoices(
     /** True when the built-in voices can speak: the shared eSpeak NG data is on disk and current. */
     fun isReady(): Boolean {
         val marker = File(paths.espeakDataDir, ESPEAK_MARKER)
-        return marker.isFile && runCatching { marker.readText().trim() }.getOrNull() == ESPEAK_DATA_VERSION
+        return marker.isFile && runCatching { marker.readText().trim() }.getOrNull() == ESPEAK_DATA_VERSION &&
+            VoiceIntegrity.espeakProblem(paths.espeakDataDir) == null
     }
 
     /**
@@ -103,7 +104,11 @@ class BundledVoices(
         synchronized(paths.installLock) {
             // First, so their space is free before anything is copied.
             val obsolete = RETIRED_IDS.filter { isRetired(it) } + declared.map { it.manifest.id }
-            val freed = obsolete.sumOf { deleteFolder(paths.voiceDir(it)) }
+            val freed = obsolete.sumOf {
+                val dir = paths.voiceDir(it)
+                recoverSwap(dir, paths.stagingRoot)
+                deleteFolder(dir)
+            }
             ensureEspeakData()
             freed
         }
@@ -116,6 +121,7 @@ class BundledVoices(
     }
 
     private fun ensureEspeakData() {
+        recoverSwap(paths.espeakDataDir, paths.stagingRoot)
         if (isReady()) return
         val staging = paths.newStagingDir("espeak-ng-data")
         try {
@@ -123,9 +129,7 @@ class BundledVoices(
             // Sanity check before swapping in: espeak-ng refuses to start
             // without these, and a truncated zip would otherwise surface as
             // a native init failure on first synthesis.
-            for (required in listOf("phontab", "phonindex", "phondata", "intonations", "en_dict")) {
-                if (!File(staging, required).isFile) throw IOException("bundled espeak-ng data lacks $required")
-            }
+            VoiceIntegrity.espeakProblem(staging)?.let { throw IOException("bundled espeak-ng data lacks required files: $it") }
             File(staging, ESPEAK_MARKER).writeText(ESPEAK_DATA_VERSION)
             swapIntoPlace(staging, paths.espeakDataDir, paths.stagingRoot)
         } catch (e: Exception) {

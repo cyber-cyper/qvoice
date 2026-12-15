@@ -123,6 +123,20 @@ class InstallTest {
     }
 
     @Test
+    fun firstSynthesisPreparationRecoversCurrentSharedDataWithoutRecopy() {
+        val paths = QVoicePaths(tempDir())
+        val opened = ArrayList<String>()
+        val bundled = BundledVoices(assets(log = opened), paths)
+        bundled.ensureInstalled()
+        assertTrue(paths.espeakDataDir.renameTo(rollbackDir(paths.espeakDataDir)))
+        assertFalse(bundled.isReady())
+        bundled.ensureInstalled()
+        assertTrue(bundled.isReady())
+        assertEquals(listOf(BundledVoices.ESPEAK_ASSET_ZIP), opened)
+        assertFalse(rollbackDir(paths.espeakDataDir).exists())
+    }
+
+    @Test
     fun truncatedEspeakDataLeavesNothingHalfInstalled() {
         val paths = QVoicePaths(tempDir())
         val broken = zipOf("phontab" to "x", "phonindex" to "x") // phondata, intonations, en_dict missing
@@ -238,8 +252,9 @@ class InstallTest {
         val paths = QVoicePaths(tempDir())
         val store = VoiceStore(paths, BundledVoices(assets(), paths))
         val downloaded = kitten.copy(id = "a-downloaded-voice") // sorts before "kitten" by name
-        File(paths.voiceDir(downloaded.id).apply { mkdirs() }, VoiceManifest.FILE_NAME)
-            .writeText(VoiceManifestJson.toJson(downloaded))
+        val dir = paths.voiceDir(downloaded.id).apply { mkdirs() }
+        for (name in downloaded.requiredFiles()) File(dir, name).writeText("fixture")
+        File(dir, VoiceManifest.FILE_NAME).writeText(VoiceManifestJson.toJson(downloaded))
 
         assertEquals(listOf(kitten.id, downloaded.id), store.refresh().map { it.id })
         assertEquals(listOf(true, false), store.voices().map { it.bundled })
@@ -281,7 +296,8 @@ class InstallTest {
         File(paths.voicesDir, "wrong-folder/${VoiceManifest.FILE_NAME}")
             .writeText(VoiceManifestJson.toJson(BundledVoices.KITTEN_NANO_EN))
         val good = BundledVoices.KITTEN_NANO_EN.copy(id = "good-voice")
-        File(paths.voicesDir, "good-voice").mkdirs()
+        val dir = paths.voiceDir(good.id).apply { mkdirs() }
+        for (name in good.requiredFiles()) File(dir, name).writeText("fixture")
         File(paths.voicesDir, "good-voice/${VoiceManifest.FILE_NAME}").writeText(VoiceManifestJson.toJson(good))
 
         val voices = store.refresh()

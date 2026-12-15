@@ -12,7 +12,7 @@ import android.speech.tts.Voice
 import android.util.Log
 import com.riniso.qvoice.AppGraph
 import com.riniso.qvoice.QVoiceApp
-import com.riniso.qvoice.engine.PcmStreamer
+import com.riniso.qvoice.engine.RangedPcmOutput
 import com.riniso.qvoice.engine.Prosody
 import com.riniso.qvoice.engine.ReadAhead
 import com.riniso.qvoice.engine.SpeechModel
@@ -67,7 +67,11 @@ class QVoiceTtsService : TextToSpeechService() {
         @Volatile var stopped = false
             private set
 
-        /** When onStop arrived (elapsedRealtime), for the log's "ended N ms after the stop request". */
+        /** Explicit framework stop, distinct from an output callback failure. */
+        @Volatile var clientStopped = false
+            private set
+
+        /** When onStop arrived (elapsedRealtime), for stop-latency diagnostics. */
         @Volatile var stopRequestedAt = 0L
             private set
 
@@ -75,6 +79,7 @@ class QVoiceTtsService : TextToSpeechService() {
 
         /** onStop (binder thread): the client stopped this request. */
         fun requestStop() {
+            clientStopped = true
             if (stopRequestedAt == 0L) stopRequestedAt = SystemClock.elapsedRealtime()
             stopped = true
             readAhead?.cancel()
@@ -199,95 +204,127 @@ class QVoiceTtsService : TextToSpeechService() {
         val job = SynthJob()
         currentJob = job
         try {
-            synthesize(request, callback, job)
+            val completion = SynthesisCompletion(callback, { job.clientStopped }) { t ->
+                Log.e(TAG, "Synthesis or callback failed", t)
+                if (t is OutOfMemoryError) graph.engineHost.releaseIdle()
+            }
+            completion.run { synthesize(request, callback, job, completion) }
         } finally {
             if (currentJob === job) currentJob = null
         }
     }
 
-    private fun synthesize(request: SynthesisRequest, callback: SynthesisCallback, job: SynthJob) {
+    private fun synthesize(
+        request: SynthesisRequest, callback: SynthesisCallback, job: SynthJob,
+        completion: SynthesisCompletion,
+    ) {
         val text = request.charSequenceText?.toString().orEmpty()
         // QVoice's reader marks a sentence it queues while another plays: no
         // fast-start cut for it (SpeechModel.generate's opening). Any client
         // may set it; nobody else is affected.
         val opening = request.params?.getBoolean(PARAM_QUEUED_AHEAD, false) != true
         awaitVoices()
+        if (job.stopped) return
         val caller = callerOf(request)
-        val chosen = when (val r = graph.selector.resolve(request.voiceName, request.language, request.country, text)) {
+        // The library's explicit audition must not fall through to another voice
+        // if the chosen pack disappeared or was updated after setVoice().
+        val previewName = request.params?.getString(packageName + PARAM_PREVIEW_NAME_SUFFIX)
+        val resolution = if (previewName != null) {
+            val exact = graph.selector.findPreview(previewName,
+                request.params?.getInt(packageName + PARAM_PREVIEW_VERSION_SUFFIX, -1) ?: -1)
+            if (exact != null && request.voiceName == previewName) VoiceSelector.Resolution.Speak(exact, "explicit preview")
+            else VoiceSelector.Resolution.Refuse("preview voice unavailable")
+        } else graph.selector.resolve(request.voiceName, request.language, request.country, text)
+        val chosen = when (val r = resolution) {
             is VoiceSelector.Resolution.Refuse -> {
                 Log.w(TAG, "Refusing request from $caller: ${r.why}")
                 // ERROR_NOT_INSTALLED_YET tells the client the language's
                 // voice data is missing, so it can fall back to another engine.
-                callback.error(TextToSpeech.ERROR_NOT_INSTALLED_YET)
+                completion.fail(TextToSpeech.ERROR_NOT_INSTALLED_YET)
                 return
             }
             is VoiceSelector.Resolution.Speak -> r
         }
         val exposed = chosen.voice
 
+        if (job.stopped) return
         if (text.isBlank()) {
             // Nothing to say, but the client still waits for onDone.
-            if (callback.start(exposed.voice.manifest.sampleRate, AudioFormat.ENCODING_PCM_16BIT, 1) ==
-                TextToSpeech.SUCCESS
-            ) {
-                callback.done()
-            }
+            completion.accept(callback.start(exposed.voice.manifest.sampleRate, AudioFormat.ENCODING_PCM_16BIT, 1))
             return
         }
 
         val t0 = SystemClock.elapsedRealtime()
         val prosody = Prosody.of(request.speechRate, request.pitch)
-        try {
-            val voice = graph.voiceStore.prepare(exposed.voice) // first use: copies the eSpeak NG data
-            val variant = variantFor(exposed)
-            var modelReadyMs = -1L
-            var firstAudioMs = -1L
-            var sampleRate = 0
-            var threads = 0
-            var result: ReadAhead.Result? = null
-            graph.engineHost.withModel(voice, variant) { model ->
-                modelReadyMs = SystemClock.elapsedRealtime() - t0 // includes a load, if one was needed
-                if (job.stopped) return@withModel
-                if (callback.start(model.sampleRate, AudioFormat.ENCODING_PCM_16BIT, 1) != TextToSpeech.SUCCESS) {
-                    job.abandon()
-                    return@withModel
-                }
-                sampleRate = model.sampleRate
-                threads = model.threads
-                val streamer = PcmStreamer(callback.maxBufferSize) { buffer, offset, length ->
-                    callback.audioAvailable(buffer, offset, length) == TextToSpeech.SUCCESS
-                }
-                val sid = speakerIdFor(exposed, model)
-                // Rates past what the model does cleanly, and every pitch
-                // change, go through Sonic on the playback side (see Prosody).
-                val stretcher = if (prosody.needsStretch) TempoStretcher(model.sampleRate, prosody) else null
-                val readAhead = ReadAhead(maxAheadSamples = model.sampleRate * READ_AHEAD_SECONDS)
-                job.attach(readAhead)
-                result = readAhead.run(
-                    // On ReadAhead's thread. EngineHost's lock stays with this
-                    // thread, and run() returns only after that thread ended,
-                    // so the model can't be released while it generates.
-                    produce = { sink -> model.generate(text, sid, prosody.modelSpeed, exposed.language, opening, sink) },
-                    // On this thread, at playback speed (audioAvailable blocks).
-                    consume = { samples ->
-                        if (job.stopped) {
-                            false
-                        } else {
-                            val audio = stretcher?.process(samples) ?: samples
-                            if (firstAudioMs < 0) firstAudioMs = SystemClock.elapsedRealtime() - t0
-                            val accepted = streamer.write(audio)
-                            if (!accepted) job.abandon() // client stopped or disconnected
-                            accepted
-                        }
-                    },
-                )
+        val voice = graph.voiceStore.prepare(exposed.voice) // first use: copies the eSpeak NG data
+        if (job.stopped) return
+        val variant = variantFor(exposed)
+        var modelReadyMs = -1L
+        var firstAudioMs = -1L
+        var sampleRate = 0
+        var threads = 0
+        var result: ReadAhead.Result? = null
+        graph.engineHost.withModel(voice, variant) { model ->
+            modelReadyMs = SystemClock.elapsedRealtime() - t0 // includes a load, if one was needed
+            if (job.stopped) return@withModel
+            if (!completion.accept(callback.start(model.sampleRate, AudioFormat.ENCODING_PCM_16BIT, 1))) {
+                job.abandon()
+                return@withModel
             }
-            if (callback.hasStarted() && !callback.hasFinished()) callback.done()
-
-            // One line per utterance so a logcat excerpt from a user's phone
-            // tells us which app asked, which voice spoke, and how fast.
-            // "generated ... in" counts only generating time (not waiting for
-            // playback, which 0.2.2's "total" wrongly included).
+            sampleRate = model.sampleRate
+            threads = model.threads
+            val maxBuffer = callback.maxBufferSize
+            if (maxBuffer < 2) {
+                completion.fail(TextToSpeech.ERROR_OUTPUT)
+                job.abandon()
+                return@withModel
+            }
+            val output = RangedPcmOutput(
+                maxBufferBytes = maxBuffer,
+                textLength = text.length,
+                isStopped = { job.stopped },
+                mark = { frame, start, end -> callback.rangeStart(frame, start, end) },
+                markerFailure = { Log.w(TAG, "Speech progress unavailable for this request", it) },
+                sink = { buffer, offset, length -> completion.accept(callback.audioAvailable(buffer, offset, length)) },
+            )
+            val requestedSid = exposed.speaker?.sid ?: 0
+            if (previewName != null && (requestedSid < 0 || (model.numSpeakers > 0 && requestedSid >= model.numSpeakers))) {
+                completion.fail(TextToSpeech.ERROR_SYNTHESIS)
+                job.abandon()
+                return@withModel
+            }
+            val sid = speakerIdFor(exposed, model)
+            // Rates past what the model does cleanly, and every pitch
+            // change, go through Sonic on the playback side (see Prosody).
+            val stretcher = if (prosody.needsStretch) TempoStretcher(model.sampleRate, prosody) else null
+            val readAhead = ReadAhead(maxAheadSamples = model.sampleRate * READ_AHEAD_SECONDS)
+            job.attach(readAhead)
+            result = readAhead.runWithRanges(
+                // On ReadAhead's thread. EngineHost's lock stays with this
+                // thread, and run() returns only after that thread ended,
+                // so the model can't be released while it generates.
+                produce = { sink -> model.generateWithRanges(text, sid, prosody.modelSpeed, exposed.language, opening, sink) },
+                // On this thread, at playback speed (audioAvailable blocks).
+                consume = { chunk ->
+                    if (job.stopped) {
+                        false
+                    } else {
+                        // Map to actual output frames after Sonic, not native input samples.
+                        val audio = stretcher?.process(chunk.samples) ?: chunk.samples
+                        if (firstAudioMs < 0 && audio.isNotEmpty() && !job.stopped) firstAudioMs = SystemClock.elapsedRealtime() - t0
+                        val accepted = output.write(audio, chunk.sourceRange)
+                        if (!accepted) job.abandon() // client stopped or disconnected
+                        accepted
+                    }
+                },
+            )
+        }
+        // One line per utterance so a logcat excerpt from a user's phone
+        // tells us which app asked, which voice spoke, and how fast.
+        // "generated ... in" counts only generating time (not waiting for
+        // playback, which 0.2.2's "total" wrongly included).
+        // Metrics are best-effort and must not turn successful speech into a failure.
+        runCatching {
             val r = result
             val audioMs = if (r != null && sampleRate > 0) r.samples * 1000 / sampleRate else 0L
             val stats = SpeechStats(caller, exposed.name, firstAudioMs, r?.synthMillis ?: 0L, audioMs, threads, job.stopped)
@@ -308,11 +345,7 @@ class QVoiceTtsService : TextToSpeechService() {
                         else -> ""
                     },
             )
-        } catch (t: Throwable) {
-            Log.e(TAG, "Synthesis failed for $caller with ${exposed.name}", t)
-            if (t is OutOfMemoryError) graph.engineHost.releaseIdle()
-            callback.error(TextToSpeech.ERROR_SYNTHESIS)
-        }
+        }.onFailure { Log.w(TAG, "Speech diagnostics failed", it) }
     }
 
     // ------------------------------------------------------------------
@@ -350,6 +383,7 @@ class QVoiceTtsService : TextToSpeechService() {
         // Offline availability is signalled by requiresNetworkConnection=false
         // below (the old "embeddedTts" feature string is deprecated since API 21).
         val features = HashSet<String>()
+        features += packageName + PREVIEW_FEATURE_SUFFIX
         // Not a framework constant — a hint the Riniso apps (and anyone else)
         // can use to offer "female/male voice" without parsing names.
         v.speaker?.gender?.takeIf { it != Gender.UNKNOWN }?.let { features += "qvoice.gender.${it.key}" }
@@ -409,6 +443,10 @@ class QVoiceTtsService : TextToSpeechService() {
          * Request param (Boolean): this text was queued while another one
          * plays, so nobody waits for its first sound (D-055).
          */
+        internal const val PREVIEW_FEATURE_SUFFIX = ".preview-v1"
+        internal const val PARAM_PREVIEW_NAME_SUFFIX = ".previewExpectedName"
+        internal const val PARAM_PREVIEW_VERSION_SUFFIX = ".previewExpectedVersion"
+
         const val PARAM_QUEUED_AHEAD = "com.riniso.qvoice.QUEUED_AHEAD"
 
         /**

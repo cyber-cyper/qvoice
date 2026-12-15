@@ -66,7 +66,9 @@
           (PROCESS_TEXT) and in the Share sheet for text (SEND); Home and the
           reading notification open it too. Exported by design, like any
           share target: other apps hand it text, and all it does with that
-          text is show it and read it aloud.
+          text is show it and read it aloud. Custom actions are untrusted:
+          the clipboard shortcut only offers confirmation, and Home continues
+          directly through its own UI callback (not an exported action).
           singleTask in a task of its own: one reader, which the notification
           and Home bring back (a new share replaces its text), and which
           doesn't stay stacked on top of the app the text came from. A caller
@@ -129,6 +131,18 @@
             android:name=".reader.ReadAloudService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
+
+        <!-- System-owned momentary Quick Settings action. No clipboard access here. -->
+        <service
+            android:name=".reader.ReadClipboardTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_stat_qvoice"
+            android:label="@string/tile_read_clipboard"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
 
         <!-- The reading notification's buttons; only QVoice's own notification sends them. -->
         <receiver

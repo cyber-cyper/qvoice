@@ -6,6 +6,10 @@ Prepared 25 November 2026 from the QVoice project (repository state: version
 needs to add QVoice's voices to that app, plus a template for the handover
 that chat sends back.
 
+## Slice 26C candidate — pilot only, not yet for distribution
+
+Canonical RinisoSpeech 1.1.2 adds ordered requests and safe file publication after the 26B initialisation changes. Keep deployed 1.1.0 until a sister-app pilot passes. Run the current 29-test harness at `verification/26C/run.sh`. The historical 26B harness applies to the 26B source only. File publication requires API 26+ and an atomic move capable filesystem; check the client app's minSdk and output paths before adopting. The historical 1.1.0 documentation below describes the public API; its old build results do not verify this candidate.
+
 ## The apps
 
 | App | Package | Text it speaks | What QVoice brings |

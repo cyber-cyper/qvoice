@@ -1,5 +1,6 @@
 package com.riniso.qvoice.ui
 
+import android.app.KeyguardManager
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -8,12 +9,28 @@ import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Text
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.lifecycleScope
 import com.riniso.qvoice.AppGraph
 import com.riniso.qvoice.QVoiceApp
+import com.riniso.qvoice.R
+import com.riniso.qvoice.reader.PendingReaderLaunch
 import com.riniso.qvoice.reader.ReadAloud
+import com.riniso.qvoice.reader.ReaderLaunchPolicy
 import com.riniso.qvoice.reader.SharedText
 import com.riniso.qvoice.service.TtsLocales
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import java.util.Locale
 import kotlin.concurrent.thread
 
@@ -22,8 +39,8 @@ import kotlin.concurrent.thread
  * (ACTION_PROCESS_TEXT), by sharing text or a text file to QVoice
  * (ACTION_SEND), from Home (with nothing to read yet it offers a paste
  * field; with a text, "Continue listening" opens it reading,
- * [ACTION_CONTINUE]), from its launcher shortcuts ("Read copied text" reads
- * the clipboard, [ACTION_READ_CLIPBOARD]), or from the reading
+ * via Home’s own UI callback), from its launcher shortcuts ("Read copied text"
+ * offers a confirmation before reading the clipboard), or from the reading
  * notification. Reading itself happens in AppGraph.readAloud, which also
  * remembers the text and place across restarts (ReaderMemory); this only
  * shows and drives it.
@@ -49,34 +66,49 @@ class ReaderActivity : ComponentActivity() {
 
     /** Bumped by every share, so a slow file read can't overwrite a newer share. */
     private var shares = 0
+    private val pendingLaunch = PendingReaderLaunch<Intent>()
+    private val launchHandled = mutableStateOf(false)
 
     /** The reader's text size (QVoiceSettings.readerTextScale), read once and kept in step with the menu. */
     private val textScale by lazy { mutableStateOf(graph.settings.readerTextScale) }
 
-    /**
-     * "Read copied text" is waiting for the window's focus: Android 10+ lets
-     * only the focused app read the clipboard, and an activity being started
-     * doesn't have it yet.
-     */
-    private var pasteOnFocus = false
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        // Recreated after the process was killed in the background: the
-        // reader normally has its text and place back from ReaderMemory; if
-        // that memory is missing, the intent's text is loaded again instead.
-        // Either way, no talking unasked.
-        if (savedInstanceState == null || graph.readAloud.state.value.status == ReadAloud.Status.EMPTY) {
-            handle(intent, play = savedInstanceState == null)
+        val reader = graph.readAloud // Starts the process-wide asynchronous restore.
+        pendingLaunch.replace(
+            intent, intent.action, fresh = savedInstanceState == null,
+            forceLoad = savedInstanceState?.getBoolean(PENDING_SHARE) == true,
+        )
+        lifecycleScope.launch {
+            graph.readerReady.first { it }
+            if (isFinishing || isDestroyed) return@launch
+            pendingLaunch.take()?.let { request ->
+                // Restored activities never autoplay. An unconsumed share may
+                // still load silently after recreation, even if memory exists.
+                if (request.fresh || request.forceLoad || reader.state.value.status == ReadAloud.Status.EMPTY) {
+                    handle(request.payload, play = request.fresh)
+                }
+            }
+            launchHandled.value = true
         }
         setContent {
             QVoiceTheme {
-                ReaderScreen(
-                    reader = graph.readAloud,
+                if (!launchHandled.value) {
+                    Column(
+                        Modifier.fillMaxSize().padding(24.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        CircularProgressIndicator()
+                        Text(stringResource(R.string.reader_restoring))
+                    }
+                } else ReaderScreen(
+                    reader = reader,
                     notice = notice.value,
                     onDismissNotice = { notice.value = null },
-                    onReadClipboardAnyway = { readClipboard(allowSensitive = true) },
+                    onConfirmClipboard = { confirmClipboard(allowSensitive = false) },
+                    onReadClipboardAnyway = { confirmClipboard(allowSensitive = true) },
                     onClose = { finish() },
                     onOpenVoices = {
                         startActivity(Intent(this, MainActivity::class.java).putExtra(MainActivity.EXTRA_SCREEN, MainActivity.Screen.VOICES.name))
@@ -99,18 +131,28 @@ class ReaderActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         // Only a new text replaces the intent kept for after a process death:
-        // the notification, Home and the shortcut bring the reader back with
-        // a bare intent, and "Continue listening" must not replay itself when
-        // the screen is recreated.
+        // the notification, Home and the shortcut must not replay an action
+        // when the screen is recreated.
         if (fileOf(intent) != null || textOf(intent) != null) setIntent(intent)
-        handle(intent, play = true)
+        if (launchHandled.value) handle(intent, play = true)
+        else pendingLaunch.replace(intent, intent.action, fresh = true)
     }
 
-    override fun onWindowFocusChanged(hasFocus: Boolean) {
-        super.onWindowFocusChanged(hasFocus)
-        if (hasFocus && pasteOnFocus) {
-            pasteOnFocus = false
-            readClipboard(allowSensitive = false)
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(PENDING_SHARE, pendingLaunch.hasPendingShareFor(intent))
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // A confirmation belongs to this visible visit, never a later resume.
+        pendingLaunch.onHidden()
+        clearClipboardOffer()
+    }
+
+    private fun clearClipboardOffer() {
+        if (notice.value == ShareNotice.CLIPBOARD_CONFIRM || notice.value == ShareNotice.CLIPBOARD_SENSITIVE) {
+            notice.value = null
         }
     }
 
@@ -133,23 +175,21 @@ class ReaderActivity : ComponentActivity() {
     }
 
     private fun handle(intent: Intent, play: Boolean) {
-        // Whatever came since "Read copied text" was tapped replaces it.
-        pasteOnFocus = false
+        clearClipboardOffer()
+        when (ReaderLaunchPolicy.route(intent.action, fresh = play)) {
+            ReaderLaunchPolicy.Route.OPEN -> return
+            ReaderLaunchPolicy.Route.OFFER_CLIPBOARD -> {
+                // Static launcher shortcuts are public intents too. Never read on launch or focus.
+                notice.value = ShareNotice.CLIPBOARD_CONFIRM
+                return
+            }
+            ReaderLaunchPolicy.Route.SHARE -> Unit
+        }
         val file = fileOf(intent)
         if (file == null) {
-            val text = textOf(intent)
-            when {
-                text != null -> {
-                    shares++
-                    load(text, play)
-                }
-                // Home's "Continue listening": the text the reader holds, from where it is.
-                intent.action == ACTION_CONTINUE && play -> graph.readAloud.play()
-                // Only when just asked: never again when the screen is recreated.
-                intent.action == ACTION_READ_CLIPBOARD && play -> {
-                    if (hasWindowFocus()) readClipboard(allowSensitive = false) else pasteOnFocus = true
-                }
-                // A bare intent (Home, the notification, the Read aloud shortcut) changes nothing.
+            textOf(intent)?.let {
+                shares++
+                load(it, play)
             }
             return
         }
@@ -186,15 +226,15 @@ class ReaderActivity : ComponentActivity() {
         graph.readAloud.load(text, play = play)
     }
 
-    /**
-     * Reads the clipboard's text aloud ("Read copied text"), or says why not:
-     * nothing to read, or a clip its app marked sensitive (a password), which
-     * is read only when the user asks again ([allowSensitive]).
-     */
-    private fun readClipboard(allowSensitive: Boolean) {
+    /** Only the matching current UI button may read; no queued read on focus or resume. */
+    private fun confirmClipboard(allowSensitive: Boolean) {
+        val expected = if (allowSensitive) ShareNotice.CLIPBOARD_SENSITIVE else ShareNotice.CLIPBOARD_CONFIRM
+        val locked = getSystemService(KeyguardManager::class.java)?.isKeyguardLocked != false
+        if (!ReaderLaunchPolicy.canConfirmClipboard(notice.value == expected, hasWindowFocus(), locked)) return
+        notice.value = null
+        shares++ // Do not let an older, still-running shared file replace this deliberate action.
         when (val clip = ClipboardText.read(this, allowSensitive)) {
             is ClipboardText.Result.Text -> {
-                shares++
                 load(clip.text, play = true)
             }
             ClipboardText.Result.Sensitive -> notice.value = ShareNotice.CLIPBOARD_SENSITIVE
@@ -213,12 +253,7 @@ class ReaderActivity : ComponentActivity() {
     }
 
     companion object {
-        /** Home's "Continue listening": open the reader and read on from its place. */
-        const val ACTION_CONTINUE = "com.riniso.qvoice.action.CONTINUE_READING"
-
-        /** The "Read copied text" launcher shortcut (res/xml/shortcuts.xml names it too). */
-        const val ACTION_READ_CLIPBOARD = "com.riniso.qvoice.action.READ_CLIPBOARD"
-
+        private const val PENDING_SHARE = "reader.pendingShare"
         /**
          * The text a selection or a share hands over; null for any other
          * launch (from Home: the reader then keeps what it had). A share's

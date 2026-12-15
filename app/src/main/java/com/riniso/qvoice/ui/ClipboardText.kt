@@ -8,8 +8,8 @@ import android.text.Html
 /**
  * The clipboard's text, for the reader's Paste button and the "Read copied
  * text" shortcut — the only two places QVoice reads the clipboard, both at
- * the user's request. Android 10+ lets only the app in focus read it (the
- * reader therefore waits for its window's focus), and Android 12+ shows
+ * the user's request (the shortcut requires confirmation in the reader).
+ * Android 10+ lets only the app in focus read it, and Android 12+ shows
  * "QVoice pasted from your clipboard" each time the content is read.
  */
 object ClipboardText {

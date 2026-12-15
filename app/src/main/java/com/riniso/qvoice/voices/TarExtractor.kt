@@ -27,6 +27,7 @@ import java.io.InputStream
 object TarExtractor {
 
     const val MAX_ENTRIES = 20_000
+    private const val MAX_SKIPPED_BYTES = 64L * 1024 * 1024
 
     class CancelledException : IOException("cancelled")
 
@@ -55,32 +56,53 @@ object TarExtractor {
         var files = 0
         var entries = 0
         var total = 0L
+        var skippedTotal = 0L
+        val writtenPaths = HashSet<String>()
         val buffer = ByteArray(64 * 1024)
         TarArchiveInputStream(BZip2CompressorInputStream(input.buffered(64 * 1024))).use { tar ->
             while (true) {
                 if (isCancelled()) throw CancelledException()
                 val entry = tar.nextEntry ?: break
                 if (++entries > MAX_ENTRIES) throw IOException("archive has more than $MAX_ENTRIES entries")
-                val name = relativeName(entry.name, rootPrefix) ?: continue
-                if (skip.any { skipped -> matches(name, skipped) }) continue
+                val name = relativeName(entry.name, rootPrefix)
+                if (name == null || skip.any { skipped -> matches(name, skipped) }) {
+                    // Drain ignored data explicitly, rather than letting nextEntry
+                    // decompress an unbounded payload without cancellation checks.
+                    if (!tar.canReadEntryData(entry)) throw IOException("unsupported tar entry '${entry.name}'")
+                    if (entry.size < 0 || entry.size > MAX_SKIPPED_BYTES - skippedTotal) {
+                        throw IOException("skipped archive data exceeds $MAX_SKIPPED_BYTES bytes")
+                    }
+                    while (true) {
+                        if (isCancelled()) throw CancelledException()
+                        val n = tar.read(buffer)
+                        if (n < 0) break
+                        skippedTotal += n
+                        if (skippedTotal > MAX_SKIPPED_BYTES) throw IOException("skipped archive data exceeds $MAX_SKIPPED_BYTES bytes")
+                    }
+                    continue
+                }
                 // Checked before isFile: commons-compress reports links as files.
                 if (entry.isSymbolicLink || entry.isLink || entry.isCharacterDevice ||
                     entry.isBlockDevice || entry.isFIFO
                 ) {
+                    if (entry.size != 0L) throw IOException("special tar entry has payload '${entry.name}'")
                     continue
                 }
                 val out = File(base, name).canonicalFile
-                if (out.path != base.path && !out.path.startsWith(basePrefix)) {
+                if (!out.path.startsWith(basePrefix)) {
                     throw IOException("unsafe tar entry '${entry.name}'")
                 }
                 if (entry.isDirectory) {
-                    out.mkdirs()
+                    if (entry.size != 0L || (!out.isDirectory && !out.mkdirs())) throw IOException("invalid tar directory '${entry.name}'")
                     continue
                 }
-                if (!tar.canReadEntryData(entry)) throw IOException("unsupported tar entry '${entry.name}'")
+                if (!entry.isFile || !tar.canReadEntryData(entry)) throw IOException("unsupported tar entry '${entry.name}'")
+                if (!writtenPaths.add(out.path) || out.exists()) throw IOException("duplicate or conflicting tar entry '${entry.name}'")
+                if (entry.size < 0 || entry.size > maxTotalBytes - total) throw IOException("archive expands beyond $maxTotalBytes bytes")
                 out.parentFile?.mkdirs()
                 out.outputStream().use { sink ->
                     while (true) {
+                        if (isCancelled()) throw CancelledException()
                         val n = tar.read(buffer)
                         if (n < 0) break
                         total += n
@@ -101,7 +123,7 @@ object TarExtractor {
     internal fun relativeName(entryName: String, rootPrefix: String?): String? {
         var name = entryName.replace('\\', '/')
         while (name.startsWith("./")) name = name.substring(2)
-        if (name.startsWith("/") || name.split('/').any { it == ".." }) {
+        if (name.startsWith("/") || Regex("^[A-Za-z]:").containsMatchIn(name) || name.contains('\u0000') || name.split('/').any { it == ".." }) {
             throw IOException("unsafe tar entry '$entryName'")
         }
         if (rootPrefix != null) {

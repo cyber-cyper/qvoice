@@ -30,7 +30,7 @@ Why QVoice
 • Fast where it matters: speech starts in a fraction of a second, keeps up with long texts, and stops the moment you ask.
 • Knows your phone: QVoice measures how fast each voice runs on your phone and tells you before you download one that would be too slow.
 • Made for fast listening: speech rates up to 6× for screen-reader users, with the voice's natural pitch kept; pitch can be changed too.
-• Read aloud anywhere: select text in any app and choose Read aloud, share text or a text file to QVoice, or copy text and tap "Read copied text" on QVoice's icon, and it reads it to you sentence by sentence, marking each one as it goes. Skip back a sentence, make the text bigger, keep listening with the screen off, with controls on the lock screen and on your headset, a sleep timer for bedtime listening, and it picks up where you stopped.
+• Read aloud anywhere: select text in any app and choose Read aloud, share text or a text file to QVoice, or copy text and tap "Read copied text" on QVoice's icon and confirm, and it reads it to you sentence by sentence, marking each one as it goes. Skip back a sentence, make the text bigger, keep listening with the screen off, with controls on the lock screen and on your headset, a sleep timer for bedtime listening, and it picks up where you stopped.
 
 More voices to download (free)
 • Fast English voices (US and UK) that suit any phone.

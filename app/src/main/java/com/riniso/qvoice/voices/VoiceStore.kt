@@ -10,7 +10,7 @@ import java.util.concurrent.TimeUnit
  * the downloaded ones by folder name.
  *
  * For downloads the filesystem is the source of truth: a voice is installed
- * exactly when `voices/<id>/qvoice-voice.json` exists and parses. There is no
+ * only when its manifest parses and its required files pass preflight. There is no
  * database to drift out of sync with the files (a class of bug both HayaiTTS
  * and Marmalade had to patch). [voices] returns an in-memory snapshot so the
  * TTS service's binder calls never touch the disk; [refresh] rebuilds it.
@@ -75,7 +75,7 @@ class VoiceStore(
         listeners -= listener
     }
 
-    /** Re-reads the voices folder and notifies listeners. Cheap: only manifests are read. */
+    /** Re-reads the voices folder and notifies listeners. Reads manifests, file metadata and small length receipts. */
     fun refresh(): List<InstalledVoice> {
         val result = synchronized(this) {
             val problems = ArrayList<String>()
@@ -98,8 +98,16 @@ class VoiceStore(
      */
     fun prepare(voice: InstalledVoice): InstalledVoice {
         if (!voice.bundled) {
-            if (voice.ready && File(voice.dir, VoiceManifest.FILE_NAME).isFile) return voice
-            throw IllegalStateException("voice ${voice.id} is not installed")
+            val problem = try {
+                val current = VoiceManifestJson.parse(File(voice.dir, VoiceManifest.FILE_NAME).readText())
+                if (!voice.ready || current != voice.manifest) "installation changed" else VoiceIntegrity.problem(voice.dir, current)
+            } catch (_: Exception) { "manifest missing or unreadable" }
+            if (problem != null) {
+                refresh()
+                throw IllegalStateException("voice ${voice.id} is not installed or is damaged: $problem")
+            }
+            if (voice.manifest.espeakData == EspeakData.SHARED && !bundled.isReady()) bundled.ensureInstalled()
+            return voice
         }
         if (voice.ready && bundled.isReady()) return voice
         bundled.ensureInstalled()
@@ -139,6 +147,11 @@ class VoiceStore(
                 // An earlier version's built-in voice: listing it would show a
                 // second "Kitten Nano". BundledVoices.ensureInstalled deletes it.
                 problems += "${dir.name}: retired built-in voice (deleted at the next start-up)"
+                continue
+            }
+            val problem = VoiceIntegrity.problem(dir, manifest)
+            if (problem != null) {
+                problems += "${dir.name}: $problem; download again to repair"
                 continue
             }
             out += InstalledVoice(manifest = manifest, dir = dir, ready = true)

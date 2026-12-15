@@ -120,6 +120,11 @@ class TarExtractorTest {
         }
     }
 
+    @Test
+    fun rejectsDuplicateNormalizedPaths() {
+        expectFailure(TestFiles.tarBz2(file("voice/a", "one"), file("voice/./a", "two")), "voice", "duplicate")
+    }
+
     private fun expectFailure(archive: ByteArray, root: String?, messagePart: String, max: Long = 1L shl 30) {
         try {
             extract(archive, root, max = max)

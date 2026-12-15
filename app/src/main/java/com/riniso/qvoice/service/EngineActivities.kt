@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import com.riniso.qvoice.QVoiceApp
 import com.riniso.qvoice.ui.MainActivity
+import com.riniso.qvoice.ui.VoiceLibraryLanguage
 
 /**
  * The three small activities Android's TTS settings expect every engine to
@@ -59,9 +60,13 @@ class GetSampleTextActivity : Activity() {
 class InstallVoiceDataActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val language = VoiceLibraryLanguage.fromExtra(
+            runCatching { intent?.getStringExtra(VoiceLibraryLanguage.EXTRA_LANGUAGE) }.getOrNull(),
+        )
         startActivity(
             Intent(this, MainActivity::class.java)
                 .putExtra(MainActivity.EXTRA_SCREEN, MainActivity.Screen.VOICES.name)
+                .apply { language?.let { putExtra(VoiceLibraryLanguage.EXTRA_LANGUAGE, it) } }
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
         )
         finish()

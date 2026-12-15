@@ -133,6 +133,18 @@ class ArchiveInstallerTest {
     }
 
     @Test
+    fun stopAfterSharedPreparationDoesNotPublishVoice() {
+        val bytes = archive()
+        var stopped = false
+        val interrupted = ArchiveInstaller(paths, prepareSharedData = { stopped = true }, freeBytes = { Long.MAX_VALUE })
+        expectFailure(Failure.CANCELLED) {
+            interrupted.install(entryFor(bytes), download(bytes), isCancelled = { stopped })
+        }
+        assertFalse(paths.voiceDir("demo-voice").exists())
+        assertEmptyStaging()
+    }
+
+    @Test
     fun corruptContentWithTheRightChecksumFailsCleanly() {
         val garbage = "not an archive at all".toByteArray()
         expectFailure(Failure.IO) { installer.install(entryFor(garbage), download(garbage)) }
@@ -183,6 +195,18 @@ class ArchiveInstallerTest {
         assertEquals(null, failure)
         assertTrue(cleanupDone.get())
         assertEquals(3_000_000L, File(paths.voiceDir("demo-voice"), "model.onnx").length())
+    }
+
+    @Test
+    fun emptyModelUpdateDoesNotReplaceExistingVoice() {
+        val original = archive()
+        installer.install(entryFor(original), download(original))
+        val invalid = archive("")
+        expectFailure(Failure.CORRUPT) { installer.install(entryFor(invalid), download(invalid)) }
+        val dir = paths.voiceDir(manifest.id)
+        assertEquals("model-v1", File(dir, "model.onnx").readText())
+        assertTrue(File(dir, VoiceIntegrity.RECEIPT).isFile)
+        assertEmptyStaging()
     }
 
     private fun assertEmptyStaging() {

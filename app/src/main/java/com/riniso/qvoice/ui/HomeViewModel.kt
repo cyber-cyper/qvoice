@@ -19,8 +19,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
-enum class EngineState { CONNECTING, READY, FAILED }
-
 /**
  * What "Try it" shows after speaking. [speedFactor] and [threads] come from
  * the engine's own measurement (AppGraph.lastSpeech): how many times faster
@@ -117,6 +115,13 @@ class HomeViewModel(app: Application) : AndroidViewModel(app), TtsClient.Events 
 
     /** What the reader holds, for Home's Read aloud card (read on the main thread, like the reader). */
     val reading: StateFlow<ReadAloud.State> get() = graph.readAloud.state
+
+    val readerReady get() = graph.readerReady
+
+    /** Called only by Home’s visible Continue listening button, not by an exported intent. */
+    fun continueReading() {
+        if (readerReady.value) graph.readAloud.play()
+    }
 
     @Volatile private var currentUtterance: String? = null
     @Volatile private var speakRequestedAt = 0L
@@ -238,7 +243,7 @@ class HomeViewModel(app: Application) : AndroidViewModel(app), TtsClient.Events 
     private fun refreshDefaultEngine() {
         if (!client.isReady) return
         val engine = client.defaultEngine()
-        _state.update { it.copy(isDefaultEngine = engine == getApplication<Application>().packageName) }
+        _state.update { it.copy(isDefaultEngine = preferredEngineStatus(engine, getApplication<Application>().packageName)) }
     }
 
     override fun onReady(success: Boolean) {

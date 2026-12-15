@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -37,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -64,6 +66,7 @@ private val HELP = listOf(
     HelpItem(R.string.help_q_private, R.string.help_a_private, HelpAction.PRIVACY),
     HelpItem(R.string.help_q_clipboard, R.string.help_a_clipboard),
     HelpItem(R.string.help_q_storage, R.string.help_a_storage, HelpAction.VOICES),
+    HelpItem(R.string.help_q_quick_tile, R.string.help_a_quick_tile),
 )
 
 /**
@@ -143,7 +146,8 @@ private fun HelpEntry(item: HelpItem, expanded: Boolean, onToggle: () -> Unit, o
             Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(12.dp))
-                .clickable(onClickLabel = toggleLabel, onClick = onToggle)
+                .clickable(onClickLabel = toggleLabel, role = Role.Button, onClick = onToggle)
+                .heightIn(min = 48.dp)
                 .semantics {
                     heading()
                     stateDescription = state

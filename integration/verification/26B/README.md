@@ -1,0 +1,4 @@
+Historical harness for Slice 26B only. Use the original 26B source archive to rerun the original assertions. For 26C use ../26C/run.sh (15 adapted lifecycle scenarios plus 14 new tests).
+
+# Slice 26B shared-helper verification
+Run `bash integration/verification/26B/run.sh` from the QVoice root with Kotlin/JVM 1.9.0 or later and Java installed. This standalone harness compiles the actual canonical RinisoSpeech.kt and SpeechRouting.kt with deterministic fake Android types. It simulates delayed, duplicate and failed init callbacks, timeout, constructor and listener failure, stop/shutdown, cooldown and reentrant clients. It is not an Android SDK build, does not run actual TTS Binder calls and is not included in QVoice Gradle unit tests. Do not copy these test substitutes into an Android app. Actual LifeCue and other client compatibility testing is mandatory before promoting the helper candidate.

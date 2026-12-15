@@ -267,6 +267,34 @@ class ReaderMemoryTest {
     }
 
     @Test
+    fun aNewTextReplacesBothExistingFiles() = withDir { dir ->
+        val file = File(dir, "last.txt")
+        val store = FileMemoryStore(file) { it.run() }
+        store.write("old", "1 2 3")
+        store.write("new", "2 0 0")
+        assertEquals("new", store.read().text)
+        assertEquals("2 0 0", store.read().place)
+        assertFalse(File(dir, "last.txt.tmp").exists())
+    }
+
+    @Test
+    fun aFailedAtomicMoveDoesNotPublishTheNewPlace() = withDir { dir ->
+        val file = File(dir, "last.txt")
+        val store = FileMemoryStore(file) { it.run() }
+        store.write("old", "1 2 3")
+        // A nonempty directory blocks replacement at the destination itself,
+        // after the temporary text has been written successfully.
+        assertTrue(file.delete())
+        assertTrue(file.mkdir())
+        val blocker = File(file, "blocker")
+        blocker.writeText("keep")
+        store.write("new", "2 0 0")
+        assertEquals("keep", blocker.readText())
+        assertEquals("1 2 3", store.read().place)
+        assertFalse(File(dir, "last.txt.tmp").exists())
+    }
+
+    @Test
     fun aFileTooBigToBeOursIsNotRead() = withDir { dir ->
         val file = File(dir, "last.txt")
         file.writeBytes(ByteArray((FileMemoryStore.MAX_BYTES + 1).toInt()))

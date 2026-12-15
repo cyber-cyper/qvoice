@@ -79,61 +79,110 @@ object TextChunker {
 
     private val WHITESPACE = Regex("\\s+")
 
-    fun split(text: String, maxChars: Int = DEFAULT_MAX_CHARS): List<String> {
+    /** Original UTF-16 indices, end exclusive, relative to the input of this call. */
+    data class SourceRange(val start: Int, val endExclusive: Int) {
+        init { require(start >= 0 && endExclusive > start) }
+    }
+
+    /** A model input and the contiguous source span it represents, not word timing. */
+    data class Chunk(val text: String, val range: SourceRange)
+
+    // A normalised sentence retains the origin of every UTF-16 code unit.
+    // Slices share the mapping arrays; packing only needs the outer span.
+    private class Mapped(val text: String, val starts: IntArray, val ends: IntArray, val offset: Int = 0) {
+        fun slice(from: Int, to: Int): Mapped = Mapped(text.substring(from, to), starts, ends, offset + from)
+        fun trimmed(): Mapped {
+            val from = text.indexOfFirst { !it.isWhitespace() }
+            if (from < 0) return slice(0, 0)
+            return slice(from, text.indexOfLast { !it.isWhitespace() } + 1)
+        }
+        fun chunk() = Chunk(text, SourceRange(starts[offset], ends[offset + text.length - 1]))
+    }
+
+    private fun mapped(raw: String, origin: Int): Mapped {
+        val text = StringBuilder(raw.length)
+        val starts = IntArray(raw.length)
+        val ends = IntArray(raw.length)
+        fun append(c: Char, start: Int, end: Int) {
+            starts[text.length] = origin + start
+            ends[text.length] = origin + end
+            text.append(c)
+        }
+        var pos = 0
+        for (match in WHITESPACE.findAll(raw)) {
+            while (pos < match.range.first) { append(raw[pos], pos, pos + 1); pos++ }
+            append(' ', pos, match.range.last + 1)
+            pos = match.range.last + 1
+        }
+        while (pos < raw.length) { append(raw[pos], pos, pos + 1); pos++ }
+        return Mapped(text.toString(), starts, ends).trimmed()
+    }
+
+    fun split(text: String, maxChars: Int = DEFAULT_MAX_CHARS): List<String> =
+        splitWithRanges(text, maxChars).map { it.text }
+
+    fun splitWithRanges(text: String, maxChars: Int = DEFAULT_MAX_CHARS): List<Chunk> {
         require(maxChars >= 20) { "maxChars too small" }
-        val sentences = sentences(text)
-        val out = ArrayList<String>()
+        val sentences = mappedSentences(text)
+        val out = ArrayList<Chunk>()
         for (sentence in sentences.take(OPENING_SENTENCES)) {
-            for (piece in openingPieces(sentence)) out += hardSplit(piece, maxChars)
+            val cut = openingCut(sentence.text)
+            val pieces = if (cut == null) listOf(sentence) else listOf(
+                sentence.slice(0, cut).trimmed(), sentence.slice(cut, sentence.text.length).trimmed(),
+            )
+            for (piece in pieces) out += hardSplit(piece, maxChars).map { it.chunk() }
         }
         out += pack(sentences.drop(OPENING_SENTENCES), maxChars)
         return out
     }
 
-    /**
-     * [text]'s sentences packed into pieces of at most [maxChars]; only a
-     * sentence longer than that is cut. Unlike [split], no short opening: for
-     * dividing a long paragraph (the reader), not for fast first audio.
-     */
-    fun group(text: String, maxChars: Int): List<String> {
+    /** Group without the short opening, e.g. for the reader's long paragraphs. */
+    fun group(text: String, maxChars: Int): List<String> = groupWithRanges(text, maxChars).map { it.text }
+
+    fun groupWithRanges(text: String, maxChars: Int): List<Chunk> {
         require(maxChars >= 20) { "maxChars too small" }
-        return pack(sentences(text), maxChars)
+        return pack(mappedSentences(text), maxChars)
     }
 
-    private fun pack(sentences: List<String>, maxChars: Int): List<String> {
-        val out = ArrayList<String>()
+    private fun pack(sentences: List<Mapped>, maxChars: Int): List<Chunk> {
+        val out = ArrayList<Chunk>()
         val current = StringBuilder()
-        for (s in sentences.flatMap { hardSplit(it, maxChars) }) {
-            val sep = if (current.isEmpty() || joinsWithoutSpace(current.last())) "" else " "
-            if (current.isNotEmpty() && current.length + sep.length + s.length > maxChars) {
-                out += current.toString()
-                current.setLength(0)
-                current.append(s)
-            } else {
-                current.append(sep).append(s)
-            }
+        var start = 0
+        var end = 0
+        fun flush() {
+            if (current.isNotEmpty()) out += Chunk(current.toString(), SourceRange(start, end))
+            current.setLength(0)
         }
-        if (current.isNotEmpty()) out += current.toString()
+        for (piece in sentences.asSequence().flatMap { hardSplit(it, maxChars).asSequence() }) {
+            val s = piece.chunk()
+            val sep = if (current.isEmpty() || joinsWithoutSpace(current.last())) "" else " "
+            if (current.isNotEmpty() && current.length + sep.length + s.text.length > maxChars) flush()
+            else current.append(sep)
+            if (current.isEmpty()) start = s.range.start
+            current.append(s.text)
+            end = s.range.endExclusive
+        }
+        flush()
         return out
     }
 
-    /**
-     * [sentence] cut once at its first clause break that leaves at least
-     * [MIN_CLAUSE_CHARS] on each side — if it is longer than
-     * [OPENING_SPLIT_ABOVE] and has such a break; else [sentence] alone.
-     */
     internal fun openingPieces(sentence: String): List<String> {
-        if (sentence.length <= OPENING_SPLIT_ABOVE) return listOf(sentence)
+        val cut = openingCut(sentence) ?: return listOf(sentence)
+        return listOf(sentence.substring(0, cut).trim(), sentence.substring(cut).trim())
+    }
+
+    private fun openingCut(sentence: String): Int? {
+        if (sentence.length <= OPENING_SPLIT_ABOVE) return null
         for (i in sentence.indices) {
             val cut = clauseBreakAfter(sentence, i)
             if (cut < 0) continue
             val head = sentence.substring(0, cut).trim()
             val tail = sentence.substring(cut).trim()
-            if (head.length < MIN_CLAUSE_CHARS) continue // "However," stays attached
-            if (tail.length < MIN_CLAUSE_CHARS) break // later breaks leave even less
-            return listOf(head, tail)
+            if (head.length < MIN_CLAUSE_CHARS) continue
+            if (tail.length < MIN_CLAUSE_CHARS) break
+            return cut
         }
-        return listOf(sentence)
+        return null
     }
 
     /** The index just after [i] if a clause ends with the character at [i], else -1. */
@@ -151,19 +200,23 @@ object TextChunker {
         }
     }
 
-    internal fun sentences(text: String): List<String> {
-        val out = ArrayList<String>()
+    internal fun sentences(text: String): List<String> = sentencesWithRanges(text).map { it.text }
+
+    fun sentencesWithRanges(text: String): List<Chunk> = mappedSentences(text).map { it.chunk() }
+
+    private fun mappedSentences(text: String): List<Mapped> {
+        val out = ArrayList<Mapped>()
         val current = StringBuilder()
-        fun flush() {
-            val s = current.toString().replace(WHITESPACE, " ").trim()
-            if (s.isNotEmpty()) out += s
+        fun flush(rawEnd: Int) {
+            val s = mapped(current.toString(), rawEnd - current.length)
+            if (s.text.isNotEmpty()) out += s
             current.setLength(0)
         }
         var i = 0
         while (i < text.length) {
             val c = text[i]
             if (c == '\n' || c == '\r') {
-                flush()
+                flush(i)
                 i++
                 continue
             }
@@ -183,11 +236,11 @@ object TextChunker {
                     c == '.' && markAt == current.length - 1 && isAbbreviation(current, markAt) -> false
                     else -> true
                 }
-                if (ends) flush()
+                if (ends) flush(i + 1)
             }
             i++
         }
-        flush()
+        flush(text.length)
         return out
     }
 
@@ -221,20 +274,21 @@ object TextChunker {
         }
     }
 
-    private fun hardSplit(sentence: String, maxChars: Int): List<String> {
-        if (sentence.length <= maxChars) return listOf(sentence)
-        val out = ArrayList<String>()
+    private fun hardSplit(sentence: Mapped, maxChars: Int): List<Mapped> {
+        if (sentence.text.length <= maxChars) return listOf(sentence)
+        val out = ArrayList<Mapped>()
         var rest = sentence
-        while (rest.length > maxChars) {
-            var cut = softBreak(rest, maxChars)
-                ?: rest.lastIndexOf(' ', maxChars).takeIf { it > maxChars / 3 }
+        while (rest.text.length > maxChars) {
+            val text = rest.text
+            var cut = softBreak(text, maxChars)
+                ?: text.lastIndexOf(' ', maxChars).takeIf { it > maxChars / 3 }
                 ?: maxChars
-            if (Character.isHighSurrogate(rest[cut - 1])) cut-- // don't split an emoji or a rare CJK character
-            val piece = rest.substring(0, cut).trim()
-            if (piece.isNotEmpty()) out += piece
-            rest = rest.substring(cut).trim()
+            if (Character.isHighSurrogate(text[cut - 1])) cut--
+            val piece = rest.slice(0, cut).trimmed()
+            if (piece.text.isNotEmpty()) out += piece
+            rest = rest.slice(cut, text.length).trimmed()
         }
-        if (rest.isNotEmpty()) out += rest
+        if (rest.text.isNotEmpty()) out += rest
         return out
     }
 

@@ -4,6 +4,9 @@ import java.util.ArrayDeque
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 
+/** Audio and its model-input source span. Multiple native buffers can share a span. */
+data class SpeechAudioChunk(val samples: FloatArray, val sourceRange: TextChunker.SourceRange?)
+
 /**
  * Runs one synthesis on its own thread, ahead of playback, and hands the
  * audio to the calling thread in order.
@@ -41,7 +44,7 @@ class ReadAhead(private val maxAheadSamples: Int) {
     private val changed = lock.newCondition()
 
     // All guarded by [lock].
-    private val queue = ArrayDeque<FloatArray>()
+    private val queue = ArrayDeque<SpeechAudioChunk>()
     private var queuedSamples = 0L
     private var producedSamples = 0L
     private var waitingNanos = 0L
@@ -72,7 +75,14 @@ class ReadAhead(private val maxAheadSamples: Int) {
      *   may block (audioAvailable does). Returning false cancels the run.
      * @throws Throwable whatever [produce] threw, after the producer has ended.
      */
-    fun run(produce: ((FloatArray) -> Boolean) -> Unit, consume: (FloatArray) -> Boolean): Result {
+    fun run(produce: ((FloatArray) -> Boolean) -> Unit, consume: (FloatArray) -> Boolean): Result =
+        runWithRanges(
+            produce = { sink -> produce { sink(SpeechAudioChunk(it, null)) } },
+            consume = { consume(it.samples) },
+        )
+
+    /** Same FIFO, backpressure and cancellation as run(), with source provenance. */
+    fun runWithRanges(produce: ((SpeechAudioChunk) -> Boolean) -> Unit, consume: (SpeechAudioChunk) -> Boolean): Result {
         lock.withLock {
             check(!started) { "ReadAhead.run may be called once" }
             started = true
@@ -102,7 +112,7 @@ class ReadAhead(private val maxAheadSamples: Int) {
         }
     }
 
-    private fun produceSafely(produce: ((FloatArray) -> Boolean) -> Unit) {
+    private fun produceSafely(produce: ((SpeechAudioChunk) -> Boolean) -> Unit) {
         val start = System.nanoTime()
         try {
             produce { chunk -> offer(chunk) }
@@ -120,31 +130,31 @@ class ReadAhead(private val maxAheadSamples: Int) {
     }
 
     /** Producer side: queues [chunk], waiting while the listener is far enough behind. */
-    private fun offer(chunk: FloatArray): Boolean {
+    private fun offer(chunk: SpeechAudioChunk): Boolean {
         lock.withLock {
             val waitStart = System.nanoTime()
             // A chunk larger than the whole allowance still goes into an empty
             // queue; refusing it would deadlock.
-            while (!cancelled && queue.isNotEmpty() && queuedSamples + chunk.size > maxAheadSamples) {
+            while (!cancelled && queue.isNotEmpty() && queuedSamples + chunk.samples.size > maxAheadSamples) {
                 changed.awaitUninterruptibly()
             }
             waitingNanos += System.nanoTime() - waitStart
             if (cancelled) return false
             queue.addLast(chunk)
-            queuedSamples += chunk.size
-            producedSamples += chunk.size
+            queuedSamples += chunk.samples.size
+            producedSamples += chunk.samples.size
             changed.signalAll()
             return true
         }
     }
 
     /** Listener side: the next chunk, or null when the run is over (finished, cancelled or failed). */
-    private fun take(): FloatArray? {
+    private fun take(): SpeechAudioChunk? {
         lock.withLock {
             while (queue.isEmpty() && !finished && !cancelled && failure == null) changed.awaitUninterruptibly()
             if (cancelled || failure != null) return null
             val chunk = queue.pollFirst() ?: return null
-            queuedSamples -= chunk.size
+            queuedSamples -= chunk.samples.size
             changed.signalAll()
             return chunk
         }

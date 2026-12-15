@@ -29,6 +29,12 @@ interface SpeechModel {
      */
     fun generate(text: String, sid: Int, speed: Float, language: String?, opening: Boolean = true, onChunk: (FloatArray) -> Boolean)
 
+    /** Optional source provenance; models without it must not invent a range. */
+    fun generateWithRanges(text: String, sid: Int, speed: Float, language: String?, opening: Boolean = true,
+                           onChunk: (SpeechAudioChunk) -> Boolean) {
+        generate(text, sid, speed, language, opening) { onChunk(SpeechAudioChunk(it, null)) }
+    }
+
     /** Frees native memory. Never called while [generate] is running (see [EngineHost]). */
     fun release()
 }

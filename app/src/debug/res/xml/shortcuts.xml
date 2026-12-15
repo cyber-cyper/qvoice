@@ -13,8 +13,8 @@
   intent in a new, cleared task. For the reader that means its own task
   (singleTask): it shows what it is reading (or remembers from last time),
   or the paste field when there is nothing to read. "Read copied text"
-  reads the clipboard aloud at once (ReaderActivity.ACTION_READ_CLIPBOARD),
-  once the reader has focus. For Voices, Home starts on the voice library
+  offers an explicit confirmation before reading the clipboard
+  (ReaderLaunchPolicy.ACTION_READ_CLIPBOARD). For Voices, Home starts on the voice library
   (MainActivity.EXTRA_SCREEN). Google's advice: four at most, short labels
   of ten characters or fewer.
 -->

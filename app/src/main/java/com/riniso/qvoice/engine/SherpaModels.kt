@@ -34,6 +34,11 @@ class SherpaSpeechModel(
      * chunk as GeneratedAudio, which is ignored — it's already streamed.
      */
     override fun generate(text: String, sid: Int, speed: Float, language: String?, opening: Boolean, onChunk: (FloatArray) -> Boolean) {
+        generateWithRanges(text, sid, speed, language, opening) { onChunk(it.samples) }
+    }
+
+    override fun generateWithRanges(text: String, sid: Int, speed: Float, language: String?, opening: Boolean,
+                                    onChunk: (SpeechAudioChunk) -> Boolean) {
         // Supertonic takes its language per request (GenerationConfig.extra
         // "lang", ISO-639-1); the other families fix it when loaded.
         val config = if (family == VoiceFamily.SUPERTONIC) {
@@ -42,14 +47,14 @@ class SherpaSpeechModel(
             null
         }
         val maxChars = if (config != null) TextChunker.DEFAULT_MAX_CHARS else TextChunker.STREAMING_MAX_CHARS
-        val chunks = if (opening) TextChunker.split(text, maxChars) else TextChunker.group(text, maxChars)
+        val chunks = if (opening) TextChunker.splitWithRanges(text, maxChars) else TextChunker.groupWithRanges(text, maxChars)
         for (chunk in chunks) {
             // Never a lambda here — see SherpaChunkCallback.
-            val callback = SherpaChunkCallback(onChunk)
+            val callback = SherpaChunkCallback { samples -> onChunk(SpeechAudioChunk(samples, chunk.range)) }
             if (config != null) {
-                tts.generateWithConfigAndCallback(chunk, config, callback)
+                tts.generateWithConfigAndCallback(chunk.text, config, callback)
             } else {
-                tts.generateWithCallback(chunk, sid, speed, callback)
+                tts.generateWithCallback(chunk.text, sid, speed, callback)
             }
             if (callback.stopped) return
         }

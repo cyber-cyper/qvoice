@@ -116,8 +116,8 @@ needed.
    the language, say so right there: "No voice for Swahili on this phone.
    **Get one**". The button calls
    `QVoice.openVoiceLibrary(context, locale)` when QVoice is installed
-   (QVoice opens on that language's voices once it supports
-   `EXTRA_LANGUAGE`), else Android's own "install voice data". Never
+   (QVoice Slice 27+ opens on packs for that primary language using
+   `EXTRA_LANGUAGE`; older builds show all packs), else Android's own "install voice data". Never
    discover a missing voice at 6 a.m.
 
 ## UX rules (best practice for an optional companion app)

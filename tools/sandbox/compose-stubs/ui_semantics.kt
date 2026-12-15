@@ -19,3 +19,14 @@ var SemanticsPropertyReceiver.contentDescription: String
 fun SemanticsPropertyReceiver.heading() {}
 fun Modifier.semantics(mergeDescendants: Boolean = false, properties: (SemanticsPropertyReceiver.() -> Unit)): Modifier = TODO()
 fun Modifier.clearAndSetSemantics(properties: (SemanticsPropertyReceiver.() -> Unit)): Modifier = TODO()
+
+// Slice 30A: verification-only semantics signatures.
+@JvmInline value class LiveRegionMode(val value: Int) {
+    companion object { val Polite: LiveRegionMode get() = TODO() }
+}
+var SemanticsPropertyReceiver.liveRegion: LiveRegionMode
+    get() = TODO()
+    set(value) {}
+var SemanticsPropertyReceiver.selected: Boolean
+    get() = TODO()
+    set(value) {}

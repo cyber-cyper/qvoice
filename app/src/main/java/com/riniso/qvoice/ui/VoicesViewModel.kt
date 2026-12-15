@@ -2,6 +2,11 @@ package com.riniso.qvoice.ui
 
 import android.app.Application
 import android.net.ConnectivityManager
+import android.os.Handler
+import android.os.Looper
+import com.riniso.qvoice.reader.PlaybackGuard
+import com.riniso.qvoice.reader.ReadAloud
+import com.riniso.qvoice.reader.SystemPlaybackGuard
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.riniso.qvoice.QVoiceApp
@@ -49,11 +54,52 @@ class VoicesViewModel(app: Application) : AndroidViewModel(app) {
     private val _freeSpace = MutableStateFlow(0L)
     val freeSpace: StateFlow<Long> = _freeSpace.asStateFlow()
 
-    val catalogueMissing: Boolean get() = graph.catalog.entries.isEmpty()
+    // Immutable bundled source; never consult the inactive remote cache for status.
+    internal val catalogueStatus: BundledCatalogueStatus by lazy { BundledCatalogueStatus.from(graph.catalog) }
 
     /** Speed on this phone per pack id (measured or predicted); packs with no estimate are absent. */
     private val _speeds = MutableStateFlow<Map<String, SpeedEstimate>>(emptyMap())
     val speeds: StateFlow<Map<String, SpeedEstimate>> = _speeds.asStateFlow()
+
+    private val previewMain = Handler(Looper.getMainLooper())
+    internal val preview = InstalledPreview(
+        connect = { events ->
+            val guard = SystemPlaybackGuard(app)
+            val client = TtsClient(app, object : TtsClient.Events {
+                override fun onReady(success: Boolean) { previewMain.post { events.ready(success) } }
+                override fun onStart(utteranceId: String) { previewMain.post { events.started(utteranceId) } }
+                override fun onDone(utteranceId: String) { previewMain.post { events.ended(utteranceId, true) } }
+                override fun onError(utteranceId: String, errorCode: Int) { previewMain.post { events.ended(utteranceId, false) } }
+                override fun onStopped(utteranceId: String) { previewMain.post { events.ended(utteranceId, false) } }
+            })
+            object : InstalledPreview.Port {
+                override fun speak(choice: PreviewChoice, id: String): Boolean {
+                    if (!guard.start(object : PlaybackGuard.Listener {
+                        override fun onPauseRequested(resumeLater: Boolean) { events.interrupted() }
+                        override fun onResumeAllowed() = Unit // never auto-resume an audition
+                    })) return false
+                    return client.speakPreview(choice, id, app.packageName)
+                }
+                override fun close() {
+                    try { client.shutdown() } finally { guard.stop() }
+                }
+            }
+        },
+        eligible = { choice ->
+            // Recheck the live store and library at click and at engine readiness.
+            val item = items.value.firstOrNull { it.id == choice.packId }
+            val exact = graph.selector.findPreview(choice.name, choice.version)
+            item?.state is com.riniso.qvoice.download.PackState.Installed &&
+                exact?.let { PreviewChoice.of(it) } == choice &&
+                graph.readAloud.state.value.status != ReadAloud.Status.PLAYING
+        },
+        schedule = { millis, action ->
+            val task = Runnable { action() }
+            previewMain.postDelayed(task, millis)
+            val cancel: () -> Unit = { previewMain.removeCallbacks(task) }
+            cancel
+        },
+    )
 
     private var poller: Job? = null
 
@@ -72,16 +118,22 @@ class VoicesViewModel(app: Application) : AndroidViewModel(app) {
     fun startPolling() {
         if (poller?.isActive == true) return
         poller = viewModelScope.launch(Dispatchers.IO) {
+            var pollsUntilDetails = 0
             while (isActive) {
-                library.refresh()
-                _freeSpace.value = library.freeSpace()
-                refreshSpeeds()
+                library.refresh(onlyIfTracked = true)
+                if (pollsUntilDetails == 0) {
+                    _freeSpace.value = library.freeSpace()
+                    refreshSpeeds()
+                    pollsUntilDetails = DETAILS_EVERY_POLLS
+                }
+                pollsUntilDetails--
                 delay(POLL_MILLIS)
             }
         }
     }
 
     fun stopPolling() {
+        preview.stop()
         poller?.cancel()
         poller = null
     }
@@ -91,6 +143,7 @@ class VoicesViewModel(app: Application) : AndroidViewModel(app) {
      * about speed: the voice is already on the phone.
      */
     fun onDownload(item: PackItem) {
+        preview.stop()
         item.entry?.let { askThenDownload(it, speedChecked = item.installed != null) }
     }
 
@@ -110,9 +163,10 @@ class VoicesViewModel(app: Application) : AndroidViewModel(app) {
         start(entry, allowMetered = downloadNow)
     }
 
-    fun onCancel(item: PackItem) = io { library.cancel(item.id) }
+    fun onCancel(item: PackItem) = io { item.downloadId?.let { library.cancel(item.id, it) } }
 
     fun onDelete(item: PackItem) {
+        preview.stop()
         _dialog.value = VoicesDialog.ConfirmDelete(item)
     }
 
@@ -160,7 +214,7 @@ class VoicesViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private fun start(entry: CatalogEntry, allowMetered: Boolean) = io { library.download(entry.id, allowMetered) }
+    private fun start(entry: CatalogEntry, allowMetered: Boolean) = io { library.download(entry.id, allowMetered, expectedEntry = entry) }
 
     private fun refreshSpeeds() {
         _speeds.value = library.items.value.mapNotNull { item -> graph.speedEstimate(item.id)?.let { item.id to it } }.toMap()
@@ -187,6 +241,7 @@ class VoicesViewModel(app: Application) : AndroidViewModel(app) {
 
     companion object {
         private const val POLL_MILLIS = 1_000L
+        private const val DETAILS_EVERY_POLLS = 5
 
         /**
          * The first question still to ask, in this order: too slow for this

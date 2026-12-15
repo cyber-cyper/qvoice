@@ -6,6 +6,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,6 +23,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -60,6 +65,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -81,6 +89,7 @@ import java.util.Locale
 fun HomeScreen(onOpenAbout: () -> Unit, onOpenVoices: () -> Unit, onOpenHelp: () -> Unit, vm: HomeViewModel = viewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
     val reading by vm.reading.collectAsStateWithLifecycle()
+    val readerReady by vm.readerReady.collectAsStateWithLifecycle()
     val context = LocalContext.current
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.onResume() }
 
@@ -136,12 +145,15 @@ fun HomeScreen(onOpenAbout: () -> Unit, onOpenVoices: () -> Unit, onOpenHelp: ()
                 item {
                     ReadAloudCard(
                         reading,
+                        ready = readerReady,
                         onOpen = { context.startActivity(Intent(context, ReaderActivity::class.java)) },
                         onContinue = {
-                            context.startActivity(Intent(context, ReaderActivity::class.java).setAction(ReaderActivity.ACTION_CONTINUE))
+                            context.startActivity(Intent(context, ReaderActivity::class.java))
+                            vm.continueReading()
                         },
                     )
                 }
+                item { QuickAccessCard(onOpenHelp) }
                 // Until something is downloaded, the library is the next step: show it first.
                 if (state.downloadedVoices == 0) item { MoreVoicesCard(state.catalogueLanguages, onOpenVoices) }
                 if (state.languages.size > 1) {
@@ -194,13 +206,22 @@ fun HomeScreen(onOpenAbout: () -> Unit, onOpenVoices: () -> Unit, onOpenHelp: ()
  */
 @Composable
 private fun SetupCard(state: HomeUiState, onOpenSettings: () -> Unit, onOpenHelp: () -> Unit) {
-    when {
-        state.engineState == EngineState.CONNECTING -> NoticeCard { Text(stringResource(R.string.status_connecting)) }
-        state.engineState == EngineState.FAILED -> NoticeCard {
-            Text(stringResource(R.string.status_engine_failed), color = MaterialTheme.colorScheme.error)
+    when (setupStatus(state.engineState, state.isDefaultEngine)) {
+        SetupStatus.CONNECTING -> NoticeCard {
+            Text(stringResource(R.string.status_connecting), modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
         }
-        state.isDefaultEngine == true -> DefaultEngineCard(onOpenSettings)
-        else -> MakeDefaultCard(onOpenSettings, onOpenHelp)
+        SetupStatus.FAILED -> NoticeCard {
+            Text(stringResource(R.string.status_engine_failed), color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+            TextButton(onClick = onOpenHelp) { Text(stringResource(R.string.action_need_help)) }
+        }
+        SetupStatus.DEFAULT -> DefaultEngineCard(onOpenSettings)
+        SetupStatus.NOT_DEFAULT -> MakeDefaultCard(onOpenSettings, onOpenHelp)
+        SetupStatus.UNKNOWN -> NoticeCard {
+            Text(stringResource(R.string.status_default_unknown), modifier = Modifier.semantics { heading() })
+            TextButton(onClick = onOpenSettings) { Text(stringResource(R.string.action_open_tts_settings)) }
+            TextButton(onClick = onOpenHelp) { Text(stringResource(R.string.action_need_help)) }
+        }
     }
 }
 
@@ -266,7 +287,7 @@ private fun MakeDefaultCard(onOpenSettings: () -> Unit, onOpenHelp: () -> Unit) 
                 modifier = Modifier.size(56.dp).clip(RoundedCornerShape(14.dp)),
             )
             Spacer(Modifier.width(14.dp))
-            Text(stringResource(R.string.setup_title), style = MaterialTheme.typography.titleLarge, color = Color.White, modifier = Modifier.semantics { heading() })
+            Text(stringResource(R.string.setup_title), style = MaterialTheme.typography.titleLarge, color = Color.White, modifier = Modifier.weight(1f).semantics { heading() })
         }
         Text(stringResource(R.string.setup_body), style = MaterialTheme.typography.bodyMedium, color = Color(0xFFE3DFFF))
         Text(stringResource(R.string.setup_steps), style = MaterialTheme.typography.bodyMedium, color = Color(0xFFC9F1FC))
@@ -311,6 +332,18 @@ private fun DefaultEngineCard(onOpenSettings: () -> Unit) {
 }
 
 @Composable
+private fun QuickAccessCard(onOpenHelp: () -> Unit) {
+    ElevatedCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.home_quick_title), style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.semantics { heading() })
+            Text(stringResource(R.string.home_quick_body), style = MaterialTheme.typography.bodyMedium)
+            TextButton(onClick = onOpenHelp) { Text(stringResource(R.string.home_quick_help)) }
+        }
+    }
+}
+
+@Composable
 private fun MoreVoicesCard(languages: Int, onOpenVoices: () -> Unit) {
     ElevatedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -327,11 +360,14 @@ private fun MoreVoicesCard(languages: Int, onOpenVoices: () -> Unit) {
  * restarts, ReaderMemory), one tap goes on listening from where it stopped.
  */
 @Composable
-private fun ReadAloudCard(reading: ReadAloud.State, onOpen: () -> Unit, onContinue: () -> Unit) {
+private fun ReadAloudCard(reading: ReadAloud.State, ready: Boolean, onOpen: () -> Unit, onContinue: () -> Unit) {
     ElevatedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.home_read_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
-            if (reading.paragraphs.isEmpty()) {
+            if (!ready) {
+                Text(stringResource(R.string.reader_restoring), style = MaterialTheme.typography.bodyMedium)
+                OutlinedButton(onClick = onOpen) { Text(stringResource(R.string.action_open_reader)) }
+            } else if (reading.paragraphs.isEmpty()) {
                 Text(stringResource(R.string.home_read_body), style = MaterialTheme.typography.bodyMedium)
                 OutlinedButton(onClick = onOpen) { Text(stringResource(R.string.action_open_reader)) }
             } else {
@@ -376,6 +412,7 @@ private fun ReadAloudCard(reading: ReadAloud.State, onOpen: () -> Unit, onContin
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TryItCard(
     state: HomeUiState,
@@ -418,7 +455,7 @@ private fun TryItCard(
                 valueRange = 0.5f..1.5f,
                 steps = 9,
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Button(
                     onClick = onSpeak,
                     enabled = state.engineState == EngineState.READY && state.text.isNotBlank(),
@@ -463,7 +500,8 @@ private fun TryItCard(
                 }
             }
             state.errorCode?.let { code ->
-                Text(stringResource(R.string.error_speak, code), color = MaterialTheme.colorScheme.error)
+                Text(stringResource(R.string.error_speak, code), color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
             }
             ThreadsSetting(state.threads, onChangeThreads)
         }
@@ -491,7 +529,7 @@ private fun ThreadsSetting(threads: ThreadsUi, onChange: (Int) -> Unit) {
             },
             title = { Text(stringResource(R.string.threads_dialog_title)) },
             text = {
-                Column {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
                     Text(stringResource(R.string.threads_dialog_body, threads.auto), style = MaterialTheme.typography.bodyMedium)
                     Spacer(Modifier.height(8.dp))
                     for (option in threads.options) {
@@ -507,6 +545,7 @@ private fun ThreadsSetting(threads: ThreadsUi, onChange: (Int) -> Unit) {
                                         open = false
                                     },
                                 )
+                                .heightIn(min = 48.dp)
                                 .padding(vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -542,10 +581,12 @@ private fun VoiceRowItem(
     // Language name in the phone's own language, e.g. "English (United States)".
     val languageName = TtsLocales.localeFor(row.languageTag).displayName
     val selectedLabel = stringResource(R.string.voice_selected)
+    val notSelectedLabel = stringResource(R.string.voice_not_selected)
+    val isChosen = selected
     Card(
         onClick = onSelect,
         // No radio button: the card's colour shows the selection, and this tells TalkBack.
-        modifier = Modifier.fillMaxWidth().semantics { if (selected) stateDescription = selectedLabel },
+        modifier = Modifier.fillMaxWidth().semantics { this.selected = isChosen; stateDescription = if (isChosen) selectedLabel else notSelectedLabel },
         colors = CardDefaults.cardColors(
             containerColor = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
         ),
@@ -556,10 +597,9 @@ private fun VoiceRowItem(
         ) {
             VoiceAvatar(row)
             Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(row.displayName, style = MaterialTheme.typography.titleSmall)
                     if (row.isDefault) {
-                        Spacer(Modifier.width(8.dp))
                         Text(
                             stringResource(R.string.voice_default_badge),
                             style = MaterialTheme.typography.labelSmall,

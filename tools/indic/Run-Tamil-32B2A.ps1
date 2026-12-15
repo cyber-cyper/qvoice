@@ -1,0 +1,27 @@
+$ErrorActionPreference = 'Stop'
+$work = Join-Path $env:USERPROFILE 'QVoice-Tamil-32B1'
+$py = Join-Path $work 'venv\Scripts\python.exe'
+$snapshot = Join-Path $work 'snapshot-20261211-152937'
+if (-not (Test-Path -LiteralPath $py -PathType Leaf)) { throw 'Existing Python environment missing' }
+if (-not (Test-Path -LiteralPath $snapshot -PathType Container)) { throw 'Existing snapshot missing' }
+$zip = Get-ChildItem -LiteralPath "$env:USERPROFILE\Downloads" -File | Where-Object { $_.Name -match '^QVoice-slice32B2A-src( \(\d+\))?\.zip$' } | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+if (-not $zip) { throw 'Download QVoice-slice32B2A-src.zip first.' }
+$stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+$source = Join-Path $work "source-32B2A-$stamp"
+Expand-Archive -LiteralPath $zip.FullName -DestinationPath $source
+Set-Location "$source\QVoice"
+& $py -m unittest discover -s tools/indic -v
+if ($LASTEXITCODE -ne 0) { throw 'Reference tests failed' }
+Write-Host 'Read docs\TAMIL-REVIEW-32B1C.md. Use an isolated ordinary-user environment without sensitive files or credentials; disconnect networking.' -ForegroundColor Yellow
+if ((Read-Host 'Type RUN to acknowledge the limited review and capture real tensors') -cne 'RUN') { throw 'Capture not started' }
+$out = Join-Path $work "parity-32B2A-$stamp"
+& $py -I -B tools\indic\capture_parity.py "$snapshot" "$out" --reviewed-source-and-notices
+$probeExit = $LASTEXITCODE
+if (Test-Path -LiteralPath "$out\report.json") {
+    Get-Content -LiteralPath "$out\report.json" -Encoding UTF8
+    $result = Join-Path "$env:USERPROFILE\Downloads" "QVoice-Tamil-Parity-$stamp.zip"
+    Compress-Archive -Path "$out\*" -DestinationPath $result
+    Write-Host "Parity archive: $result"
+}
+if ($probeExit -ne 0) { throw 'Capture failed; retain output and report' }
+Write-Host 'REAL TENSOR CAPTURE COMPLETE; KOTLIN COMPARISON PENDING' -ForegroundColor Green

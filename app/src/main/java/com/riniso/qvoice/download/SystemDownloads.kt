@@ -23,7 +23,8 @@ import java.io.File
 class SystemDownloads(context: Context) : Downloads {
 
     private val appContext = context.applicationContext
-    private val manager: DownloadManager? = appContext.getSystemService(DownloadManager::class.java)
+    private val manager: DownloadManager?
+        get() = appContext.getSystemService(DownloadManager::class.java)
 
     override fun folder(): File? = appContext.getExternalFilesDir(DIR_TYPE)
 
@@ -42,10 +43,12 @@ class SystemDownloads(context: Context) : Downloads {
     }
 
     override fun query(ids: Collection<Long>): Map<Long, DownloadProgress> {
-        val dm = manager ?: return emptyMap()
         if (ids.isEmpty()) return emptyMap()
+        val dm = manager ?: throw IllegalStateException("DownloadManager unavailable")
         val out = HashMap<Long, DownloadProgress>()
-        dm.query(DownloadManager.Query().setFilterById(*ids.toLongArray()))?.use { c ->
+        val cursor = dm.query(DownloadManager.Query().setFilterById(*ids.toLongArray()))
+            ?: throw IllegalStateException("DownloadManager returned no cursor")
+        cursor.use { c ->
             val idCol = c.getColumnIndexOrThrow(DownloadManager.COLUMN_ID)
             val statusCol = c.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS)
             val reasonCol = c.getColumnIndexOrThrow(DownloadManager.COLUMN_REASON)
@@ -65,13 +68,14 @@ class SystemDownloads(context: Context) : Downloads {
     }
 
     override fun localFile(id: Long): File? {
-        val dm = manager ?: return null
-        dm.query(DownloadManager.Query().setFilterById(id))?.use { c ->
+        val dm = manager ?: throw IllegalStateException("DownloadManager unavailable")
+        val cursor = dm.query(DownloadManager.Query().setFilterById(id))
+            ?: throw IllegalStateException("DownloadManager returned no cursor")
+        cursor.use { c ->
             if (!c.moveToFirst()) return null
             val uri = c.getString(c.getColumnIndexOrThrow(DownloadManager.COLUMN_LOCAL_URI)) ?: return null
             return Uri.parse(uri).path?.let(::File)
         }
-        return null
     }
 
     override fun remove(id: Long) {

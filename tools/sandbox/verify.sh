@@ -64,6 +64,8 @@ javac -d "$B/r" "$B/r/com/riniso/qvoice/R.java"
 "$KC" -jvm-target 17 -no-reflect -Werror -classpath "$CP_MAIN" -d "$B/main" \
   $(find app/src/main/java -name "*.kt" -not -path "*/ui/*") \
   app/src/main/java/com/riniso/qvoice/ui/TtsClient.kt \
+  app/src/main/java/com/riniso/qvoice/ui/VoiceLibraryLanguage.kt \
+  app/src/main/java/com/riniso/qvoice/ui/SetupStatus.kt \
   app/src/main/java/com/riniso/qvoice/ui/HomeViewModel.kt \
   app/src/main/java/com/riniso/qvoice/ui/VoicesViewModel.kt \
   app/src/main/java/com/riniso/qvoice/ui/ReadableWidth.kt \

@@ -74,3 +74,10 @@ interface WindowInsets
 @Stable fun Modifier.padding(paddingValues: PaddingValues): Modifier = TODO()
 fun Modifier.imePadding(): Modifier = TODO()
 fun Modifier.consumeWindowInsets(paddingValues: PaddingValues): Modifier = TODO()
+
+// Slice 30A: verification-only signatures; actual Compose is resolved by Gradle.
+@RequiresOptIn annotation class ExperimentalLayoutApi
+@LayoutScopeMarker @Immutable interface FlowRowScope : RowScope
+@ExperimentalLayoutApi
+@Composable fun FlowRow(modifier: Modifier = Modifier, horizontalArrangement: Arrangement.Horizontal = Arrangement.Start, verticalArrangement: Arrangement.Vertical = Arrangement.Top, itemVerticalAlignment: Alignment.Vertical = Alignment.Top, maxItemsInEachRow: Int = Int.MAX_VALUE, maxLines: Int = Int.MAX_VALUE, content: @Composable FlowRowScope.() -> Unit) {}
+@Stable fun Modifier.heightIn(min: Dp = Dp(Float.NaN), max: Dp = Dp(Float.NaN)): Modifier = TODO()

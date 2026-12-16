@@ -43,6 +43,7 @@ powershell -ExecutionPolicy Bypass -File tools\get-binaries.ps1
 | File | Where | From |
 |---|---|---|
 | `sherpa-onnx-1.13.8.aar` (48 MB) | `app/libs/` | sherpa-onnx's v1.13.8 release (`633c2432…bd96`) |
+| `onnxruntime-java-1.28.2.jar` and `libonnxruntime4j_jni.so` for three ABIs (0.4 MB) | `app/libs/`, `app/src/main/jniLibs/<abi>/` | ONNX Runtime 1.28.2 for Android as sherpa-onnx builds against it (`onnxruntime-android-1.28.2.zip`, `01518867…ff4d`), each file checked; its own `libonnxruntime.so` is not used (the AAR's is identical) |
 | The built-in voice: `LICENSE`, `model.fp32.onnx`, `tokens.txt`, `voices.bin` (57 MB) | `app/src/main/assets/bundled/kitten-nano-en/` | sherpa-onnx's `kitten-nano-en-v0_8-fp32.tar.bz2` (`16092117…883e`), each file checked |
 | `espeak-ng-data.zip` (9 MB) | `app/src/main/assets/bundled/` | the `espeak-ng-data` folder of that same archive, zipped; its content checked |
 

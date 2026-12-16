@@ -10,6 +10,33 @@ The detailed notes ChatGPT wrote for each of slices 25A–32B3A4W (test counts,
 owner build logs, limitations) are in commit `8027f6b` and on the branch
 `research/tamil-32B3A4W`, in this file and in `docs/TESTING.md`.
 
+## Unreleased — slice 34, Tamil inside the engine (branch `r4-tamil-engine`)
+
+Roadmap R4. Debug builds only until the blind listening test (R6); release
+builds are unchanged in behaviour (D-063).
+
+- **Indic Tiny voices** (`VoiceFamily.INDIC_TINY`): the Tamil model from the
+  research (CC BY 4.0, female and male, 24 kHz) runs as an ordinary QVoice
+  voice, through the TTS service, the reader, previews and the sister apps.
+  Ported from the research's device-verified pipeline with three changes:
+  the three ONNX sessions load once instead of per request; audio goes out
+  chunk by chunk with ranges instead of after the whole text; and the text
+  step never refuses text (review A-T1): characters the model lacks are
+  skipped, numbers (plain, grouped, decimals, ₹, %) are read as Tamil words.
+- **ONNX Runtime's Java layer** (D-062), fetched and hash-checked by
+  `tools/get-binaries.ps1`; its native core is sherpa-onnx's own, checked
+  byte-identical on all three ABIs (the research had checked arm64 only).
+- `tools/packs/Install-IndicTinyTamil.ps1` builds the Tamil pack from the
+  research snapshot and installs it into the debug app over USB, checking
+  every file on both sides.
+- Tests: Tamil number words against the publisher's output for 0..9,999
+  and 30,954 larger values, 71 reference sentences, 2,000 random texts that
+  must never fail, the inverse STFT against a forward STFT, the pipeline
+  with stand-in graphs, the pack's manifest, preflight and debug-only
+  listing.
+- `versionNameSuffix` -slice34 (debug only); version 1.1.0 / versionCode 3
+  unchanged.
+
 ## 1.1.0 — release candidate (versionCode 3, slice 33) — 2026-12-15
 
 Everything since 1.0.0, the version on Play. Slices 21–24 by Claude, 25A–32A

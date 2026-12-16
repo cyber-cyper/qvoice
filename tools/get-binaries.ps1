@@ -9,6 +9,14 @@
         the built-in voice: LICENSE, model.fp32.onnx, tokens.txt, voices.bin
     app\src\main\assets\bundled\espeak-ng-data.zip
         eSpeak NG's data, which the app unpacks on first run
+    app\libs\onnxruntime-java-1.28.2.jar
+    app\src\main\jniLibs\<abi>\libonnxruntime4j_jni.so (arm64-v8a, armeabi-v7a, x86_64)
+        ONNX Runtime's Java API and its JNI library, for voices sherpa-onnx
+        doesn't run (Indic Tiny, roadmap R4). Taken from the ONNX Runtime
+        1.28.2 build sherpa-onnx itself uses (33 MB, downloaded at most once);
+        its libonnxruntime.so is NOT taken: it is byte-identical to the one
+        in the sherpa-onnx AAR on all three ABIs (checked 15 Dec 2026), and
+        the app loads that one.
 
   The voice and the eSpeak NG data both come from sherpa-onnx's
   kitten-nano-en-v0_8-fp32.tar.bz2 (64 MB), downloaded at most once, and only
@@ -62,6 +70,20 @@ $voiceFiles = [ordered]@{
 # BundledVoices.ESPEAK_DATA_VERSION: change both together.
 $espeakTreeSha256 = '71a159a95ee8e26c4110582ec69093f0e39eb453c3a33882f6e971510ff5c47a'
 
+# ONNX Runtime's Java layer (D-062). The archive is the release sherpa-onnx
+# 1.13.8 is built against (its libonnxruntime.so files equal the AAR's).
+$ortName      = 'onnxruntime-android-1.28.2.zip'
+$ortUrl       = "https://github.com/csukuangfj/onnxruntime-libs/releases/download/v1.28.2/$ortName"
+$ortSha256    = '01518867f78241138b6aa25925802e843a4fa9085af8d303d49e35bbb52aff4d'
+$ortJarName   = 'onnxruntime-java-1.28.2.jar'
+$ortJarSha256 = '3755d307aaa566daa1ebd4e9e792303fac78ea8517f29bfa49da5eb9a7a6051b'
+# ABI -> SHA-256 of jni/<abi>/libonnxruntime4j_jni.so in that archive.
+$ortJni = [ordered]@{
+    'arm64-v8a'   = '4f36303ae016738df290ad9991df6ce59f188137582a51156ecc757fa7c6963d'
+    'armeabi-v7a' = '86496df13d17a8eefc0382e8cc23b416ac4b6c16d13aecab9ac82c15c0f6d8ce'
+    'x86_64'      = '643f67380545d7f4b28b1eb524f69965eea943b508cff5ec19c386d4e387d215'
+}
+
 # ---- Paths ----
 
 $project = Split-Path -Parent $PSScriptRoot
@@ -77,6 +99,8 @@ $espeakZip = Join-Path $bundled 'espeak-ng-data.zip'
 # while they are there (they would be packed into the APK unused, 55 MB).
 $oldZip    = Join-Path $bundled "$archiveName.zip"
 $oldZips   = @($oldZip, (Join-Path $bundled 'kitten-nano-en-v0_8-int8.zip'))
+$ortJar    = Join-Path $libs $ortJarName
+$jniLibs   = Join-Path $project 'app/src/main/jniLibs'
 $work      = Join-Path ([IO.Path]::GetTempPath()) 'qvoice-binaries'
 
 # ---- Helpers ----
@@ -181,6 +205,29 @@ function Copy-Checked([string]$source, [string]$target, [string]$sha256) {
     if (-not (Test-File $target $sha256)) { throw "Copying to $target failed (is the disk full?). Run this again." }
 }
 
+# Copies one entry of the zip at $zipPath to $target, then checks it.
+function Copy-ZipEntry([string]$zipPath, [string]$entryName, [string]$target, [string]$sha256) {
+    New-Item -ItemType Directory -Force -Path (Split-Path -Parent $target) | Out-Null
+    $zip = [IO.Compression.ZipFile]::OpenRead($zipPath)
+    try {
+        $entry = $zip.GetEntry($entryName)
+        if (-not $entry) { throw "$entryName is missing from $(Split-Path -Leaf $zipPath); nothing more was changed." }
+        $in = $entry.Open()
+        try {
+            $out = [IO.File]::Create($target)
+            try { $in.CopyTo($out) } finally { $out.Dispose() }
+        } finally {
+            $in.Dispose()
+        }
+    } finally {
+        $zip.Dispose()
+    }
+    if (-not (Test-File $target $sha256)) {
+        Remove-Item -Force -LiteralPath $target
+        throw "$entryName from $(Split-Path -Leaf $zipPath) doesn't match its checksum; it was not kept."
+    }
+}
+
 # ---- The work ----
 
 if (Test-Path -LiteralPath $work) { Remove-Item -Recurse -Force -LiteralPath $work }
@@ -249,6 +296,23 @@ try {
         Write-Host "eSpeak NG data: zipped from the archive and checked"
     } else {
         Write-Host "eSpeak NG data: in place"
+    }
+
+    # 3. ONNX Runtime's Java layer
+    $needOrt = -not (Test-File $ortJar $ortJarSha256)
+    foreach ($abi in $ortJni.Keys) {
+        if (-not (Test-File (Join-Path $jniLibs "$abi/libonnxruntime4j_jni.so") $ortJni[$abi])) { $needOrt = $true }
+    }
+    if ($needOrt) {
+        $ortZip = Join-Path $work $ortName
+        Get-CheckedDownload $ortUrl $ortZip $ortSha256 "$ortName (33 MB)"
+        Copy-ZipEntry $ortZip 'classes.jar' $ortJar $ortJarSha256
+        foreach ($abi in $ortJni.Keys) {
+            Copy-ZipEntry $ortZip "jni/$abi/libonnxruntime4j_jni.so" (Join-Path $jniLibs "$abi/libonnxruntime4j_jni.so") $ortJni[$abi]
+        }
+        Write-Host "ONNX Runtime Java layer: put in place and checked"
+    } else {
+        Write-Host "ONNX Runtime Java layer: in place"
     }
 
     foreach ($zip in $oldZips) {

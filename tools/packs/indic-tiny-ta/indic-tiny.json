@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "_comment": "QVoice's description of Indic Tiny TTS Tamil (sulabhkatiyar/indic-tiny-tts-tamil, revision 17681b67fe591d4594a9d2da2efe116ce49575fd), written from its config.json and onnx_infer.py as reviewed in research 32B1C (branch research/tamil-32B3A4W). Read by the app (IndicTinyConfig); see docs/ARCHITECTURE.md D-063.",
+  "language_id": 7,
+  "symbols": " !\"'(),-.:;?ஃஅஆஇஈஉஊஎஏஐஒஓஔகஙசஜஞடணதநனபமயரறலளழவஶஷஸஹாிீுூெேைொோௌ்–‘’“”…",
+  "speakers": [
+    {
+      "sid": 0,
+      "model_speaker": 14,
+      "length_scale": 0.9596
+    },
+    {
+      "sid": 1,
+      "model_speaker": 15,
+      "length_scale": 0.9784
+    }
+  ],
+  "style": 0,
+  "mel_channels": 100,
+  "cond_dim": 112,
+  "mel_mean": -2.4862446149917647,
+  "mel_std": 2.3162229296031733,
+  "n_fft": 1024,
+  "hop": 256,
+  "flow_steps": 4,
+  "noise_scale": 0.667,
+  "sentence_pause_ms": 150
+}

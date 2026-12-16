@@ -24,7 +24,8 @@ branch has it all exactly as handed over.
   through ONNX Runtime 1.28.2's Java/JNI layer.
   - That layer has to match sherpa-onnx 1.13.8's own ORT core exactly
     (`VERS_1.28.2`); see `TAMIL-SHARED-RUNTIME-32B3A2C.md`.
-  - Tested on arm64 only.
+  - Tested on arm64 only; in slice 34 the release's core was found
+    byte-identical to sherpa-onnx's on all three ABIs (D-062).
 - **Speed:** 1.85× faster than real time (58.6 s of speech in 31.7 s);
   first sound 3.2–3.5 s when cold.
 - **Lifecycle:** cancellation at a safe point after the encoder; the pack

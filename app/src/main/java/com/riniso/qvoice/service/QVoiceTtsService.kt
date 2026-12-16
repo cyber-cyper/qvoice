@@ -407,7 +407,10 @@ class QVoiceTtsService : TextToSpeechService() {
     /** Small models answer fast; the large neural families take noticeably longer to start. */
     private fun latencyOf(family: VoiceFamily): Int = when (family) {
         VoiceFamily.KITTEN, VoiceFamily.VITS -> Voice.LATENCY_NORMAL
-        VoiceFamily.KOKORO, VoiceFamily.MATCHA, VoiceFamily.SUPERTONIC, VoiceFamily.POCKET -> Voice.LATENCY_HIGH
+        // Indic Tiny generates a whole chunk (a sentence or clause) before its
+        // first sound, like Supertonic: apps that need an instant start
+        // (RinisoSpeech's fastStart, alarms) should prefer another voice.
+        VoiceFamily.KOKORO, VoiceFamily.MATCHA, VoiceFamily.SUPERTONIC, VoiceFamily.POCKET, VoiceFamily.INDIC_TINY -> Voice.LATENCY_HIGH
     }
 
     /**

@@ -24,6 +24,8 @@ import java.util.concurrent.TimeUnit
 class VoiceStore(
     private val paths: QVoicePaths,
     private val bundled: BundledVoices,
+    /** Whether voices of [EXPERIMENTAL] families are listed (debug builds; D-063). */
+    private val experimentalFamilies: Boolean = false,
 ) {
     fun interface Listener {
         fun onVoicesChanged(voices: List<InstalledVoice>)
@@ -149,6 +151,10 @@ class VoiceStore(
                 problems += "${dir.name}: retired built-in voice (deleted at the next start-up)"
                 continue
             }
+            if (manifest.family in EXPERIMENTAL && !experimentalFamilies) {
+                problems += "${dir.name}: ${manifest.family.key} voices are not offered in this build yet"
+                continue
+            }
             val problem = VoiceIntegrity.problem(dir, manifest)
             if (problem != null) {
                 problems += "${dir.name}: $problem; download again to repair"
@@ -157,5 +163,10 @@ class VoiceStore(
             out += InstalledVoice(manifest = manifest, dir = dir, ready = true)
         }
         return out
+    }
+
+    companion object {
+        /** Families listed only when [experimentalFamilies] is on: Indic Tiny until roadmap R7. */
+        val EXPERIMENTAL: Set<VoiceFamily> = setOf(VoiceFamily.INDIC_TINY)
     }
 }

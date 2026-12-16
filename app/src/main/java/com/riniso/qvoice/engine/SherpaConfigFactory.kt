@@ -166,6 +166,8 @@ object SherpaConfigFactory {
                 debug = false,
                 provider = "cpu",
             )
+            // Never sent here: FamilyModelLoader loads it with ONNX Runtime.
+            VoiceFamily.INDIC_TINY -> throw EngineLoadException("${voice.id}: Indic Tiny voices don't run on sherpa-onnx")
             VoiceFamily.POCKET -> OfflineTtsModelConfig(
                 pocket = OfflineTtsPocketModelConfig(
                     lmFlow = extra("lm_flow"),

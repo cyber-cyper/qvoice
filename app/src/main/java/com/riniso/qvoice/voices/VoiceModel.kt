@@ -3,8 +3,9 @@ package com.riniso.qvoice.voices
 import java.io.File
 
 /**
- * Model families the sherpa-onnx runtime can run. [key] is the spelling used
- * in voice manifests (qvoice-voice.json) and must never change once shipped.
+ * Model families QVoice can run: all but [INDIC_TINY] on sherpa-onnx. [key] is
+ * the spelling used in voice manifests (qvoice-voice.json) and must never
+ * change once shipped.
  *
  * Piper voices are VITS models as far as sherpa-onnx is concerned, so they use
  * [VITS]; "piper" is a catalog label, not a runtime family.
@@ -15,7 +16,15 @@ enum class VoiceFamily(val key: String) {
     VITS("vits"),
     MATCHA("matcha"),
     SUPERTONIC("supertonic"),
-    POCKET("pocket");
+    POCKET("pocket"),
+
+    /**
+     * Indic Tiny TTS (text encoder + flow decoder + Vocos vocoder), run on
+     * ONNX Runtime's Java API, not sherpa-onnx (D-062, D-063). Files: the
+     * decoder is `model`, the vocoder `vocoder`, and `extra` holds
+     * `text_encoder` and `config` (QVoice's indic-tiny.json).
+     */
+    INDIC_TINY("indic_tiny");
 
     companion object {
         fun fromKey(key: String?): VoiceFamily? = entries.firstOrNull { it.key == key }

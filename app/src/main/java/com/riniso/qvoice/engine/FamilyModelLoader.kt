@@ -1,0 +1,27 @@
+package com.riniso.qvoice.engine
+
+import com.riniso.qvoice.engine.indic.IndicTinyModel
+import com.riniso.qvoice.voices.InstalledVoice
+import com.riniso.qvoice.voices.VoiceFamily
+
+/**
+ * Picks the runtime for a voice's family: Indic Tiny voices run on ONNX
+ * Runtime's Java API (D-062, D-063), every other family on sherpa-onnx. One
+ * loader for [EngineHost], so both kinds share its lock, memory budget and
+ * thread setting.
+ */
+class FamilyModelLoader(
+    private val sherpa: EngineHost.ModelLoader,
+    private val threads: () -> Int,
+) : EngineHost.ModelLoader {
+
+    // The thread count is the only setting either runtime reads at load; a
+    // change reloads models of both kinds (EngineHost compares signatures).
+    override val signature: String get() = sherpa.signature
+
+    override fun load(voice: InstalledVoice, variant: String?): SpeechModel =
+        when (voice.manifest.family) {
+            VoiceFamily.INDIC_TINY -> IndicTinyModel.load(voice, threads())
+            else -> sherpa.load(voice, variant)
+        }
+}

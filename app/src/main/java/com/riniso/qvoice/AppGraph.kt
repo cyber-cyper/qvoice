@@ -17,6 +17,7 @@ import com.riniso.qvoice.download.VoiceLibrary
 import com.riniso.qvoice.engine.CpuInfo
 import com.riniso.qvoice.engine.EngineHost
 import com.riniso.qvoice.engine.ModelFootprint
+import com.riniso.qvoice.engine.FamilyModelLoader
 import com.riniso.qvoice.engine.SherpaModelLoader
 import com.riniso.qvoice.engine.SpeedBook
 import com.riniso.qvoice.engine.SpeedEstimate
@@ -69,7 +70,9 @@ class AppGraph(context: Context) {
 
     val bundledVoices = BundledVoices(assets, paths)
 
-    val voiceStore = VoiceStore(paths, bundledVoices)
+    // Indic Tiny voices (Tamil, roadmap R4) are listed only in debug builds
+    // until the listening test against Google's Tamil voice passes (R6, D-063).
+    val voiceStore = VoiceStore(paths, bundledVoices, experimentalFamilies = BuildConfig.EXPERIMENTAL_VOICES)
 
     /** The processor layout, read on first use (the start-up thread logs it). */
     val cpu: CpuInfo by lazy { CpuInfo.read() }
@@ -81,7 +84,7 @@ class AppGraph(context: Context) {
     fun engineThreads(): Int = settings.engineThreads.takeIf { it > 0 } ?: autoThreads
 
     val engineHost = EngineHost(
-        loader = SherpaModelLoader(paths.espeakDataDir, assets) { engineThreads() },
+        loader = FamilyModelLoader(SherpaModelLoader(paths.espeakDataDir, assets) { engineThreads() }) { engineThreads() },
         maxBytes = EngineHost.budgetFor(totalRamBytes(appContext)),
         sizeOf = { voice -> ModelFootprint.estimate(voice, assets) },
     )

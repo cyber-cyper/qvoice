@@ -17,7 +17,8 @@ ChatGPT's per-slice backlog (25A–32B3A4W) is in commit `8027f6b`.
 ## Next (Claude, one slice at a time)
 
 1. **R4** Tamil as a real QVoice voice family (`INDIC_TINY`), debug builds
-   only, arm64, from the research branch (`research/README.md`).
+   only: **built on branch `r4-tamil-engine` (slice 34), waiting for its
+   phone test** (`TESTING.md`, "Slice 34").
 2. **R5** A Tamil text frontend that never fails on text (review A-T1).
 3. **R6, owner** Blind A/B of QVoice Tamil vs Google's Tamil voice. It
    decides whether Tamil ships.
@@ -110,8 +111,8 @@ ChatGPT's per-slice backlog (25A–32B3A4W) is in commit `8027f6b`.
 - **The online catalogue** (D-060): frozen until about 15 packs.
 - **A sherpa-onnx-native Indic Tiny** (review A-T5). Combining the encoder,
   durations and 4 decoder steps into one Matcha-style graph would drop the
-  second ONNX Runtime. Try it only if the arm64-only start or sherpa-onnx
-  upgrades become a problem.
+  second ONNX Runtime. Try it only if keeping the Java layer in step with sherpa-onnx
+  upgrades becomes a problem.
 - **Kuyil 5M** (Zhagaram Labs), a tiny and very fast Tamil model, CC BY 4.0
   weights. But its training data (IIT Madras IndicTTS) says "all rights
   reserved", so it's usable only with IIT Madras's written permission.

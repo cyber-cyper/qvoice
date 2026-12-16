@@ -44,6 +44,8 @@ jobs:
             app/libs/sherpa-onnx-1.13.8.aar
             app/src/main/assets/bundled/kitten-nano-en
             app/src/main/assets/bundled/espeak-ng-data.zip
+            app/libs/onnxruntime-java-1.28.2.jar
+            app/src/main/jniLibs
           key: binaries-${{ hashFiles('tools/get-binaries.ps1') }}
 
       - name: Fetch and check binary files

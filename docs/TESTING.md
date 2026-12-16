@@ -31,7 +31,7 @@ succeeded. Phone connected by USB, USB debugging on, screen unlocked.
     # Binary files: from the last build's copy, else the old slice folder, else downloaded.
     $cache = "C:\Users\Public\QVoice-binaries"
     $old = "C:\Users\Public\QVoice-slice02-fix1-src\QVoice"
-    $bins = "app\libs\sherpa-onnx-1.13.8.aar", "app\src\main\assets\bundled\kitten-nano-en", "app\src\main\assets\bundled\espeak-ng-data.zip"
+    $bins = "app\libs\sherpa-onnx-1.13.8.aar", "app\src\main\assets\bundled\kitten-nano-en", "app\src\main\assets\bundled\espeak-ng-data.zip", "app\libs\onnxruntime-java-1.28.2.jar", "app\src\main\jniLibs\arm64-v8a\libonnxruntime4j_jni.so", "app\src\main\jniLibs\armeabi-v7a\libonnxruntime4j_jni.so", "app\src\main\jniLibs\x86_64\libonnxruntime4j_jni.so"
     function Copy-Bin($from, $to) {
         if (Test-Path $from -PathType Container) { New-Item -ItemType Directory -Force $to | Out-Null; Copy-Item "$from\*" $to -Recurse -Force }
         else { New-Item -ItemType Directory -Force (Split-Path $to) | Out-Null; Copy-Item $from $to -Force }
@@ -39,7 +39,7 @@ succeeded. Phone connected by USB, USB debugging on, screen unlocked.
     foreach ($b in $bins) { foreach ($src in "$cache\$b", "$old\$b") { if (Test-Path $src) { Copy-Bin $src "$proj\$b"; break } } }
     powershell -NoProfile -ExecutionPolicy Bypass -File tools\get-binaries.ps1
     if ($LASTEXITCODE -ne 0) { throw "Binary files not in place: paste the output above." }
-    foreach ($b in $bins) { Copy-Bin "$proj\$b" "$cache\$b" }
+    foreach ($b in $bins) { if (Test-Path "$proj\$b") { Copy-Bin "$proj\$b" "$cache\$b" } }
 
     $ErrorActionPreference = "Continue"
     $gradle = "C:\Users\Public\gradle-9.4.1-all\gradle-9.4.1\bin\gradle.bat"
@@ -147,6 +147,49 @@ for the signed bundle, and two extra steps this time:
 - `store/privacy.html` changed (the clipboard paragraph, slice 25A): upload
   it again to https://zinijo.com/qvoice/privacy.html before publishing.
 - "What's new": the text in `CHANGELOG.md` under 1.1.0.
+
+## Slice 34 — Tamil inside the engine (branch `r4-tamil-engine`) — about 20 minutes
+
+The Indic Tiny Tamil voice from the research, now an ordinary QVoice voice
+(D-063), in the debug app only. Its first test on the phone.
+
+1. **Build and install** with the block above, using the commit id from the
+   note. The binary step now also fetches ONNX Runtime's Java layer (a 33 MB
+   download, once; D-062).
+2. **Put the Tamil voice on the phone** (phone connected, from the same
+   folder the block left you in):
+
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -File tools\packs\Install-IndicTinyTamil.ps1
+   ```
+
+   It reads the model from the research's snapshot
+   (`%USERPROFILE%\QVoice-Tamil-32B1\snapshot-20261211-152937`; another
+   folder: add `-Snapshot <folder>`), checks every file on the PC and again on
+   the phone, and ends with a green "Indic Tiny Tamil is in QVoice debug".
+3. **On the phone:**
+   - a. QVoice debug › **Voices**: "Indic Tiny Tamil (trial)" is under "On
+     this phone". **Preview installed speakers**: Female and Male each say
+     the Tamil sample. Note roughly how long the first sound takes, the first
+     time and the second.
+   - b. In a notes app, type
+     `நாளை காலை 10 மணிக்கு ₹500 செலுத்த வேண்டும். Bank meeting 3 மணிக்கு.`,
+     select it › **Read aloud**: Tamil is read with the numbers as words
+     ("பத்து மணிக்கு", "ஐநூறு ரூபாய்"); the sentence marking moves. "Bank
+     meeting" is skipped for now: that's expected (English inside Tamil is
+     roadmap R8).
+   - c. Phone's Text-to-speech settings, preferred engine **QVoice
+     Text-to-Speech (debug)**: Language › **Tamil (India)** › Play: Tamil.
+     Set the language and the engine back afterwards.
+   - d. English still works with both runtimes in one app: Home › Try it,
+     and the reader with an English paragraph.
+   - e. Optional: QTune: Tamil Wisdom reading a Tamil quote, if it uses the
+     phone's preferred engine.
+   - f. Voices › Tamil › **Delete**: it disappears (running the script again
+     puts it back).
+4. **Send back:** a–f pass or fail, the two first-sound times, and your first
+   impression of the voice. The real judgement is the blind test against
+   Google's Tamil voice (roadmap R6), not this.
 
 ## Automated checks
 

@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "id": "indic-tiny-ta",
+  "family": "indic_tiny",
+  "name": "Indic Tiny Tamil (trial)",
+  "version": 1,
+  "sampleRate": 24000,
+  "languages": ["ta-IN"],
+  "quality": "normal",
+  "espeakData": "none",
+  "files": {
+    "model": "flow_decoder.onnx",
+    "vocoder": "vocoder.onnx",
+    "extra": {
+      "text_encoder": "text_encoder.onnx",
+      "config": "indic-tiny.json"
+    }
+  },
+  "speakers": [
+    { "sid": 0, "key": "female", "name": "Female", "gender": "female" },
+    { "sid": 1, "key": "male", "name": "Male", "gender": "male" }
+  ],
+  "defaultSpeaker": "female",
+  "license": {
+    "name": "CC BY 4.0 (acoustic model, trained on AI4Bharat Rasa, CC BY 4.0); MIT (Vocos vocoder)",
+    "holder": "sulabhkatiyar on Hugging Face (model); AI4Bharat (Rasa dataset)",
+    "url": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-tamil"
+  },
+  "source": {
+    "url": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-tamil/tree/17681b67fe591d4594a9d2da2efe116ce49575fd"
+  }
+}

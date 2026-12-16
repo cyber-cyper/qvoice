@@ -15,7 +15,7 @@ with each full licence text (bundled under `app/src/main/assets/licenses/`).
 | eSpeak NG (Jonathan Duddington, Reece H. Dunn and contributors) | Turns text into phonemes; compiled into `libsherpa-onnx-jni.so` | **GPL-3.0-or-later** | inside the AAR |
 | eSpeak NG data | Pronunciation dictionaries and rules | **GPL-3.0-or-later** | `assets/bundled/espeak-ng-data.zip` |
 | piper-phonemize (Michael Hansen) | Phoneme-to-token glue; compiled into the JNI library | MIT | inside the AAR |
-| ONNX Runtime (Microsoft Corporation) | Neural network inference | MIT | `libonnxruntime.so` inside the AAR |
+| ONNX Runtime (Microsoft Corporation) | Neural network inference | MIT | `libonnxruntime.so` inside the AAR; its Java API (`app/libs/onnxruntime-java-1.28.2.jar`) and `libonnxruntime4j_jni.so` from the 1.28.2 Android build at https://github.com/csukuangfj/onnxruntime-libs/releases/tag/v1.28.2 |
 | KittenTTS nano 0.8, fp32 (KittenML) | The built-in English voice | Apache-2.0 | `assets/bundled/kitten-nano-en/` (with its LICENSE) |
 | Sonic (Bill Cox) | Time-stretch and pitch for fast speech; vendored with small changes noted at the top of the file | Apache-2.0 | `engine/sonic/Sonic.java` |
 | AndroidX, Jetpack Compose, Kotlin (Google LLC, JetBrains s.r.o.) | App framework | Apache-2.0 | Gradle dependencies |

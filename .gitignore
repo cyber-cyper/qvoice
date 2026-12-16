@@ -25,6 +25,8 @@ Thumbs.db
 # Binary files: kept out of git, put in place and checked by
 # tools/get-binaries.ps1 (README.md, "Binary files")
 app/libs/*.aar
+app/libs/onnxruntime-java-*.jar
+app/src/main/jniLibs/
 app/src/main/assets/bundled/espeak-ng-data.zip
 app/src/main/assets/bundled/kitten-nano-en/
 # Zips of the built-in voice from earlier versions (the script deletes them)

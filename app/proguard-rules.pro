@@ -21,6 +21,15 @@
 }
 
 # ---------------------------------------------------------------------------
+# ONNX Runtime Java API (D-062)
+# ---------------------------------------------------------------------------
+# libonnxruntime4j_jni.so creates Java objects (OnnxTensor, OrtSession.Result,
+# OrtException, ...) and calls their constructors and fields BY NAME, like
+# sherpa-onnx's JNI above. Keep the package exactly as shipped.
+-keep class ai.onnxruntime.** { *; }
+-keepclassmembers class ai.onnxruntime.** { *; }
+
+# ---------------------------------------------------------------------------
 # Apache Commons Compress (+ commons-io, commons-lang3, commons-codec)
 # ---------------------------------------------------------------------------
 # QVoice only uses the bzip2 and tar classes, which need none of these.

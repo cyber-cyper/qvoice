@@ -783,6 +783,45 @@ voice), so nothing of the private player carries over. Its text frontend
 never throws on text (review A-T1): a TTS request with an unexpected
 character must still be read.
 
+**D-062 A second runtime: ONNX Runtime's Java API, on sherpa-onnx's own core
+(slice 34).** Indic Tiny's three graphs and their step loop aren't a model
+sherpa-onnx runs, so they run on ONNX Runtime's Java API: `classes.jar` and
+`libonnxruntime4j_jni.so` from the ONNX Runtime 1.28.2 Android build that
+sherpa-onnx 1.13.8 is built against (`csukuangfj/onnxruntime-libs`, v1.28.2).
+Its own `libonnxruntime.so` is not packaged: on 15 Dec 2026 it was checked to
+be byte-identical to the AAR's on arm64-v8a, armeabi-v7a and x86_64, so both
+runtimes share one native core and the JNI layer matches it on every ABI the
+app ships (the research had checked arm64 only). All three JNI libraries are
+16 KB-aligned. `tools/get-binaries.ps1` fetches and hash-checks the four
+files; R8 keeps `ai.onnxruntime.**` (its JNI calls Java by name).
+Consequences: about 0.4 MB more in the APK; **sherpa-onnx and the Java layer
+must move together** — a sherpa-onnx upgrade means the matching
+`onnxruntime-libs` release, the same identity check, and new hashes. The
+alternative, re-exporting Indic Tiny as one Matcha-style graph sherpa-onnx
+runs, would drop this layer; it's parked (BACKLOG) until this one costs more
+than that work.
+
+**D-063 Indic Tiny is a voice family like the others; trial voices are
+debug-only (slice 34, roadmap R4).** `VoiceFamily.INDIC_TINY`: the pack is an
+ordinary voice folder (D-004) with the flow decoder as `model`, the vocoder as
+`vocoder`, and `text_encoder` and `config` in `extra`. `config` is
+`indic-tiny.json`, which QVoice writes for each language pack from the
+publisher's config and reference code (vocabulary, model speaker ids, length
+scales, mel statistics, STFT settings), so another language from the same
+collection is a new pack, not new code — apart from its number words.
+`FamilyModelLoader` sends the family to `IndicTinyModel` and everything else to
+sherpa-onnx, so `EngineHost`'s lock, budget and thread setting cover both;
+the service, the reader, TalkBack and the sister apps reach it through the
+normal TTS path, with `LATENCY_HIGH` (it renders a whole chunk before its
+first sound). Sessions are created once per load, audio goes out chunk by
+chunk with its source range (D-058), and the text frontend (`IndicText`)
+never refuses text: characters the model lacks become spaces, numbers become
+words. Families in `VoiceStore.EXPERIMENTAL` are listed only when
+`BuildConfig.EXPERIMENTAL_VOICES` is true (debug builds), until the blind
+listening test against Google's Tamil voice passes (roadmap R6); until then
+the pack is put on a phone by `tools/packs/Install-IndicTinyTamil.ps1` (adb
+`run-as`, debug app only), never downloaded.
+
 ## What was taken from each reference app, and what was left behind
 
 | App | Taken | Left behind (and why) |

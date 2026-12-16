@@ -41,6 +41,11 @@ val requiredBinaries: Map<String, Long?> = mapOf(
     "$builtInVoice/voices.bin" to 3_276_800L,
     "$builtInVoice/tokens.txt" to null,
     "$builtInVoice/LICENSE" to null,
+    // ONNX Runtime's Java layer, for voices sherpa-onnx doesn't run (D-062).
+    "libs/onnxruntime-java-1.28.2.jar" to 121_358L,
+    "src/main/jniLibs/arm64-v8a/libonnxruntime4j_jni.so" to 116_544L,
+    "src/main/jniLibs/armeabi-v7a/libonnxruntime4j_jni.so" to 83_844L,
+    "src/main/jniLibs/x86_64/libonnxruntime4j_jni.so" to 102_848L,
 )
 val badBinaries = requiredBinaries.filter { (path, size) ->
     val f = file(path)
@@ -98,7 +103,10 @@ android {
         debug {
             // Which development slice a test build is ("1.1.0-slice33");
             // release builds show the versionName alone.
-            versionNameSuffix = "-slice33"
+            versionNameSuffix = "-slice34"
+            // Voice families still on trial (Indic Tiny Tamil, roadmap R4-R6):
+            // listed in debug builds only (D-063).
+            buildConfigField("boolean", "EXPERIMENTAL_VOICES", "true")
             // A separate app (com.riniso.qvoice.debug, "QVoice debug"), so test
             // builds install next to the version from Google Play instead of
             // clashing with it: different signing keys can't update each other,
@@ -108,6 +116,7 @@ android {
             applicationIdSuffix = ".debug"
         }
         release {
+            buildConfigField("boolean", "EXPERIMENTAL_VOICES", "false")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -168,6 +177,10 @@ dependencies {
     // Upstream: https://github.com/k2-fsa/sherpa-onnx/releases/tag/v1.13.8
     // sha256 633c24321e06b1fe79feafa03ea16cbc0f8a286641e2da3559bac91bdb13bd96
     implementation(files("libs/sherpa-onnx-1.13.8.aar"))
+    // ONNX Runtime's Java API (D-062). Its native core is the sherpa-onnx
+    // AAR's libonnxruntime.so (byte-identical to this release's); only the
+    // JNI library comes with it, from src/main/jniLibs.
+    implementation(files("libs/onnxruntime-java-1.28.2.jar"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

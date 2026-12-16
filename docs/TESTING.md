@@ -207,6 +207,36 @@ stays installed across debug app updates).
    parts of the day are the guesses most worth your ear), and anything
    skipped that you'd expect to hear.
 
+## Slice 36 — the blind listening test (roadmap R6)
+
+Not a check of the app: the test that decides whether Tamil ships.
+
+**Before (once):** Google's Tamil voice must be on the phone. Samsung phones
+use Samsung's engine by default, so: Play Store › install or update
+**Speech Services by Google**; open it (or Settings › General management ›
+Text-to-speech › the gear next to Speech Services by Google) › Install voice
+data › **Tamil (India)** › download. QVoice debug needs its Tamil voice (the
+pack script, slice 34).
+
+1. Build and install the commit from the note (no pack script needed).
+2. Open the new **QVoice listening test** icon. It says what's missing, if
+   anything. Choose the QVoice voice (female or male) and a Google Tamil
+   voice of the same gender: play each with Android's TTS settings or the
+   recordings if unsure which is which. Optionally **Edit sentences** and
+   paste 20 QTune: Tamil Wisdom quotes, one per line.
+3. **Record both voices** (about 2–3 minutes for 20 sentences).
+4. For each listener: type their name › **Start listening** › for each
+   sentence play A and B, choose, tick mispronunciations › **Finish**. Hand
+   the phone over without showing the result screen; **Next listener**.
+   Headphones help.
+5. After the last listener: **Send all results** (WhatsApp or email to
+   yourself) and paste the text here.
+
+**What decides it** (roadmap R6): across listeners, QVoice preferred in more
+sentences than Google, and not more mispronunciations. Ties are fine to
+discuss; a clear loss means Tamil stays with Google and the effort moves to
+English voices and the R8–R9 features.
+
 ## Automated checks
 
 | Check | Command | Where it runs |

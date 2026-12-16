@@ -10,6 +10,26 @@ The detailed notes ChatGPT wrote for each of slices 25A–32B3A4W (test counts,
 owner build logs, limitations) are in commit `8027f6b` and on the branch
 `research/tamil-32B3A4W`, in this file and in `docs/TESTING.md`.
 
+## Unreleased — slice 36, the blind listening test (branch `r4-tamil-engine`)
+
+Roadmap R6, the tool (D-065). Debug builds only.
+
+- **Slices 34 and 35 passed on the M31** (owner, 16 Dec 2026): build,
+  tests, install, the Tamil pack installed and checked on the phone, Tamil
+  speaking.
+- A "QVoice listening test" icon (debug builds only):
+  - records QVoice's Tamil voice and Google's (or another installed engine's)
+    reading the same 20 sentences (10 Thirukkural couplets, checked
+    word for word against the source, and 10 everyday sentences; editable);
+  - each listener hears every sentence as A and B in their own random order,
+    at matched loudness, chooses the better one or "Same", and marks
+    mispronunciations;
+  - the report, shared as text, says which was which only after the
+    listener finishes.
+- The pack script leaves the Tamil files owner-only (they arrived
+  rw-rw-rw- from adb).
+- Debug suffix -slice36.
+
 ## Unreleased — slice 35, Tamil text the way people write it (branch `r4-tamil-engine`)
 
 Roadmap R5 (D-064). Debug builds only, like slice 34.

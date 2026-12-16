@@ -838,6 +838,21 @@ doesn't recognise on unchanged (an invalid date becomes plain numbers), so
 none can fail a request. Tamil-specific words live in `TamilRules`; a
 listener's correction is a one-line change there.
 
+**D-065 The blind listening test is a debug-only tool in the app (slice 36,
+roadmap R6).** Whether QVoice's Tamil voice ships depends on native speakers
+preferring it to Google's Tamil voice, so the comparison has to be fair:
+- both voices heard through the public TTS API, as apps hear them
+  (`synthesizeToFile` into WAVs);
+- each listener gets a fresh random A/B order per sentence, and the report
+  names the engines only after that listener has finished;
+- played at the same loudness (RMS matched, peak-limited), because people
+  prefer the louder of two otherwise equal voices;
+- sentences editable, so QTune quotes can replace the defaults.
+It lives in `src/debug` with its own launcher icon ("QVoice listening test")
+and its tests in `src/testDebug`; release builds don't contain it. Results go
+out as plain text (share) and stay in the app's external files folder
+(`listening/results.txt`, with the WAVs).
+
 ## What was taken from each reference app, and what was left behind
 
 | App | Taken | Left behind (and why) |

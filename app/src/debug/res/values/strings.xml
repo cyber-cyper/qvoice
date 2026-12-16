@@ -7,4 +7,6 @@
 <resources>
     <string name="app_name">QVoice debug</string>
     <string name="engine_label">QVoice Text-to-Speech (debug)</string>
+    <!-- The blind listening test (roadmap R6, D-065): its own launcher icon. -->
+    <string name="listening_test_label">QVoice listening test</string>
 </resources>

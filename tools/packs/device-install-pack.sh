@@ -21,5 +21,8 @@ done
 cp "$src/qvoice-voice.json" "$stage/qvoice-voice.json"
 rm -rf "$voices/$id"
 mv "$stage" "$voices/$id"
+# Owner-only, like files the app writes itself: adb push leaves them rw-rw-rw-.
+chmod 700 "$voices/$id"
+chmod 600 "$voices/$id"/*
 echo "Installed $id:"
 ls -l "$voices/$id"

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Debug builds only, merged into src/main's manifest: the blind listening test
+  of roadmap R6 (docs/ARCHITECTURE.md, D-065), with its own launcher icon so
+  listeners can open it directly. Release builds never contain it.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <activity
+            android:name="com.riniso.qvoice.listening.ListeningTestActivity"
+            android:exported="true"
+            android:label="@string/listening_test_label"
+            android:taskAffinity="${applicationId}.listening"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

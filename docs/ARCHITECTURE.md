@@ -822,6 +822,22 @@ listening test against Google's Tamil voice passes (roadmap R6); until then
 the pack is put on a phone by `tools/packs/Install-IndicTinyTamil.ps1` (adb
 `run-as`, debug app only), never downloaded.
 
+**D-064 How Tamil text is said (slice 35, roadmap R5).** `IndicText` applies,
+in order: dates (day-first as Indians write them, and ISO), clock times (with
+"மணி" already following, only the numbers are said: "பத்து முப்பது
+மணிக்கு"; AM/PM become the part of the day), units after a number, English,
+numbers. English: a short list of everyday loanwords in their Tamil spelling,
+case-insensitive with a plural "s"; capitals of up to six letters spelled
+with the research's letter names; any other English word skipped until R8
+reads it with an English voice — a guessed transliteration of an unknown
+word sounds worse than a gap. Numbers stay numbers, as in the publisher's
+normaliser (its own reference reads "123456" as a number), except a number
+after OTP, PIN, CVV or "code", and a number with a leading zero: those are
+codes and phone numbers, read digit by digit. Each rule passes text it
+doesn't recognise on unchanged (an invalid date becomes plain numbers), so
+none can fail a request. Tamil-specific words live in `TamilRules`; a
+listener's correction is a one-line change there.
+
 ## What was taken from each reference app, and what was left behind
 
 | App | Taken | Left behind (and why) |

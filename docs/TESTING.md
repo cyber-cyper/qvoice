@@ -191,6 +191,22 @@ The Indic Tiny Tamil voice from the research, now an ordinary QVoice voice
    impression of the voice. The real judgement is the blind test against
    Google's Tamil voice (roadmap R6), not this.
 
+## Slice 35 — Tamil text the way people write it (same branch) — about 5 minutes
+
+Only after slice 34's test, with the Tamil voice already on the phone (it
+stays installed across debug app updates).
+
+1. Build and install the commit from the note with the block above (no
+   need to run the pack script again).
+2. In a notes app, type each line, select it › **Read aloud**, and listen:
+   - `மின் கட்டணம் ₹1,250 செலுத்த கடைசி நாள் 20/12/2026.`
+   - `சென்னை ரயில் 6:45 AM புறப்படும். OTP 482913.`
+   - `SBI-யில் Bank Meeting 10.30 மணிக்கு. WhatsApp-ல் message அனுப்பு.`
+   - `தண்ணீர் 2 L குடி; வெப்பநிலை 38 °C.`
+3. **Send back:** any word said wrongly or oddly (the loanwords and the
+   parts of the day are the guesses most worth your ear), and anything
+   skipped that you'd expect to hear.
+
 ## Automated checks
 
 | Check | Command | Where it runs |

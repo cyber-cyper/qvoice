@@ -46,7 +46,7 @@ class IndicTinyModel private constructor(
 
     override fun generateWithRanges(text: String, sid: Int, speed: Float, language: String?, opening: Boolean,
                                     onChunk: (SpeechAudioChunk) -> Boolean) {
-        val numbers = IndicText.numbersFor(language ?: "ta")
+        val rules = IndicText.rulesFor(language ?: "ta")
         // A fresh but fixed seed per request: the same text sounds the same
         // every time (the flow starts from noise).
         val random = Random(SEED)
@@ -54,7 +54,7 @@ class IndicTinyModel private constructor(
         else TextChunker.groupWithRanges(text, TextChunker.STREAMING_MAX_CHARS)
         var first = true
         for (chunk in chunks) {
-            val prepared = IndicText.prepare(chunk.text, config, numbers)
+            val prepared = IndicText.prepare(chunk.text, config, rules)
             for (piece in IndicText.pieces(prepared, MAX_PIECE_CHARS)) {
                 val pcm = IndicTinySynthesis.synthesize(piece, sid, speed, config, this, random)
                 if (pcm.isEmpty()) continue

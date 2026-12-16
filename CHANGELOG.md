@@ -10,6 +10,30 @@ The detailed notes ChatGPT wrote for each of slices 25A–32B3A4W (test counts,
 owner build logs, limitations) are in commit `8027f6b` and on the branch
 `research/tamil-32B3A4W`, in this file and in `docs/TESTING.md`.
 
+## Unreleased — slice 35, Tamil text the way people write it (branch `r4-tamil-engine`)
+
+Roadmap R5 (D-064). Debug builds only, like slice 34.
+
+- Dates: "20/12/2026", "20-12-2026", "20.12.2026" (day first) and
+  "2026-12-20" → "இருபது டிசம்பர் இரண்டாயிரத்து இருபத்து ஆறு".
+- Times: "10:30 மணிக்கு" or "10.30 மணிக்கு" → "பத்து முப்பது மணிக்கு";
+  "6:45 AM" → "காலை ஆறு மணி நாற்பத்து ஐந்து நிமிடம்"; 24-hour "18:30" as
+  the research said it.
+- Units after a number (the research's 16, e.g. "12.5 km", "2 L",
+  "-5 °C" → "மைனஸ் ஐந்து டிகிரி செல்சியஸ்"); "Rs." and "INR" read as ₹.
+- English: 86 everyday loanwords in Tamil spelling, any case, with plurals
+  ("Bank Meetings" → "பேங்க் மீட்டிங்"); capitals spelled ("SBI", "OTP",
+  "U.P.S.C.", "4G"); a Tamil ending after a hyphen stays attached
+  ("SBI-யில்"); other English words skipped until R8.
+- Codes digit by digit: "OTP 482913", "PIN: 1234", and numbers with a
+  leading zero ("044…"). Other numbers stay numbers, as the publisher's
+  normaliser reads them.
+- Tests: all 1,330 Thirukkural couplets keep every Tamil letter; 15
+  everyday sentences keep theirs and speak their numbers; the research's
+  verified calendar, measurement, abbreviation and loanword sentences give
+  the same text; every loanword, letter name, unit and month uses only the
+  model's characters; 3,000 random texts never fail.
+
 ## Unreleased — slice 34, Tamil inside the engine (branch `r4-tamil-engine`)
 
 Roadmap R4. Debug builds only until the blind listening test (R6); release

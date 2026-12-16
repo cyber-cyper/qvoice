@@ -19,7 +19,9 @@ ChatGPT's per-slice backlog (25A–32B3A4W) is in commit `8027f6b`.
 1. **R4** Tamil as a real QVoice voice family (`INDIC_TINY`), debug builds
    only: **built on branch `r4-tamil-engine` (slice 34), waiting for its
    phone test** (`TESTING.md`, "Slice 34").
-2. **R5** A Tamil text frontend that never fails on text (review A-T1).
+2. **R5** A Tamil text frontend that never fails on text (review A-T1):
+   **built (slice 35, same branch)**, dates, times, units, loanwords,
+   capitals, codes; waiting for the owner's ear (`TESTING.md`, "Slice 35").
 3. **R6, owner** Blind A/B of QVoice Tamil vs Google's Tamil voice. It
    decides whether Tamil ships.
 4. **R7** Public Tamil: the pack in QVoice's GitHub release, a catalogue

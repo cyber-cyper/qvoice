@@ -8,84 +8,209 @@ import java.text.Normalizer
  * **It never refuses text** (review A-T1, D-063). A system voice gets whatever
  * TalkBack, a reader or a sister app sends: a digit, an English word, a
  * newline, an emoji. The research frontend threw on all of them, which a
- * client hears as silence. Here:
- * - numbers are read as words in the pack's language ([numbers]): plain
- *   numbers up to 999,999,999 (with Western or Indian commas, and Tamil
- *   digits), decimals, "₹500" and "25%"; longer runs digit by digit;
- * - anything else the model has no character for becomes a space (a short
- *   pause at most). English words are dropped for now: reading them with an
- *   English voice in the same sentence is roadmap R8, and a small list of
- *   common loanwords R5.
+ * client hears as silence. Here, in this order:
+ * 1. dates (day-first "14/12/2026", "14-12-2026", "14.12.2026", and ISO
+ *    "2026-12-14") become day, month name, year;
+ * 2. clock times ("10:30", "5:30 PM", "10.30 மணிக்கு") become words, with the
+ *    part of the day for AM/PM; a unit right after a number ("12.5 km",
+ *    "-5 °C") becomes its word;
+ * 3. English: a word on the language's loanword list is said the local way
+ *    ("bank" → "பேங்க்"); capitals of up to six letters are spelled
+ *    ("SBI", "U.P.S.C."); "Rs." and "INR" before a number become ₹; any other
+ *    English word is skipped for now (reading it with an English voice inside
+ *    the same sentence is roadmap R8);
+ * 4. numbers: plain up to 999,999,999 (Western or Indian commas, Tamil
+ *    digits), decimals, "₹500", "25%"; digit by digit instead for longer
+ *    runs, for a number with a leading zero ("044…"), and for a code right
+ *    after OTP, PIN, CVV or "code" ("OTP 482913");
+ * 5. anything the model has no character for becomes a space, and
+ *    punctuation left without a word is dropped.
+ * A date or time that isn't valid (month 13, 25:00) just goes on to the
+ * number step: no rule ever throws.
  *
- * Kept from the research: NFC normalisation, and the number words, which
- * follow the publisher's MIT-licensed numbers.py exactly (checked against its
- * output for 0..9,999 and sampled larger values, research 32B2C3/32B2C3B).
+ * Number words follow the publisher's MIT-licensed numbers.py exactly
+ * (checked against its output, research 32B2C3/32B2C3B); dates, times and
+ * the spelling of capitals follow the research's verified outputs (32B3A4Q,
+ * 32B3A4V1). The loanwords are common Tamil spellings, still to be heard by
+ * native speakers (roadmap R6).
  */
 object IndicText {
 
-    /** A language's number words. Only Tamil so far; other packs read numbers digit by digit until theirs is added. */
-    interface Numbers {
+    /** What a language needs beyond its characters. Only Tamil so far: other packs read digits digit by digit and skip English. */
+    interface Rules {
         fun cardinal(n: Int): String
         val rupees: String
         val paise: String
         val percent: String
         val point: String
+        /** January..December. */
+        val months: List<String>
+        val hour: String
+        val minute: String
+        /** Words like "morning" for a 12-hour time, or null to say nothing. */
+        fun dayPart(hour12: Int, pm: Boolean): String?
+        /** A..Z as spoken when spelling. */
+        val letters: Map<Char, String>
+        /** Lower-case English word → the local way of saying it. */
+        val loanwords: Map<String, String>
+        /** Unit symbol as written after a number ("km", "°C") → its word. */
+        val units: Map<String, String>
+        /** Said before a temperature below zero. */
+        val minus: String
     }
 
-    fun numbersFor(language: String?): Numbers? = when (language?.substringBefore('-')) {
-        "ta" -> TamilNumbers
+    fun rulesFor(language: String?): Rules? = when (language?.substringBefore('-')?.lowercase()) {
+        "ta" -> TamilRules
         else -> null
     }
 
-    /** One standalone number as the research grammar knew it: ₹, digits with optional grouping, decimals, %, closing mark. */
-    // Greedy digit run first, then comma groups: "2026", "10,000", "1,23,456".
-    private val numeric = Regex("(₹?)([0-9௦-௯]+(?:,[0-9௦-௯]{2,3})*)(?:\\.([0-9௦-௯]{1,4}))?(%?)")
-    private val digitRun = Regex("[0-9௦-௯]+")
+    private const val D = "[0-9௦-௯]"
+    private val isoDate = Regex("(?<![0-9௦-௯])([0-9]{4})-([0-9]{1,2})-([0-9]{1,2})(?![0-9௦-௯])")
+    private val dayFirstDate = Regex("(?<![0-9௦-௯])([0-9]{1,2})([/.-])([0-9]{1,2})\\2([0-9]{4})(?![0-9௦-௯])")
+    private val clock = Regex(
+        "(?<![0-9௦-௯:.])([0-9]{1,2})(?::([0-9]{2})|\\.([0-9]{2})(?=\\s*(?:மணி|[AaPp]\\.?[Mm]\\b)))(?![0-9௦-௯:])" +
+            "(?:\\s*([AaPp])\\.?[Mm]\\.?(?![A-Za-z]))?",
+    )
+    private val codeAfterWord = Regex("(?i)\\b(OTP|PIN|CVV|code|குறியீடு)(\\s*(?:is|:|-)?\\s*)([0-9௦-௯]{3,12})(?![0-9௦-௯])")
+    private val rupeeWords = Regex("\\b(?:Rs\\.?|INR|₹)\\s*(?=[0-9௦-௯])")
+    private val latin = Regex("(?:[A-Za-z]\\.){2,}|[A-Za-z][A-Za-z']*")
+    private val numeric = Regex("(₹?)($D+(?:,$D{2,3})*)(?:\\.($D{1,4}))?(%?)")
+    private val digitRun = Regex("$D+")
     private val spaces = Regex("\\s+")
+    private val spaceBeforeMark = Regex(" ([.!?,;:])")
 
-    fun prepare(raw: CharSequence, config: IndicTinyConfig, numbers: Numbers?): String {
-        val text = Normalizer.normalize(raw, Normalizer.Form.NFC)
-        val spoken = if (numbers == null) text else speakNumbers(text, numbers)
-        val sb = StringBuilder(spoken.length)
-        for (c in spoken) sb.append(if (c in config.alphabet) c else ' ')
+    fun prepare(raw: CharSequence, config: IndicTinyConfig, rules: Rules?): String {
+        var text = Normalizer.normalize(raw, Normalizer.Form.NFC)
+        if (rules != null) {
+            text = dates(text, rules)
+            text = times(text, rules)
+            // "OTP 482913" is a code: one digit at a time (the number step reads each).
+            text = codeAfterWord.replace(text) { m -> m.groupValues[1] + m.groupValues[2] + m.groupValues[3].toCharArray().joinToString(" ") }
+            text = rupeeWords.replace(text, "₹")
+            text = units(text, rules)
+            text = english(text, rules)
+            text = numbers(text, rules)
+        }
+        val sb = StringBuilder(text.length)
+        for (c in text) sb.append(if (c in config.alphabet) c else ' ')
         // Punctuation left alone once the words around it were dropped (the
         // ":" and "." of a web address) would only add pauses: a "word" needs
         // a letter.
         return spaces.split(sb.trim()).filter { w -> w.any { it.isLetter() } }.joinToString(" ")
     }
 
-    private fun speakNumbers(text: String, numbers: Numbers): String =
-        numeric.replace(text) { m ->
+    private fun daysIn(month: Int, year: Int): Int = when (month) {
+        2 -> if (year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)) 29 else 28
+        4, 6, 9, 11 -> 30
+        else -> 31
+    }
+
+    private fun date(day: Int, month: Int, year: Int, rules: Rules): String? =
+        if (year in 1000..2999 && month in 1..12 && day in 1..daysIn(month, year)) {
+            " ${rules.cardinal(day)} ${rules.months[month - 1]} ${rules.cardinal(year)} "
+        } else null
+
+    private fun dates(text: String, rules: Rules): String {
+        val iso = isoDate.replace(text) { m ->
+            val (y, mo, d) = m.destructured
+            date(d.toInt(), mo.toInt(), y.toInt(), rules) ?: m.value
+        }
+        return dayFirstDate.replace(iso) { m ->
+            val (d, _, mo, y) = m.destructured
+            date(d.toInt(), mo.toInt(), y.toInt(), rules) ?: m.value
+        }
+    }
+
+    private fun times(text: String, rules: Rules): String = clock.replace(text) { m ->
+        val h = m.groupValues[1].toInt()
+        val min = (m.groupValues[2].ifEmpty { m.groupValues[3] }).toInt()
+        val ampm = m.groupValues[4].lowercase()
+        val twelve = ampm.isNotEmpty()
+        if (min > 59 || h > 23 || (twelve && h !in 1..12)) return@replace m.value
+        val rest = text.substring(m.range.last + 1).trimStart()
+        val part = if (twelve) rules.dayPart(h, ampm == "p") else null
+        val spoken = if (rest.startsWith(rules.hour)) {
+            // "10:30 மணிக்கு": the hour word follows already → "பத்து முப்பது மணிக்கு".
+            if (min == 0) rules.cardinal(h) else "${rules.cardinal(h)} ${rules.cardinal(min)}"
+        } else if (min == 0) {
+            "${rules.cardinal(h)} ${rules.hour}"
+        } else {
+            "${rules.cardinal(h)} ${rules.hour} ${rules.cardinal(min)} ${rules.minute}"
+        }
+        " ${listOfNotNull(part, spoken).joinToString(" ")} "
+    }
+
+    // The longest symbols first, so "mm" isn't read as "m" + "m".
+    private val unitCache = HashMap<Rules, Regex>()
+
+    private fun units(text: String, rules: Rules): String {
+        val pattern = synchronized(unitCache) {
+            unitCache.getOrPut(rules) {
+                val symbols = rules.units.keys.sortedByDescending { it.length }.joinToString("|") { Regex.escape(it) }
+                Regex("(?<![0-9௦-௯A-Za-z])(-?)($D+(?:,$D{2,3})*(?:\\.$D{1,4})?)\\s*($symbols)(?![A-Za-z²0-9])")
+            }
+        }
+        return pattern.replace(text) { m ->
+            val (sign, number, symbol) = m.destructured
+            val word = rules.units.getValue(symbol)
+            // Below zero only for temperatures; "-5 kg" keeps its dash (a pause).
+            val minus = if (sign.isNotEmpty() && symbol.startsWith("°")) rules.minus + " " else sign
+            " $minus$number $word "
+        }
+    }
+
+    private fun english(text: String, rules: Rules): String = latin.replace(text) { m ->
+        val word = m.value
+        // A Tamil case ending joined with a hyphen ("SBI-யில்", "WhatsApp-ல்")
+        // stays joined to the word it belongs to.
+        val after = if (text.getOrNull(m.range.last + 1) == '-') "" else " "
+        val lower = word.lowercase()
+        val letters = word.filter { it != '.' }
+        val known = rules.loanwords[lower]
+            ?: lower.takeIf { it.length > 3 && it.endsWith('s') }?.let { rules.loanwords[it.dropLast(1)] }
+        when {
+            known != null -> " $known$after"
+            // "U.P.S.C.", "e.g.": letters with dots are always spelled.
+            word.contains('.') -> " " + spell(letters.uppercase(), rules) + after
+            // Capitals: "SBI", "OTP", "4G", grade "A". Longer runs are words in capitals, not initials.
+            letters.length in 1..6 && letters.all { it in 'A'..'Z' } -> " " + spell(letters, rules) + after
+            // Any other English word: skipped until roadmap R8 reads it with an English voice.
+            else -> " "
+        }
+    }
+
+    private fun spell(capitals: String, rules: Rules): String =
+        capitals.mapNotNull { rules.letters[it] }.joinToString(" ")
+
+    private fun numbers(text: String, rules: Rules): String {
+        val words = numeric.replace(text) { m ->
             val (rupee, body, fraction, percent) = m.destructured
             val integer = ascii(body).replace(",", "")
             val value = integer.toIntOrNull()
-            if (value == null || integer.length > 9) {
-                // Too long for words (a phone number, an id): digit by digit.
-                return@replace " " + integer.map { numbers.cardinal(it - '0') }.joinToString(" ") + " "
+            if (value == null || integer.length > 9 || (integer.length > 1 && integer[0] == '0' && rupee.isEmpty() && fraction.isEmpty() && percent.isEmpty())) {
+                // Too long for words (a phone number, an id), or a leading zero
+                // ("044", "007": never a quantity): digit by digit.
+                return@replace " " + integer.map { rules.cardinal(it - '0') }.joinToString(" ") + " "
             }
             val frac = ascii(fraction)
-            val words = when {
-                rupee.isNotEmpty() -> {
-                    val paise = if (frac.isEmpty()) 0 else frac.padEnd(2, '0').take(2).toInt()
-                    listOfNotNull(
-                        (numbers.cardinal(value) + " " + numbers.rupees).takeIf { value > 0 || paise == 0 },
-                        (numbers.cardinal(paise) + " " + numbers.paise).takeIf { paise > 0 },
-                    ).joinToString(" ")
-                }
-                else -> buildString {
-                    append(numbers.cardinal(value))
-                    if (frac.isNotEmpty()) append(" ").append(numbers.point).append(" ").append(frac.map { numbers.cardinal(it - '0') }.joinToString(" "))
-                    if (percent.isNotEmpty()) append(" ").append(numbers.percent)
-                }
+            val spoken = if (rupee.isNotEmpty()) {
+                val paise = if (frac.isEmpty()) 0 else frac.padEnd(2, '0').take(2).toInt()
+                listOfNotNull(
+                    (rules.cardinal(value) + " " + rules.rupees).takeIf { value > 0 || paise == 0 },
+                    (rules.cardinal(paise) + " " + rules.paise).takeIf { paise > 0 },
+                ).joinToString(" ")
+            } else buildString {
+                append(rules.cardinal(value))
+                if (frac.isNotEmpty()) append(" ").append(rules.point).append(" ").append(frac.map { rules.cardinal(it - '0') }.joinToString(" "))
+                if (percent.isNotEmpty()) append(" ").append(rules.percent)
             }
-            " $words "
-        }.let { out ->
-            // Anything with digits the pattern didn't take (e.g. "1.2.3"): digit by digit.
-            digitRun.replace(out) { d -> " " + ascii(d.value).map { numbers.cardinal(it - '0') }.joinToString(" ") + " " }
-        }.let { spaces.replace(it, " ") }.let { fixPunctuation(it) }
-
-    /** " ." left by a replaced number back to "." (the model pauses on the mark, not the space). */
-    private fun fixPunctuation(s: String): String = s.replace(Regex(" ([.!?,;:])"), "$1")
+            " $spoken "
+        }
+        // Anything with digits the pattern didn't take: digit by digit.
+        val rest = digitRun.replace(words) { d -> " " + ascii(d.value).map { rules.cardinal(it - '0') }.joinToString(" ") + " " }
+        // " ." left by a replacement back to "." (the model pauses on the mark, not the space).
+        return spaceBeforeMark.replace(spaces.replace(rest, " "), "$1")
+    }
 
     private fun ascii(s: String): String = s.map { if (it in '௦'..'௯') '0' + (it - '௦') else it }.joinToString("")
 
@@ -106,47 +231,5 @@ object IndicText {
         }
         if (rest.isNotBlank()) out += rest
         return out.filter { it.isNotBlank() }
-    }
-}
-
-/** Tamil number words, as the publisher's numbers.py says them (MIT); ported from research 32B2C3. */
-object TamilNumbers : IndicText.Numbers {
-    private val base = "பூஜ்ஜியம் ஒன்று இரண்டு மூன்று நான்கு ஐந்து ஆறு ஏழு எட்டு ஒன்பது பத்து பதினொன்று பன்னிரண்டு பதின்மூன்று பதினான்கு பதினைந்து பதினாறு பதினேழு பதினெட்டு பத்தொன்பது".split(' ')
-    private val tens = "இருபது முப்பது நாற்பது ஐம்பது அறுபது எழுபது எண்பது தொண்ணூறு".split(' ')
-    private val tensLink = "இருபத்து முப்பத்து நாற்பத்து ஐம்பத்து அறுபத்து எழுபத்து எண்பத்து தொண்ணூற்று".split(' ')
-    private val hundreds = "நூறு இருநூறு முந்நூறு நானூறு ஐநூறு அறுநூறு எழுநூறு எண்ணூறு தொள்ளாயிரம்".split(' ')
-    private val hundredsLink = "நூற்று இருநூற்று முந்நூற்று நானூற்று ஐநூற்று அறுநூற்று எழுநூற்று எண்ணூற்று தொள்ளாயிரத்து".split(' ')
-
-    override val rupees = "ரூபாய்"
-    override val paise = "பைசா"
-    override val percent = "சதவீதம்"
-    override val point = "புள்ளி"
-
-    override fun cardinal(n: Int): String {
-        require(n in 0..999_999_999)
-        return when {
-            n >= 10_000_000 -> scale(n, 10_000_000, "கோடி", "கோடியே")
-            n >= 100_000 -> scale(n, 100_000, "லட்சம்", "லட்சத்து")
-            n < 20 -> base[n]
-            n < 100 -> if (n % 10 == 0) tens[n / 10 - 2] else tensLink[n / 10 - 2] + " " + base[n % 10]
-            n < 1000 -> if (n % 100 == 0) hundreds[n / 100 - 1] else hundredsLink[n / 100 - 1] + " " + cardinal(n % 100)
-            else -> {
-                val q = n / 1000
-                val r = n % 1000
-                val stem = when (q) {
-                    1 -> "ஆயிர"
-                    5 -> "ஐயாயிர"
-                    else -> cardinal(q).removeSuffix("ு") + "ாயிர"
-                }
-                if (r == 0) stem + "ம்" else stem + "த்து " + cardinal(r)
-            }
-        }
-    }
-
-    private fun scale(n: Int, divisor: Int, final: String, linked: String): String {
-        val q = n / divisor
-        val r = n % divisor
-        val prefix = if (q == 1) "ஒரு" else cardinal(q)
-        return if (r == 0) "$prefix $final" else "$prefix $linked ${cardinal(r)}"
     }
 }

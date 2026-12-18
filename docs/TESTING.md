@@ -237,6 +237,22 @@ sentences than Google, and not more mispronunciations. Ties are fine to
 discuss; a clear loss means Tamil stays with Google and the effort moves to
 English voices and the R8–R9 features.
 
+## Slice 38 — pronunciation corrections (branch `r9-pronunciation`) — about 5 minutes
+
+Build commit given in the handover note with the block at the top of this
+file. On the phone, with QVoice as the default engine:
+
+1. Home → "Fix how a word is said" → Open Pronunciation.
+2. Word as written: `Riniso`. Say it as: `Rin is so`. Tap Listen: QVoice
+   says "Rin is so". Tap Save: it appears under "Your corrections".
+3. In Home's "Try it" card, type `Riniso makes apps.` and play it: you hear
+   the correction. Then the same in another app that speaks (TalkBack, or
+   a reader app set to the system voice).
+4. Tap the play icon beside the saved entry: same sound. Tap the bin: it
+   goes, and step 3 says the word the old way again.
+
+Report only what went wrong, if anything.
+
 ## Automated checks
 
 | Check | Command | Where it runs |

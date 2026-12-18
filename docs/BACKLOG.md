@@ -32,7 +32,11 @@ ChatGPT's per-slice backlog (25A–32B3A4W) is in commit `8027f6b`.
 4. **R7** Public Tamil: the pack in QVoice's GitHub release, a catalogue
    entry, attribution, a Play upload.
 5. **R8** Mixed Tamil–English in one request.
-6. **R9** The user's pronunciation dictionary, for every voice and app.
+6. **R9** The user's pronunciation dictionary, for every voice and app:
+   **built (slices 37–38, branch `r9-pronunciation`): the engine applies
+   corrections, and the Pronunciation screen adds, previews and deletes them;
+   waiting for the owner's phone check** (`TESTING.md`, "Slice 38"). Later:
+   import/export of the list, if users ask.
 7. **R10** Malayalam, then Telugu (same family, new packs).
 
 ## Later

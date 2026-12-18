@@ -13,6 +13,7 @@ import android.util.Log
 import com.riniso.qvoice.AppGraph
 import com.riniso.qvoice.QVoiceApp
 import com.riniso.qvoice.engine.RangedPcmOutput
+import com.riniso.qvoice.engine.RewrittenText
 import com.riniso.qvoice.engine.Prosody
 import com.riniso.qvoice.engine.ReadAhead
 import com.riniso.qvoice.engine.SpeechModel
@@ -255,6 +256,10 @@ class QVoiceTtsService : TextToSpeechService() {
         }
 
         val t0 = SystemClock.elapsedRealtime()
+        // The user's corrections, for this voice's language (D-066). Markers
+        // are mapped back so they point at the client's own text (D-058).
+        val rewrite = RewrittenText.apply(text, graph.pronunciations.entries, exposed.language)
+        val spoken = rewrite.text
         val prosody = Prosody.of(request.speechRate, request.pitch)
         val voice = graph.voiceStore.prepare(exposed.voice) // first use: copies the eSpeak NG data
         if (job.stopped) return
@@ -303,7 +308,7 @@ class QVoiceTtsService : TextToSpeechService() {
                 // On ReadAhead's thread. EngineHost's lock stays with this
                 // thread, and run() returns only after that thread ended,
                 // so the model can't be released while it generates.
-                produce = { sink -> model.generateWithRanges(text, sid, prosody.modelSpeed, exposed.language, opening, sink) },
+                produce = { sink -> model.generateWithRanges(spoken, sid, prosody.modelSpeed, exposed.language, opening, sink) },
                 // On this thread, at playback speed (audioAvailable blocks).
                 consume = { chunk ->
                     if (job.stopped) {
@@ -312,7 +317,7 @@ class QVoiceTtsService : TextToSpeechService() {
                         // Map to actual output frames after Sonic, not native input samples.
                         val audio = stretcher?.process(chunk.samples) ?: chunk.samples
                         if (firstAudioMs < 0 && audio.isNotEmpty() && !job.stopped) firstAudioMs = SystemClock.elapsedRealtime() - t0
-                        val accepted = output.write(audio, chunk.sourceRange)
+                        val accepted = output.write(audio, chunk.sourceRange?.let(rewrite::toSource))
                         if (!accepted) job.abandon() // client stopped or disconnected
                         accepted
                     }

@@ -25,6 +25,27 @@
     <string name="home_quick_title">Read from anywhere</string>
     <string name="home_quick_body">Add the QVoice tile in Quick Settings, or long-press the QVoice app icon to read copied text. You confirm before QVoice reads the clipboard.</string>
     <string name="home_quick_help">See setup instructions in Help</string>
+    <string name="pron_card_title">Fix how a word is said</string>
+    <string name="pron_card_body">Teach QVoice names, places and short forms once. The fix works in every app that reads with QVoice, TalkBack too.</string>
+    <string name="pron_card_open">Open Pronunciation</string>
+    <string name="pron_title">Pronunciation</string>
+    <string name="pron_intro">Type a word as it is written and how it should sound. QVoice says it that way in every app. Your list stays on this phone.</string>
+    <string name="pron_add_title">Add a correction</string>
+    <string name="pron_word">Word as written</string>
+    <string name="pron_say_as">Say it as</string>
+    <string name="pron_say_as_hint">Spell it the way it sounds, for example \"Nith-in\" or \"Ess Bee Eye\"</string>
+    <string name="pron_language">Use for</string>
+    <string name="pron_all_languages">All languages</string>
+    <string name="pron_match_case">Only when the capital letters match</string>
+    <string name="pron_match_case_short">Capitals must match</string>
+    <string name="pron_listen">Listen</string>
+    <string name="pron_save">Save</string>
+    <string name="pron_error">Could not save. Keep the word under 100 letters and the sound under 200. The list holds up to 500 corrections.</string>
+    <string name="pron_saved_title">Your corrections</string>
+    <string name="pron_empty">No corrections yet.</string>
+    <string name="pron_entry">%1$s → %2$s</string>
+    <string name="pron_listen_entry">Listen to %1$s</string>
+    <string name="pron_delete_entry">Delete %1$s</string>
 
     <!-- Home: try it -->
     <string name="try_title">Try it</string>
@@ -193,6 +214,8 @@
     <string name="help_a_private">No. Everything QVoice says is made on your phone, and QVoice collects no data. The reader keeps only the last text you opened, on this phone, so you can continue later.</string>
     <string name="help_q_clipboard">Why does Android say QVoice pasted from the clipboard?</string>
     <string name="help_a_clipboard">Android shows that whenever an app reads the clipboard. QVoice reads it only when you tap Paste in the reader or confirm Read copied text.</string>
+    <string name="help_q_pronunciation">QVoice says a name or word wrong. How do I fix it?</string>
+    <string name="help_a_pronunciation">Open Pronunciation, type the word as it is written and how it should sound, tap Listen to check, then Save. The fix applies to whole words in every app that reads with QVoice. Choose a language if the fix should only apply in that language.</string>
     <string name="help_q_storage">How do I free up storage?</string>
     <string name="help_a_storage">Delete voices you don\'t use: Voices › the voice › Delete. The built-in voice is part of the app.</string>
     <string name="help_more_title">Still stuck?</string>

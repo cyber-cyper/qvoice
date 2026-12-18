@@ -35,6 +35,7 @@ import com.riniso.qvoice.service.ExposedVoice
 import com.riniso.qvoice.service.SpeechStats
 import com.riniso.qvoice.service.VoiceSelector
 import com.riniso.qvoice.service.exposeVoices
+import com.riniso.qvoice.settings.PronunciationStore
 import com.riniso.qvoice.settings.QVoiceSettings
 import com.riniso.qvoice.voices.ApkAssets
 import com.riniso.qvoice.voices.ArchiveInstaller
@@ -64,6 +65,11 @@ class AppGraph(context: Context) {
     val paths = QVoicePaths(appContext.filesDir)
 
     val settings = QVoiceSettings(appContext)
+
+    /** The user's pronunciation corrections (D-066); a tiny file, read on first use. */
+    val pronunciations: PronunciationStore by lazy {
+        PronunciationStore(File(File(appContext.noBackupFilesDir, "pronunciation"), "corrections.json"))
+    }
 
     /** The APK's assets: the built-in voice is read from there, the eSpeak NG data copied from there. */
     private val assets = ApkAssets(appContext.assets)

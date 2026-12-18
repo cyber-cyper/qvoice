@@ -86,7 +86,13 @@ import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(onOpenAbout: () -> Unit, onOpenVoices: () -> Unit, onOpenHelp: () -> Unit, vm: HomeViewModel = viewModel()) {
+fun HomeScreen(
+    onOpenAbout: () -> Unit,
+    onOpenVoices: () -> Unit,
+    onOpenHelp: () -> Unit,
+    onOpenPronunciation: () -> Unit,
+    vm: HomeViewModel = viewModel(),
+) {
     val state by vm.state.collectAsStateWithLifecycle()
     val reading by vm.reading.collectAsStateWithLifecycle()
     val readerReady by vm.readerReady.collectAsStateWithLifecycle()
@@ -154,6 +160,7 @@ fun HomeScreen(onOpenAbout: () -> Unit, onOpenVoices: () -> Unit, onOpenHelp: ()
                     )
                 }
                 item { QuickAccessCard(onOpenHelp) }
+                item { PronunciationCard(onOpenPronunciation) }
                 // Until something is downloaded, the library is the next step: show it first.
                 if (state.downloadedVoices == 0) item { MoreVoicesCard(state.catalogueLanguages, onOpenVoices) }
                 if (state.languages.size > 1) {
@@ -327,6 +334,18 @@ private fun DefaultEngineCard(onOpenSettings: () -> Unit) {
         }
         TextButton(onClick = onOpenSettings, modifier = Modifier.padding(start = 8.dp, bottom = 4.dp)) {
             Text(stringResource(R.string.action_tts_settings_short))
+        }
+    }
+}
+
+@Composable
+private fun PronunciationCard(onOpen: () -> Unit) {
+    ElevatedCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.pron_card_title), style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.semantics { heading() })
+            Text(stringResource(R.string.pron_card_body), style = MaterialTheme.typography.bodyMedium)
+            TextButton(onClick = onOpen) { Text(stringResource(R.string.pron_card_open)) }
         }
     }
 }

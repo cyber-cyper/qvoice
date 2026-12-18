@@ -21,7 +21,7 @@ import androidx.compose.runtime.setValue
  */
 class MainActivity : ComponentActivity() {
 
-    enum class Screen { HOME, VOICES, ABOUT, HELP }
+    enum class Screen { HOME, VOICES, ABOUT, HELP, PRONUNCIATION }
 
     /** A screen asked for by the launching intent, consumed once shown. */
     private data class LaunchRequest(val screen: Screen, val language: String?)
@@ -65,6 +65,7 @@ class MainActivity : ComponentActivity() {
                         onOpenAbout = { screen = Screen.ABOUT },
                         onOpenVoices = openVoices,
                         onOpenHelp = { openHelp(Screen.HOME) },
+                        onOpenPronunciation = { screen = Screen.PRONUNCIATION },
                     )
                     Screen.VOICES -> VoicesScreen(
                         onBack = { screen = Screen.HOME },
@@ -72,7 +73,12 @@ class MainActivity : ComponentActivity() {
                         onClearLanguage = { voiceLanguage = null },
                     )
                     Screen.ABOUT -> AboutScreen(onBack = { screen = Screen.HOME }, onOpenHelp = { openHelp(Screen.ABOUT) })
-                    Screen.HELP -> HelpScreen(onBack = { screen = helpReturn }, onOpenVoices = openVoices)
+                    Screen.HELP -> HelpScreen(
+                        onBack = { screen = helpReturn },
+                        onOpenVoices = openVoices,
+                        onOpenPronunciation = { screen = Screen.PRONUNCIATION },
+                    )
+                    Screen.PRONUNCIATION -> PronunciationScreen(onBack = { screen = Screen.HOME })
                 }
             }
         }

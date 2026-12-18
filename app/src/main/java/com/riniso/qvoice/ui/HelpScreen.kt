@@ -46,7 +46,7 @@ import androidx.compose.ui.unit.dp
 import com.riniso.qvoice.R
 
 /** What a help answer's button does. */
-private enum class HelpAction { TTS_SETTINGS, APP_SETTINGS, VOICES, PRIVACY }
+private enum class HelpAction { TTS_SETTINGS, APP_SETTINGS, VOICES, PRIVACY, PRONUNCIATION }
 
 /** One question and its answer (string resources), with an optional button that does what the answer says. */
 private class HelpItem(val question: Int, val answer: Int, val action: HelpAction? = null)
@@ -63,6 +63,7 @@ private val HELP = listOf(
     HelpItem(R.string.help_q_screen_off, R.string.help_a_screen_off, HelpAction.APP_SETTINGS),
     HelpItem(R.string.help_q_talkback, R.string.help_a_talkback, HelpAction.VOICES),
     HelpItem(R.string.help_q_language, R.string.help_a_language, HelpAction.VOICES),
+    HelpItem(R.string.help_q_pronunciation, R.string.help_a_pronunciation, HelpAction.PRONUNCIATION),
     HelpItem(R.string.help_q_private, R.string.help_a_private, HelpAction.PRIVACY),
     HelpItem(R.string.help_q_clipboard, R.string.help_a_clipboard),
     HelpItem(R.string.help_q_storage, R.string.help_a_storage, HelpAction.VOICES),
@@ -76,7 +77,7 @@ private val HELP = listOf(
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HelpScreen(onBack: () -> Unit, onOpenVoices: () -> Unit) {
+fun HelpScreen(onBack: () -> Unit, onOpenVoices: () -> Unit, onOpenPronunciation: () -> Unit) {
     val context = LocalContext.current
     // The open answer's index (-1: none); an Int survives rotation as it is.
     var open by rememberSaveable { mutableIntStateOf(-1) }
@@ -115,6 +116,7 @@ fun HelpScreen(onBack: () -> Unit, onOpenVoices: () -> Unit) {
                                 HelpAction.TTS_SETTINGS -> openTtsSettings(context)
                                 HelpAction.APP_SETTINGS -> openAppSettings(context)
                                 HelpAction.VOICES -> onOpenVoices()
+                                HelpAction.PRONUNCIATION -> onOpenPronunciation()
                                 HelpAction.PRIVACY -> openUrl(context, Links.PRIVACY_POLICY)
                             }
                         },
@@ -173,6 +175,7 @@ private fun HelpEntry(item: HelpItem, expanded: Boolean, onToggle: () -> Unit, o
                                     HelpAction.TTS_SETTINGS -> R.string.action_open_tts_settings
                                     HelpAction.APP_SETTINGS -> R.string.action_open_app_settings
                                     HelpAction.VOICES -> R.string.library_title
+                                    HelpAction.PRONUNCIATION -> R.string.pron_title
                                     HelpAction.PRIVACY -> R.string.action_privacy_policy
                                 },
                             ),

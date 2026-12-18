@@ -853,6 +853,20 @@ and its tests in `src/testDebug`; release builds don't contain it. Results go
 out as plain text (share) and stay in the app's external files folder
 (`listening/results.txt`, with the WAVs).
 
+**D-066 The user's pronunciation corrections live in the engine (slice 37,
+roadmap R9).** A correction ("say Nguyen as Win", optionally for one
+language) is applied in `QVoiceTtsService` before chunking, so it reaches
+every voice and every client: TalkBack, the reader, the sister apps.
+Competing readers keep such dictionaries inside their own reader only; this
+is the difference. Matching is whole-word (letters, digits and combining
+marks count as word characters, so Indic words match whole), case-insensitive
+by default, longest entry first. `RewrittenText` keeps a span map so
+rangeStart markers (D-058) still point at the client's own text: a replaced
+word maps to the whole word it replaced. Stored as one JSON file in
+`noBackupFilesDir` (names can be personal: same rule as the reader's text,
+D-050), read into an in-memory snapshot the binder threads use (D-009), at
+most 500 entries; a damaged entry is dropped, not fatal.
+
 ## What was taken from each reference app, and what was left behind
 
 | App | Taken | Left behind (and why) |

@@ -10,6 +10,21 @@ The detailed notes ChatGPT wrote for each of slices 25A–32B3A4W (test counts,
 owner build logs, limitations) are in commit `8027f6b` and on the branch
 `research/tamil-32B3A4W`, in this file and in `docs/TESTING.md`.
 
+## Unreleased — slice 37, pronunciation corrections in the engine (branch `r9-pronunciation`)
+
+Roadmap R9, first half (D-066). No screen yet (slice 38), so nothing changes
+for users until then.
+
+- `Pronunciation` entries (word, say-as, optional language, match case) and
+  `RewrittenText`: whole-word, case-insensitive, longest first, Indic-aware
+  word boundaries; ranges mapped back to the client's text.
+- `PronunciationStore`: JSON in noBackupFilesDir, atomic saves, in-memory
+  snapshot, 500 entries at most, bad entries dropped.
+- `QVoiceTtsService` speaks the corrected text and maps rangeStart back.
+- Tests: matching (whole words, case, multi-word, language, Tamil vowel
+  signs), range mapping, store round trip, validation, damaged files.
+- Debug suffix -slice37.
+
 ## Unreleased — slice 36, the blind listening test (branch `r4-tamil-engine`)
 
 Roadmap R6, the tool (D-065). Debug builds only.

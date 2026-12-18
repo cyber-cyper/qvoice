@@ -1,6 +1,7 @@
 package com.riniso.qvoice.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -76,76 +77,80 @@ fun PronunciationScreen(onBack: () -> Unit, vm: PronunciationViewModel = viewMod
             )
         },
     ) { padding ->
-        LazyColumn(
-            Modifier.fillMaxSize().padding(padding).readableWidth().padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            item { Text(stringResource(R.string.pron_intro), style = MaterialTheme.typography.bodyMedium) }
-            item {
-                ElevatedCard(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(stringResource(R.string.pron_add_title), style = MaterialTheme.typography.titleMedium,
-                            modifier = Modifier.semantics { heading() })
-                        OutlinedTextField(
-                            value = word, onValueChange = { word = it.take(PronunciationStore.MAX_WORD); error = false },
-                            label = { Text(stringResource(R.string.pron_word)) }, singleLine = true,
-                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                        OutlinedTextField(
-                            value = sayAs, onValueChange = { sayAs = it.take(PronunciationStore.MAX_SAY_AS); error = false },
-                            label = { Text(stringResource(R.string.pron_say_as)) },
-                            supportingText = { Text(stringResource(R.string.pron_say_as_hint)) },
-                            singleLine = true, modifier = Modifier.fillMaxWidth(),
-                        )
-                        if (vm.languages.size > 1) {
-                            Text(stringResource(R.string.pron_language), style = MaterialTheme.typography.labelLarge)
-                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                FilterChip(selected = language == null, onClick = { language = null },
-                                    label = { Text(stringResource(R.string.pron_all_languages)) })
-                                for (code in vm.languages) {
-                                    FilterChip(selected = language == code, onClick = { language = code },
-                                        label = { Text(VoiceDiscovery.languageLabel(code, locale)) })
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                // Same width rule as Help: a comfortable column on tablets and in landscape.
+                contentPadding = readablePadding(padding, top = 8.dp, bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                item { Text(stringResource(R.string.pron_intro), style = MaterialTheme.typography.bodyMedium) }
+                item {
+                    ElevatedCard(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(stringResource(R.string.pron_add_title), style = MaterialTheme.typography.titleMedium,
+                                modifier = Modifier.semantics { heading() })
+                            OutlinedTextField(
+                                value = word, onValueChange = { word = it.take(PronunciationStore.MAX_WORD); error = false },
+                                label = { Text(stringResource(R.string.pron_word)) }, singleLine = true,
+                                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                            OutlinedTextField(
+                                value = sayAs, onValueChange = { sayAs = it.take(PronunciationStore.MAX_SAY_AS); error = false },
+                                label = { Text(stringResource(R.string.pron_say_as)) },
+                                supportingText = { Text(stringResource(R.string.pron_say_as_hint)) },
+                                singleLine = true, modifier = Modifier.fillMaxWidth(),
+                            )
+                            if (vm.languages.size > 1) {
+                                Text(stringResource(R.string.pron_language), style = MaterialTheme.typography.labelLarge)
+                                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    FilterChip(selected = language == null, onClick = { language = null },
+                                        label = { Text(stringResource(R.string.pron_all_languages)) })
+                                    for (code in vm.languages) {
+                                        FilterChip(selected = language == code, onClick = { language = code },
+                                            label = { Text(VoiceDiscovery.languageLabel(code, locale)) })
+                                    }
                                 }
                             }
-                        }
-                        // Off by default: "Nithin" should also fix "NITHIN". On for short
-                        // capitalised words that clash with ordinary ones ("US" vs "us").
-                        Row(
-                            Modifier.fillMaxWidth().toggleable(value = matchCase, role = Role.Checkbox, onValueChange = { matchCase = it }),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Checkbox(checked = matchCase, onCheckedChange = null)
-                            Text(stringResource(R.string.pron_match_case), style = MaterialTheme.typography.bodyMedium,
-                                modifier = Modifier.padding(start = 8.dp))
-                        }
-                        if (error) Text(stringResource(R.string.pron_error), color = MaterialTheme.colorScheme.error)
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedButton(onClick = { vm.listen(sayAs, language) }, enabled = vm.ready && sayAs.isNotBlank()) {
-                                Icon(Icons.Filled.PlayArrow, contentDescription = null)
-                                Text(stringResource(R.string.pron_listen))
+                            // Off by default: "Nithin" should also fix "NITHIN". On for short
+                            // capitalised words that clash with ordinary ones ("US" vs "us").
+                            Row(
+                                Modifier.fillMaxWidth().toggleable(value = matchCase, role = Role.Checkbox, onValueChange = { matchCase = it }),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Checkbox(checked = matchCase, onCheckedChange = null)
+                                Text(stringResource(R.string.pron_match_case), style = MaterialTheme.typography.bodyMedium,
+                                    modifier = Modifier.padding(start = 8.dp))
                             }
-                            Button(
-                                onClick = {
-                                    vm.save(word, sayAs, language, matchCase) { ok ->
-                                        if (ok) { word = ""; sayAs = ""; matchCase = false } else error = true
-                                    }
-                                },
-                                enabled = word.isNotBlank() && sayAs.isNotBlank(),
-                            ) { Text(stringResource(R.string.pron_save)) }
+                            if (error) Text(stringResource(R.string.pron_error), color = MaterialTheme.colorScheme.error)
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedButton(onClick = { vm.listen(sayAs, language) }, enabled = vm.ready && sayAs.isNotBlank()) {
+                                    Icon(Icons.Filled.PlayArrow, contentDescription = null)
+                                    Text(stringResource(R.string.pron_listen))
+                                }
+                                Button(
+                                    onClick = {
+                                        vm.save(word, sayAs, language, matchCase) { ok ->
+                                            if (ok) { word = ""; sayAs = ""; matchCase = false } else error = true
+                                        }
+                                    },
+                                    enabled = word.isNotBlank() && sayAs.isNotBlank(),
+                                ) { Text(stringResource(R.string.pron_save)) }
+                            }
                         }
                     }
                 }
-            }
-            item {
-                Text(stringResource(R.string.pron_saved_title), style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.semantics { heading() })
-            }
-            if (vm.entries.isEmpty()) {
-                item { Text(stringResource(R.string.pron_empty), style = MaterialTheme.typography.bodyMedium) }
-            }
-            items(vm.entries, key = { it.word.lowercase() + "|" + it.language }) { entry ->
-                EntryRow(entry, locale, ready = vm.ready, onListen = { vm.listen(entry.word, entry.language) }, onDelete = { vm.remove(entry) })
+                item {
+                    Text(stringResource(R.string.pron_saved_title), style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.semantics { heading() })
+                }
+                if (vm.entries.isEmpty()) {
+                    item { Text(stringResource(R.string.pron_empty), style = MaterialTheme.typography.bodyMedium) }
+                }
+                items(vm.entries, key = { it.word.lowercase() + "|" + it.language }) { entry ->
+                    EntryRow(entry, locale, ready = vm.ready, onListen = { vm.listen(entry.word, entry.language) }, onDelete = { vm.remove(entry) })
+                }
             }
         }
     }

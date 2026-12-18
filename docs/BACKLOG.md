@@ -10,9 +10,11 @@ ChatGPT's per-slice backlog (25A–32B3A4W) is in commit `8027f6b`.
   `f85ea6c` built, tested and installed on the M31 from GitHub with the new
   block; the owner reports the checks fine. GitHub's build (unit tests,
   release build with R8, lint) green.
-- **R2, owner: upload 1.1.0 (versionCode 3) to Play** once R1 passes (or
-  its fixes do): `../store/RELEASE.md`, plus the two extra steps in
-  `TESTING.md` (privacy page, What's new).
+- **R2, owner: 1.1.0 uploaded to Play** (18 Dec 2026): App bundle,
+  versionCode 3 (1.1.0), API 26+, target SDK 36, from commit `f85ea6c`;
+  privacy page updated at zinijo.com.
+- **R6, owner: the blind listening test** with the "QVoice listening test"
+  icon (`TESTING.md`, "Slice 36"). Its result decides R7.
 
 ## Next (Claude, one slice at a time)
 

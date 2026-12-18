@@ -81,7 +81,7 @@ builds are unchanged in behaviour (D-063).
 - `versionNameSuffix` -slice34 (debug only); version 1.1.0 / versionCode 3
   unchanged.
 
-## 1.1.0 — release candidate (versionCode 3, slice 33) — 2026-12-15
+## 1.1.0 — on Play (versionCode 3, slice 33) — built 2026-12-15, uploaded 2026-12-18
 
 Everything since 1.0.0, the version on Play. Slices 21–24 by Claude, 25A–32A
 by ChatGPT, 33 by Claude after an independent review

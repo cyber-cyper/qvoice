@@ -887,6 +887,25 @@ it runs and the dialog says to keep QVoice open. One engine failure per
 paragraph is retried with a fresh connection; Cancel or a failure deletes
 the half-made document.
 
+**D-068 Indian languages beyond Tamil read numbers with the phone's own
+CLDR data (slice 40, roadmap L1).** Tamil keeps its hand-checked rules
+(TamilRules, from the publisher's numbers.py). The other Indic Tiny packs
+get SpelledRules: whole numbers, the decimal point word and month names
+come from Unicode CLDR, the standard data native speakers maintain for
+every platform. On the phone that's Android's ICU through MessageFormat's
+"spellout" argument (RuleBasedNumberFormat itself isn't public API on
+Android); in tests ICU4J, the same rules. Only the rupee, paise and percent
+words are typed (IndianWords), to be confirmed in each language's Preview
+check. Rules are chosen once per pack from the pack's language, not the
+request's. They're used only when their words are in the model's
+characters (an older phone's ICU may lack a language; that pack then reads
+without numbers, as before, rather than in English words). Digits in any
+Indian script count as digits; a zero-width joiner or a nukta the model
+lacks is dropped instead of splitting the word. Not yet per language:
+clock words (a time reads as two numbers), parts of the day, letter names
+for capitals, loanwords: those need native speakers, so they come with
+the Preview checks.
+
 ## What was taken from each reference app, and what was left behind
 
 | App | Taken | Left behind (and why) |

@@ -103,7 +103,7 @@ android {
         debug {
             // Which development slice a test build is ("1.1.0-slice33");
             // release builds show the versionName alone.
-            versionNameSuffix = "-slice39"
+            versionNameSuffix = "-slice40"
             // Voice families still on trial (Indic Tiny Tamil, roadmap R4-R6):
             // listed in debug builds only (D-063).
             buildConfigField("boolean", "EXPERIMENTAL_VOICES", "true")
@@ -199,4 +199,6 @@ dependencies {
     testImplementation(libs.junit)
     // android.jar's org.json is a stub on the JVM; tests need the real one.
     testImplementation(libs.org.json)
+    // android.icu is a stub on the JVM too; ICU4J runs the same spell-out rules (D-068).
+    testImplementation(libs.icu4j)
 }

@@ -37,13 +37,25 @@ ChatGPT's per-slice backlog (25A–32B3A4W) is in commit `8027f6b`.
    corrections, and the Pronunciation screen adds, previews and deletes them;
    waiting for the owner's phone check** (`TESTING.md`, "Slice 38"). Later:
    import/export of the list, if users ask.
-7. **R10** Malayalam, then Telugu (same family, new packs).
+7. **R10** Replaced by L1–L5 (`ROADMAP.md`, "Languages first", owner 23 Dec 2026).
 8. **R11** "Save as audio" in the reader: **built (slice 39, branch
    `r11-save-audio`, on top of R9); waiting for the owner's phone check**
    (`TESTING.md`, "Slice 39"). Later, if asked: an export that carries on
    with the app in the background (needs a foreground-service type that Play
    reviews), and "Save as audio" from the share sheet without opening the
    reader.
+9. **L1** Indic Tiny for 10 more Indian languages and Indian English.
+   **Slice 40 built (branch `l1-indic-languages`):** numbers, decimals, ₹,
+   % and dates in every Indian script from the phone's CLDR data (D-068).
+   **Slice 41 next:** the packs and one install script; waiting for the
+   owner's `indic-tiny-configs.zip` (each language's config, file list and
+   revision). Still to add per language with native help: clock words,
+   parts of the day, letter names for capitals, common loanwords.
+10. **L2** Public Indian voices labelled Preview (owner's gate: option A,
+    one native listener per language, 5 sentences). Shared vocoder.
+11. **L3** Piper Kazakh, Catalan (Icelandic, Urdu if their sources check out).
+12. **L4** Library language search for 45+ languages.
+13. **L5** (optional) eSpeak NG for everything else.
 
 ## Later
 

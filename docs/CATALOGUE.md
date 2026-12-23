@@ -147,6 +147,25 @@ audio under 40 ms — the choice for low-end phones.
 | Matcha | Needs a separate vocoder download; nothing it offers that the above don't |
 | Malayalam, Tamil | No clearly licensed voice exists; see BACKLOG.md |
 
+## Licence check of 23 December 2026 (roadmap L3)
+
+The MODEL_CARD inside each sherpa-onnx archive, for every Piper voice in a
+language QVoice lacked (37 voices). Rule as above: weights and recordings
+must allow commercial redistribution, and a voice fine-tuned from another
+inherits that voice's terms.
+
+| Result | Voices |
+|---|---|
+| **Pass** | kk_KZ iseke (x_low), issai (high, 6 speakers), raya (x_low): trained from scratch, IS2AI Kazakh TTS, CC BY 4.0 · ca_ES upc_pau (x_low): from scratch, UPC Festcat, CC BY-SA 3.0 ES |
+| **To confirm** | is_IS bui, salka, steinn, ugla: from scratch on Talrómur (licence "see URL": confirm at the CLARIN-IS record) · ur_PK fasih: card says MIT but not what it was fine-tuned from |
+| **Fine-tuned from lessac** (research-only Blizzard 2013 data) | ca_ES upc_ona; cy_GB bu_tts, gwryw_gogleddol; es_AR daniela; fa_IR amir, and ganji, ganji_adabi (from amir); fa_IR reza_ibrahim; ka_GE natia; ml_IN arjun, meera; ne_NP chitwan, google; nl_BE nathalie; no_NO talesyntese; pt_PT tugao; sq_AL edon; sw_CD lanfrica |
+| **Fine-tuned through Amy** (Amy ← Ryan ← lessac; Ryan's data CC BY-NC-SA) | eu_ES antton, maider |
+| **Non-commercial** | ku_TR berfin_renas (CC BY-NC 4.0); lb_LU marylux, sr_RS serbski_institut (CC BY-NC-SA, and lessac); pt_PT miro, dii (CC BY-NC-SA 4.0) |
+| **Unclear base** | es_MX ald (from es_ES davefx), es_MX claude, fa_IR gyro (Spanish and Persian are covered by Supertonic anyway) |
+
+Meta's MMS voices (1,100+ languages) are CC BY-NC 4.0: left out. The Indian
+languages come from Indic Tiny instead (roadmap L1, D-063, D-068).
+
 ## Updating the catalogue
 
 1. Download the archives into one folder (the names on the `tts-models`

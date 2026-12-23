@@ -271,6 +271,12 @@ this file. On the phone, in QVoice debug:
 
 Report only what went wrong, if anything.
 
+## Slice 40 — numbers in every Indian script (branch `l1-indic-languages`)
+
+No phone check of its own: it changes how the next Indian packs (slice 41)
+read numbers, and Tamil reads exactly as before (its tests pass unchanged).
+The Slice 41 check covers it.
+
 ## Automated checks
 
 | Check | Command | Where it runs |

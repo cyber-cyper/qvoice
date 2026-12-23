@@ -33,6 +33,8 @@ class IndicTinyModel private constructor(
     private val decoder: OrtSession,
     private val vocoder: OrtSession,
     private val config: IndicTinyConfig,
+    /** The pack's own language rules, fixed at load (D-068); null: numbers are left out. */
+    private val rules: IndicText.Rules?,
     override val sampleRate: Int,
     override val numSpeakers: Int,
     override val threads: Int,
@@ -46,7 +48,8 @@ class IndicTinyModel private constructor(
 
     override fun generateWithRanges(text: String, sid: Int, speed: Float, language: String?, opening: Boolean,
                                     onChunk: (SpeechAudioChunk) -> Boolean) {
-        val rules = IndicText.rulesFor(language ?: "ta")
+        // [rules] is the pack's language, not the request's: a Hindi pack asked
+        // for "hi" or for nothing reads Hindi either way.
         // A fresh but fixed seed per request: the same text sounds the same
         // every time (the flow starts from noise).
         val random = Random(SEED)
@@ -173,7 +176,8 @@ class IndicTinyModel private constructor(
                     for (path in listOf(file(m.files.extra[ROLE_TEXT_ENCODER], "text encoder"), file(m.files.model, "flow decoder"), file(m.files.vocoder, "vocoder"))) {
                         opened += env.createSession(path, opts)
                     }
-                    return IndicTinyModel(env, opened[0], opened[1], opened[2], config, m.sampleRate, m.speakers.size.coerceAtLeast(1), threads)
+                    val rules = IndicText.rulesFor(m.languages.firstOrNull(), AndroidIcuSpeller, config.alphabet)
+                    return IndicTinyModel(env, opened[0], opened[1], opened[2], config, rules, m.sampleRate, m.speakers.size.coerceAtLeast(1), threads)
                 }
             } catch (t: Throwable) {
                 opened.forEach { runCatching { it.close() } }

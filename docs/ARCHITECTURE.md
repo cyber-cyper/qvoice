@@ -932,7 +932,14 @@ voices-2, so a pinned checksum can't stop matching. Each pack includes its
 own copy of the 54 MB vocoder for now (91 MB a language): simple and
 self-contained. One shared copy is a later optimisation, with a new
 release. Public listing is per language, after that language's Preview
-check (D-063, the owner's gate of 23 Dec 2026).
+check (D-063, the owner's gate of 23 Dec 2026): `VoiceRelease` decides for
+installed voices (VoiceStore) and downloadable ones (the catalogue as
+AppGraph loads it) alike. A language joins `INDIC_TINY_RELEASED` when its
+listener says yes; debug builds list every language for testing. Indic Tiny
+voices carry a Preview line on their card while native speakers keep
+checking them. The strict remote-catalogue schema (D-060, frozen) accepts
+the family and QVoice's `voices-N` release URLs, so the bundled catalogue
+still parses under it once the Indian entries are in.
 
 ## What was taken from each reference app, and what was left behind
 

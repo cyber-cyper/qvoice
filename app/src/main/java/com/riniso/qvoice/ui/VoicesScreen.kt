@@ -72,6 +72,7 @@ import com.riniso.qvoice.service.SpeechStats
 import com.riniso.qvoice.service.TtsLocales
 import com.riniso.qvoice.voices.ArchiveInstaller
 import com.riniso.qvoice.voices.VoiceManifest
+import com.riniso.qvoice.voices.VoiceRelease
 import java.util.Locale
 
 /**
@@ -342,6 +343,12 @@ private fun PackCard(item: PackItem, speed: SpeedEstimate?, vm: VoicesViewModel,
     ElevatedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(m.displayName, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+            // New voices still being checked by native speakers (D-069): said
+            // plainly, so a wrong word reads as "tell us", not as a broken app.
+            if (VoiceRelease.isPreview(m)) {
+                Text(stringResource(R.string.pack_preview), style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.tertiary)
+            }
             val voices = m.speakers.size.coerceAtLeast(1)
             Text(
                 pluralStringResource(R.plurals.pack_voice_count, voices, voices) + " · " + languageSummary(m),

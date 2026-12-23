@@ -23,6 +23,9 @@ internal class UnauthenticatedCatalogue internal constructor(internal val catalo
  * permitted. Expanding them requires an explicit client policy change. */
 internal object RemoteCatalogueSchema {
     private const val DOWNLOAD_BASE = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/"
+    /** QVoice's own voice releases (D-069): voices-1, voices-2, ... never changed in place. */
+    private val OWN_DOWNLOAD = Regex("https://github\\.com/cyber-cyper/qvoice/releases/download/voices-[1-9][0-9]{0,3}/")
+    private val INDIC = setOf("text_encoder", "config")
     private val ID = Regex("[A-Za-z0-9][A-Za-z0-9_.-]{0,119}")
     private val TAG = Regex("[A-Za-z]{2,3}(?:-[A-Za-z]{4})?(?:-(?:[A-Za-z]{2}|[0-9]{3}))?")
     private val SHA = Regex("[0-9a-f]{64}")
@@ -47,7 +50,8 @@ internal object RemoteCatalogueSchema {
         val d = o.obj("download")
         d.fields(setOf("url", "sha256", "size", "format", "root"))
         val url = d.str("url", 512)
-        if (url != "$DOWNLOAD_BASE${m.id}.tar.bz2") invalid("download origin/path")
+        val base = url.removeSuffix("${m.id}.tar.bz2")
+        if (base == url || (base != DOWNLOAD_BASE && !OWN_DOWNLOAD.matches(base))) invalid("download origin/path")
         val hash = d.str("sha256", 64)
         if (!SHA.matches(hash) || hash.all { it == '0' }) invalid("download digest")
         val size = d.long("size", 1, 2L * 1024 * 1024 * 1024)
@@ -69,7 +73,7 @@ internal object RemoteCatalogueSchema {
         val id = identifier(o.str("id"))
         if (id.lowercase(Locale.ROOT) in reserved) invalid("reserved pack ID")
         val family = VoiceFamily.fromKey(o.str("family")) ?: invalid("family")
-        if (family !in setOf(VoiceFamily.KOKORO, VoiceFamily.VITS, VoiceFamily.SUPERTONIC)) invalid("unreviewed remote family")
+        if (family !in setOf(VoiceFamily.KOKORO, VoiceFamily.VITS, VoiceFamily.SUPERTONIC, VoiceFamily.INDIC_TINY)) invalid("unreviewed remote family")
         val langs = languages(o.list("languages", 1, 64))
         val speakers = o.list("speakers", 1, 256).map { speaker(obj(it, "speaker"), langs) }
         if (speakers.map { it.sid }.toSet().size != speakers.size || speakers.map { it.key.lowercase(Locale.ROOT) }.toSet().size != speakers.size) invalid("duplicate speaker")
@@ -77,7 +81,7 @@ internal object RemoteCatalogueSchema {
         if (speakers.none { it.key == default }) invalid("default speaker")
         if (langs.any { l -> speakers.none { it.languages.isEmpty() || l in it.languages } }) invalid("language without speaker")
         val espeak = o.str("espeakData")
-        val requiredEspeak = if (family == VoiceFamily.SUPERTONIC) EspeakData.NONE else EspeakData.SHARED
+        val requiredEspeak = if (family == VoiceFamily.SUPERTONIC || family == VoiceFamily.INDIC_TINY) EspeakData.NONE else EspeakData.SHARED
         if (espeak != requiredEspeak.key) invalid("espeak policy")
         val files = files(o.obj("files"), family)
         val config = o.optionalObject("languageConfig")?.let { c ->
@@ -122,18 +126,21 @@ internal object RemoteCatalogueSchema {
             VoiceFamily.KOKORO -> common + setOf("tokens", "voices")
             VoiceFamily.VITS -> common + "tokens"
             VoiceFamily.SUPERTONIC -> common + "extra"
+            VoiceFamily.INDIC_TINY -> common + setOf("vocoder", "extra")
             else -> invalid("family")
         }
-        o.fields(required, if (family == VoiceFamily.SUPERTONIC) emptySet() else optional)
+        o.fields(required, if (family == VoiceFamily.SUPERTONIC || family == VoiceFamily.INDIC_TINY) emptySet() else optional)
         val extra = o.optionalObject("extra")?.let { e ->
-            e.fields(SUPER)
+            e.fields(if (family == VoiceFamily.INDIC_TINY) INDIC else SUPER)
             e.values.mapValues { (k, _) -> path(e.str(k)) }
         }.orEmpty()
         val model = path(o.str("model"))
         if (!model.endsWith(".onnx") || (family == VoiceFamily.SUPERTONIC && model != extra["vector_estimator"])) invalid("model path")
         return VoiceFiles(model, if ("tokens" in required) path(o.str("tokens")) else null,
             if ("voices" in required) path(o.str("voices")) else null,
-            o.optionalList("lexicons", 32)?.let(::paths).orEmpty(), dictDir = o.optionalString("dictDir")?.let(::path),
+            o.optionalList("lexicons", 32)?.let(::paths).orEmpty(),
+            vocoder = if ("vocoder" in required) path(o.str("vocoder")) else null,
+            dictDir = o.optionalString("dictDir")?.let(::path),
             ruleFsts = o.optionalList("ruleFsts", 32)?.let(::paths).orEmpty(), extra = extra)
     }
 

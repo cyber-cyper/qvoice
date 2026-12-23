@@ -45,6 +45,7 @@ import com.riniso.qvoice.voices.ArchiveInstaller
 import com.riniso.qvoice.voices.BundledVoice
 import com.riniso.qvoice.voices.BundledVoices
 import com.riniso.qvoice.voices.QVoicePaths
+import com.riniso.qvoice.voices.VoiceRelease
 import com.riniso.qvoice.voices.VoiceStore
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
@@ -131,7 +132,10 @@ class AppGraph(context: Context) {
      */
     val catalog: Catalog by lazy {
         try {
-            appContext.assets.open(CatalogJson.ASSET).bufferedReader().use { CatalogJson.parse(it.readText()) }
+            val all = appContext.assets.open(CatalogJson.ASSET).bufferedReader().use { CatalogJson.parse(it.readText()) }
+            // Voices this build doesn't offer yet (Indian languages before their
+            // Preview check, in release builds) aren't downloadable either.
+            all.copy(entries = all.entries.filter { VoiceRelease.isListed(it.manifest, BuildConfig.EXPERIMENTAL_VOICES) })
         } catch (e: Exception) {
             Log.e(TAG, "Voice catalogue unreadable", e)
             Catalog.EMPTY

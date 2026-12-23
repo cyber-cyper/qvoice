@@ -75,6 +75,15 @@ class RemoteCatalogueSchemaTest {
             old.replace("github.com", "github.com@evil.test"), "$old?track=1", "$old#fragment", old.replace("kokoro", "other"),
             old.replace("github.com", "github.com:443"))) reject(change(old, url))
     }
+    @Test fun acceptsQVoicesOwnVoiceReleasesOnly() {
+        // D-069: voices-1, voices-2, ... of cyber-cyper/qvoice, nothing else there.
+        val old = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-multi-lang-v1_0.tar.bz2"
+        val own = "https://github.com/cyber-cyper/qvoice/releases/download/voices-1/kokoro-multi-lang-v1_0.tar.bz2"
+        RemoteCatalogueSchema.parseUntrusted(change(old, own).toByteArray())
+        for (url in listOf(own.replace("voices-1", "voices-0"), own.replace("voices-1", "voices-01"),
+            own.replace("voices-1", "gpl-sources-1.13.8"), own.replace("voices-1/", "voices-1/x/"),
+            own.replace("cyber-cyper/qvoice", "cyber-cyper/other"), own.replace("voices-1", "Voices-1"))) reject(change(old, url))
+    }
     @Test fun rejectsInvalidDigestAndArchiveRoot() {
         val old = kokoro.sha256
         reject(change(old, "0".repeat(64)))

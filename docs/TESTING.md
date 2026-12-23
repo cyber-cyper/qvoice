@@ -271,6 +271,12 @@ this file. On the phone, in QVoice debug:
 
 Report only what went wrong, if anything.
 
+## Slice 44 — the Preview line (branch `l1-indic-languages`) — 1 minute
+
+With an Indian voice installed in QVoice debug (slice 40's script): Voices ›
+its card says "Preview: native speakers are still checking this voice…".
+Nothing else changes in debug; release builds don't list Indian voices yet.
+
 ## Slice 43 — the Indian voices into QVoice's release `voices-1` — about 20 minutes, mostly upload
 
 On the PC, from the folder the build block left you in (it needs about 1 GB

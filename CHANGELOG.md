@@ -16,6 +16,22 @@ Slices 37–42 below, with their versions set: 1.2.0, versionCode 5 (1.1.1,
 the Kokoro hotfix, is 4). Not uploaded yet: the owner's phone checks come
 first.
 
+## Unreleased — slice 44, the app side of public Indian voices (branch `l1-indic-languages`)
+
+Roadmap L2, second part (D-069). Visible only in debug builds for now.
+
+- One switch decides which voices a build lists, installed or downloadable
+  (`VoiceRelease`): Indian voices appear in release builds language by
+  language, as each passes its Preview check (none yet); debug builds list
+  them all. Before, the switch was the whole Indic Tiny family at once.
+- Indian voices' cards say **Preview: native speakers are still checking
+  this voice**, and point to About › Send feedback.
+- The catalogue may now point at QVoice's own release (`voices-1`, `voices-2`
+  …) besides sherpa-onnx's; the strict remote schema accepts exactly those
+  and the Indic Tiny file layout.
+- Tests: the switch on the real pack manifests; the new download origin and
+  look-alike URLs it must refuse.
+
 ## Unreleased — slice 43, packing the Indian voices for QVoice's own release (branch `l1-indic-languages`)
 
 Roadmap L2, first part (D-069). Nothing changes in the app yet.

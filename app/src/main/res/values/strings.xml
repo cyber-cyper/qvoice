@@ -93,6 +93,7 @@
     <string name="library_filter_languages">All languages</string>
     <string name="library_clear_filters">Clear filters</string>
     <string name="library_language_title">Language</string>
+    <string name="pack_preview">Preview: native speakers are still checking this voice. If a word sounds wrong, please tell us with About › Send feedback.</string>
     <string name="library_language_search">Search languages</string>
     <string name="library_language_any">Any language</string>
     <string name="library_language_suggested">Suggested</string>

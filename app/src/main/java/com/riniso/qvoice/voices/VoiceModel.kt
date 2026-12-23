@@ -3,7 +3,7 @@ package com.riniso.qvoice.voices
 import java.io.File
 
 /**
- * Model families QVoice can run: all but [INDIC_TINY] on sherpa-onnx. [key] is
+ * Model families QVoice can run: all but [INDIC_TINY] and [ESPEAK] on sherpa-onnx. [key] is
  * the spelling used in voice manifests (qvoice-voice.json) and must never
  * change once shipped.
  *
@@ -24,7 +24,14 @@ enum class VoiceFamily(val key: String) {
      * decoder is `model`, the vocoder `vocoder`, and `extra` holds
      * `text_encoder` and `config` (QVoice's indic-tiny.json).
      */
-    INDIC_TINY("indic_tiny");
+    INDIC_TINY("indic_tiny"),
+
+    /**
+     * eSpeak NG's own synthesizer, the Basic voices (D-070), run by QVoice's
+     * libqvoice-espeak.so. Files: `model` is [BasicVoices.MODEL_FILE], which
+     * names the eSpeak NG voice; the data is the shared eSpeak NG copy.
+     */
+    ESPEAK("espeak");
 
     companion object {
         fun fromKey(key: String?): VoiceFamily? = entries.firstOrNull { it.key == key }

@@ -412,6 +412,8 @@ class QVoiceTtsService : TextToSpeechService() {
     /** Small models answer fast; the large neural families take noticeably longer to start. */
     private fun latencyOf(family: VoiceFamily): Int = when (family) {
         VoiceFamily.KITTEN, VoiceFamily.VITS -> Voice.LATENCY_NORMAL
+        // eSpeak NG speaks a sentence in a few milliseconds (sandbox: 3 ms for 3 s of audio).
+        VoiceFamily.ESPEAK -> Voice.LATENCY_VERY_LOW
         // Indic Tiny generates a whole chunk (a sentence or clause) before its
         // first sound, like Supertonic: apps that need an instant start
         // (RinisoSpeech's fastStart, alarms) should prefer another voice.

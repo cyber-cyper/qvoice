@@ -974,8 +974,31 @@ step for each ABI, NDK pinned to AGP 9.2's default (28.2, 16 KB pages).
   Icelandic come back from Whisper close to the text (robotic, as
   expected); Thai poorly, Amharic and Armenian not at all (Whisper may not
   follow eSpeak NG's voice there; native listeners decide).
-- **Next (slices 48–49):** the Basic voices themselves, offered only for
-  languages no other voice covers in that build.
+- **The Basic voices (slice 48), opt-in per language (owner's choice,
+  23 Dec 2026).** On by default, every eSpeak NG language would answer
+  "yes" to apps asking whether QVoice speaks it, and RinisoSpeech's
+  Automatic mode (or TalkBack) would switch, say, QTune: Tamil Wisdom from
+  Google's Tamil voice to a robotic one. So a Basic voice is a library entry
+  (`catalog/BasicCatalogue.kt`) the user **adds**: `VoiceLibrary.download`
+  writes its folder on the spot (`BasicVoiceInstaller`: one file naming the
+  eSpeak NG voice, the length receipt, the manifest last, swapped into
+  place like any install), and only added ones reach Android. Offered only
+  for languages no voice of the build speaks, listed catalogue entries and
+  built-in voice alike, by language (Hindi has Supertonic, so no Basic
+  Hindi); release builds, which hold the Indian voices back, offer Basic
+  Bengali meanwhile. An added Basic voice stays when a better one arrives
+  (it is an installed folder). One table, `BasicVoices.LANGUAGES`: every
+  eSpeak NG language, its main voice only, without the fictional ones;
+  `BasicVoicesTest` checks each voice file is in the shipped data. LOW
+  quality, so any other voice of a language is its default; eSpeak NG's
+  own rate carries the model speed (175 wpm × 0.5–1.5), Sonic the rest.
+  The unfiltered library list leaves un-added Basic voices out (some 70
+  robotic voices would bury the rest); picking a language or searching
+  shows them. Android's legacy language codes now map to the ones QVoice
+  uses (iw → he, in → id, ji → yi, no → nb), which Hebrew and Norwegian
+  need, and Indonesian (Supertonic) needed already.
+- **Next (slice 49):** a line in the library saying how many languages have
+  a Basic voice, and Help.
 
 ## What was taken from each reference app, and what was left behind
 

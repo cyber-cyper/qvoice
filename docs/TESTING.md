@@ -271,6 +271,21 @@ this file. On the phone, in QVoice debug:
 
 Report only what went wrong, if anything.
 
+## Slice 48 — Basic voices (branch `l1-indic-languages`) — 3 minutes
+
+In QVoice debug › Voices:
+
+1. The full list looks as before: no Basic voices in it.
+2. Language button › **Urdu**: one card, "Urdu (Basic)", "Nothing to
+   download". Tap **Add**: at once it moves to "On this phone". **Preview**:
+   a robotic voice says the Urdu greeting.
+3. Optional, the real check: phone's Text-to-speech settings, preferred
+   engine **QVoice (debug)**, Language › Urdu › Play. Set the engine back
+   afterwards.
+4. **Delete** "Urdu (Basic)" again: the card goes back to **Add**.
+
+Report only what went wrong, if anything.
+
 ## Slice 47 — eSpeak NG's library (branch `l1-indic-languages`) — 2 minutes, plus a one-time download
 
 1. Build with the block at the top of this file. The first time, Gradle also

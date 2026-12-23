@@ -15,6 +15,8 @@ internal object VoiceDiscovery {
         val installed: Boolean,
         val downloadBytes: Long?,
         val speed: Float?,
+        /** A Basic voice (eSpeak NG, D-070), added rather than downloaded. */
+        val basic: Boolean = false,
     )
     const val MAX_QUERY = 200
 
@@ -90,7 +92,12 @@ internal object VoiceDiscovery {
         fastOnly: Boolean, sort: Sort, locale: Locale, fastAt: Float,
     ): List<Entry> {
         val terms = query.take(MAX_QUERY).trim().lowercase(Locale.ROOT).split(Regex("\\s+")).filter { it.isNotEmpty() }
+        // The unfiltered list leaves out Basic voices not yet added: some 70
+        // robotic voices would bury the real ones. Picking a language or
+        // searching shows them (slice 48), as does "On this phone" once added.
+        val browsing = language == null && terms.isEmpty()
         val matches = entries.filter { entry ->
+            !(browsing && entry.basic && !entry.installed) &&
             VoiceLibraryLanguage.matches(language, entry.languages) &&
                 (status == Status.ALL || entry.installed == (status == Status.INSTALLED)) &&
                 (!fastOnly || entry.speed?.let { it.isFinite() && it >= fastAt } == true) &&

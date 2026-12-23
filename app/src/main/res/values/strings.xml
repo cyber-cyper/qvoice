@@ -124,6 +124,9 @@
     <string name="pack_installed">Installed</string>
     <string name="pack_update_available">Update available</string>
     <string name="action_download">Download</string>
+    <!-- A Basic voice (eSpeak NG) is added on the spot, nothing is downloaded. -->
+    <string name="action_add_basic">Add</string>
+    <string name="pack_basic_no_download">Nothing to download</string>
     <string name="action_update">Update</string>
     <string name="action_delete">Delete</string>
     <string name="action_cancel">Cancel</string>

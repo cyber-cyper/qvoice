@@ -21,6 +21,14 @@ class TtsLocalesTest {
         assertNull(TtsLocales.toIso2Language(""))
         assertNull(TtsLocales.toIso2Language(null))
         assertNull(TtsLocales.toIso2Language("e1"))
+        // Android's legacy Locale codes (slice 48): Hebrew, Indonesian, Yiddish; Norwegian is Bokmål.
+        assertEquals("he", TtsLocales.toIso2Language("iw"))
+        assertEquals("he", TtsLocales.toIso2Language("heb"))
+        assertEquals("id", TtsLocales.toIso2Language("in"))
+        assertEquals("yi", TtsLocales.toIso2Language("ji"))
+        assertEquals("nb", TtsLocales.toIso2Language("no"))
+        assertEquals("nb", TtsLocales.toIso2Language("nob"))
+        assertEquals("nb", TtsLocales.toIso2Language("nor"))
     }
 
     @Test

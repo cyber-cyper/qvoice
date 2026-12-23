@@ -15,6 +15,16 @@ class VoiceDiscoveryTest {
                        sort: VoiceDiscovery.Sort = VoiceDiscovery.Sort.DEFAULT,
                        entries: List<VoiceDiscovery.Entry> = all) =
         VoiceDiscovery.select(entries, query, language, status, fast, sort, Locale.ENGLISH, 1.5f).map { it.id }
+    /** Basic voices (D-070, slice 48) stay out of the unfiltered list until added; a language or a search finds them. */
+    @Test fun basicVoicesWaitForALanguageOrASearch() {
+        val urdu = VoiceDiscovery.Entry("espeak-basic-ur", "Urdu (Basic)", listOf("ur"), emptyList(), false, 0, 20f, basic = true)
+        val added = urdu.copy(id = "espeak-basic-sw", name = "Swahili (Basic)", languages = listOf("sw"), installed = true)
+        val entries = all + urdu + added
+        assertEquals(listOf("kitten", "multi", "tamil", "slow", "espeak-basic-sw"), select(entries = entries))
+        assertEquals(listOf("espeak-basic-ur"), select(language = "ur", entries = entries))
+        assertEquals(listOf("espeak-basic-ur"), select("urdu", entries = entries))
+        assertEquals(listOf("multi", "tamil"), select(status = VoiceDiscovery.Status.AVAILABLE, entries = entries))
+    }
     @Test fun defaultPreservesCatalogueOrder() { assertEquals(listOf("kitten", "multi", "tamil", "slow"), select()) }
     @Test fun searchFindsPackNameAndSpeaker() { assertEquals(listOf("kitten"), select("  KITTEN  rosie ")) }
     @Test fun searchFindsLanguageAndTag() { assertEquals(listOf("multi"), select("hi-IN")); assertEquals(listOf("multi"), select("Hindi")) }

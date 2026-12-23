@@ -71,6 +71,7 @@ import com.riniso.qvoice.engine.SpeedTier
 import com.riniso.qvoice.service.SpeechStats
 import com.riniso.qvoice.service.TtsLocales
 import com.riniso.qvoice.voices.ArchiveInstaller
+import com.riniso.qvoice.voices.VoiceFamily
 import com.riniso.qvoice.voices.VoiceManifest
 import com.riniso.qvoice.voices.VoiceRelease
 import java.util.Locale
@@ -122,6 +123,7 @@ fun VoicesScreen(
                     manifest.speakers.flatMap { listOf(it.displayName, it.key) },
                 installed = item.installed != null, downloadBytes = item.entry?.download?.size,
                 speed = speeds[item.id]?.factor,
+                basic = manifest.family == VoiceFamily.ESPEAK,
             )
         }
     }
@@ -355,7 +357,10 @@ private fun PackCard(item: PackItem, speed: SpeedEstimate?, vm: VoicesViewModel,
                 style = MaterialTheme.typography.bodyMedium,
             )
             item.entry?.summary?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+            val basic = m.family == VoiceFamily.ESPEAK
             val sizes = when {
+                // Nothing to download, and its two small files aren't worth a size.
+                basic -> if (item.installed == null) stringResource(R.string.pack_basic_no_download) else null
                 item.installed != null && item.entry != null && item.state !is PackState.Installed ->
                     stringResource(R.string.pack_sizes_download, size(context, item.entry.download.size), size(context, item.entry.installedSize))
                 item.installed != null -> item.entry?.let { stringResource(R.string.pack_size_installed, size(context, it.installedSize)) }
@@ -411,7 +416,10 @@ private fun SpeedLine(speed: SpeedEstimate) {
 private fun PackStateRow(item: PackItem, vm: VoicesViewModel) {
     val context = LocalContext.current
     when (val state = item.state) {
-        PackState.Available -> Button(onClick = { vm.onDownload(item) }) { Text(stringResource(R.string.action_download)) }
+        PackState.Available -> Button(onClick = { vm.onDownload(item) }) {
+            // A Basic voice is added on the spot (D-070), not downloaded.
+            Text(stringResource(if (item.manifest.family == VoiceFamily.ESPEAK) R.string.action_add_basic else R.string.action_download))
+        }
 
         is PackState.Downloading -> {
             if (state.phase == DownloadPhase.RUNNING && state.total > 0) {

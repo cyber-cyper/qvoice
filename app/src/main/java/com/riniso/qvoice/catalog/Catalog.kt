@@ -97,6 +97,8 @@ object Licences {
         // L3); also the Indian voices' acoustic models (L2).
         "CC BY 4.0" -> "licenses/CC-BY-4.0.txt"
         "CC BY-SA 3.0 ES" -> "licenses/CC-BY-SA-3.0-ES.txt"
+        // The Basic voices: eSpeak NG itself (D-070), QVoice's own licence.
+        "GPL-3.0-or-later" -> "licenses/GPL-3.0.txt"
         else -> null
     }
 }

@@ -85,10 +85,13 @@ ChatGPT's per-slice backlog (25A–32B3A4W) is in commit `8027f6b`.
 13. **L5** eSpeak NG Basic voices for everything else (owner's choice,
     23 Dec 2026). **Slice 47 built:** QVoice's own eSpeak NG library
     (D-070), with a debug check line on About; waiting for the owner's build
-    and that line. **Next, slice 48:** the Basic voices in the engine and
-    in Android's voice list, one per language that no other voice covers in
-    that build. **Then slice 49:** the library's "Basic voices" section,
-    sample sentences for the new languages, Help text.
+    and that line. **Slice 48 built:** the Basic voices, opt-in per
+    language (owner's choice, 23 Dec 2026), for every language no other
+    voice of the build covers; waiting for the owner's phone check
+    (`TESTING.md`, "Slice 48"). **Next, slice 49:** a library line saying
+    how many languages have a Basic voice, and Help text. Later, with
+    native listeners: drop a Basic voice that turns out unintelligible
+    (Thai and Amharic were weak in the sandbox round trip).
 
 ## Later
 

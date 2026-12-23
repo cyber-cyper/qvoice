@@ -12,9 +12,30 @@ owner build logs, limitations) are in commit `8027f6b` and on the branch
 
 ## 1.2.0 (versionCode 5), in progress
 
-Slices 37–47 below, with their versions set: 1.2.0, versionCode 5 (1.1.1,
+Slices 37–48 below, with their versions set: 1.2.0, versionCode 5 (1.1.1,
 the Kokoro hotfix, is 4). Not uploaded yet: the owner's phone checks come
 first.
+
+## Unreleased — slice 48, Basic voices for about 75 more languages (branch `l1-indic-languages`)
+
+Roadmap L5, second part (D-070).
+
+- **Basic voices:** a robotic but understandable voice for every language
+  no other QVoice voice speaks: Urdu, Persian, Swahili, Nepali, Sinhala,
+  Burmese, Amharic, Thai, Hebrew, Malay, Cantonese, Welsh, Irish, Basque
+  and many more, and, in release builds until their own voices pass their
+  Preview check, Bengali, Marathi, Telugu and the other Indian languages,
+  Tamil included. Nothing to download: pick the language in Voices, tap
+  **Add**, and it speaks at once, in every app.
+- Opt-in, language by language, so no app is switched to a robotic voice
+  the user didn't ask for (QTune: Tamil Wisdom keeps Google's Tamil unless
+  you add Basic Tamil). The full voice list leaves Basic voices out until
+  you pick a language or search; added ones show under "On this phone" and
+  delete like any voice.
+- Greetings for the Preview and Android's "Play" button in 44 more
+  languages.
+- Hebrew, Indonesian and Norwegian requests in Android's old language codes
+  ("iw", "in", "no") now find their voices.
 
 ## Unreleased — slice 47, eSpeak NG's synthesizer inside QVoice (branch `l1-indic-languages`)
 

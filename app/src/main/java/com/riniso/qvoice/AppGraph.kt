@@ -5,6 +5,7 @@ import android.content.Context
 import android.os.SystemClock
 import android.util.Log
 import android.view.accessibility.AccessibilityManager
+import com.riniso.qvoice.catalog.BasicCatalogue
 import com.riniso.qvoice.catalog.Catalog
 import com.riniso.qvoice.catalog.CatalogJson
 import com.riniso.qvoice.catalog.AuthenticatedCatalogueCache
@@ -43,6 +44,7 @@ import com.riniso.qvoice.settings.PronunciationStore
 import com.riniso.qvoice.settings.QVoiceSettings
 import com.riniso.qvoice.voices.ApkAssets
 import com.riniso.qvoice.voices.ArchiveInstaller
+import com.riniso.qvoice.voices.BasicVoiceInstaller
 import com.riniso.qvoice.voices.BundledVoice
 import com.riniso.qvoice.voices.BundledVoices
 import com.riniso.qvoice.voices.QVoicePaths
@@ -104,7 +106,7 @@ class AppGraph(context: Context) {
     fun engineThreads(): Int = settings.engineThreads.takeIf { it > 0 } ?: autoThreads
 
     val engineHost = EngineHost(
-        loader = FamilyModelLoader(SherpaModelLoader(paths.espeakDataDir, assets) { engineThreads() }) { engineThreads() },
+        loader = FamilyModelLoader(SherpaModelLoader(paths.espeakDataDir, assets) { engineThreads() }, espeak) { engineThreads() },
         maxBytes = EngineHost.budgetFor(totalRamBytes(appContext)),
         sizeOf = { voice -> ModelFootprint.estimate(voice, assets) },
     )
@@ -145,7 +147,10 @@ class AppGraph(context: Context) {
             val all = appContext.assets.open(CatalogJson.ASSET).bufferedReader().use { CatalogJson.parse(it.readText()) }
             // Voices this build doesn't offer yet (Indian languages before their
             // Preview check, in release builds) aren't downloadable either.
-            all.copy(entries = all.entries.filter { VoiceRelease.isListed(it.manifest, BuildConfig.EXPERIMENTAL_VOICES) })
+            val listed = all.entries.filter { VoiceRelease.isListed(it.manifest, BuildConfig.EXPERIMENTAL_VOICES) }
+            // Then a Basic voice for every eSpeak NG language none of those,
+            // nor the built-in voice, speaks (D-070); added, not downloaded.
+            all.copy(entries = listed + BasicCatalogue.entries(listed, bundledVoices.declared.map { it.manifest }))
         } catch (e: Exception) {
             Log.e(TAG, "Voice catalogue unreadable", e)
             Catalog.EMPTY
@@ -263,6 +268,7 @@ class AppGraph(context: Context) {
             downloads = SystemDownloads(appContext),
             prefs = SharedPrefsLibraryPrefs(appContext),
             installer = ArchiveInstaller(paths, prepareSharedData = { bundledVoices.ensureInstalled() }),
+            basicInstaller = BasicVoiceInstaller(paths),
             engine = engineHost,
             paths = paths,
             scheduleInstall = { voiceId, downloadId -> InstallJobService.schedule(appContext, voiceId, downloadId) },

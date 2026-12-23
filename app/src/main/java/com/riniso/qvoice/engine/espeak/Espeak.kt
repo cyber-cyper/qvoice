@@ -42,14 +42,25 @@ class Espeak(private val prepareData: () -> File) {
     }
 
     /**
-     * Speaks [text] with eSpeak NG's [voice] (an identifier such as "gmq/is"):
-     * 16-bit mono samples at [Ready.sampleRate], empty if [cancel] stopped it.
+     * Speaks [text] with eSpeak NG's [voice] (an identifier such as "gmq/is")
+     * at [wordsPerMinute]: 16-bit mono samples at [Ready.sampleRate], empty if
+     * [cancel] stopped it. Voice and rate are set on every call: eSpeak NG
+     * keeps them globally, and another Basic voice may have spoken since.
      */
-    fun synthesize(voice: String, text: String): ShortArray = synchronized(lock) {
+    fun synthesize(voice: String, text: String, wordsPerMinute: Int = NORMAL_RATE): ShortArray = synchronized(lock) {
         ready()
         if (!EspeakNative.nativeSetVoice(voice)) throw UnavailableException("eSpeak NG has no voice '$voice'")
+        EspeakNative.nativeSetParameter(PARAMETER_RATE, wordsPerMinute.coerceIn(MIN_RATE, MAX_RATE))
         EspeakNative.nativeSynth(text.toByteArray(Charsets.UTF_8))
             ?: throw UnavailableException("eSpeak NG could not speak this text")
+    }
+
+    companion object {
+        /** espeak_PARAMETER espeakRATE, in words per minute; eSpeak NG's own limits and default. */
+        const val PARAMETER_RATE = 1
+        const val NORMAL_RATE = 175
+        const val MIN_RATE = 80
+        const val MAX_RATE = 450
     }
 
     /** Stops a running [synthesize] early; safe from any thread. */

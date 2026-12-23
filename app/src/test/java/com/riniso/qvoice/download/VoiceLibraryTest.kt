@@ -142,6 +142,7 @@ class VoiceLibraryTest {
             downloads = fake,
             prefs = prefs,
             installer = ArchiveInstaller(paths, prepareSharedData = {}, freeBytes = { duringInstallSpaceCheck?.invoke(); free }),
+            basicInstaller = com.riniso.qvoice.voices.BasicVoiceInstaller(paths),
             engine = host,
             paths = paths,
             scheduleInstall = { voiceId, id ->
@@ -162,6 +163,29 @@ class VoiceLibraryTest {
     }
 
     private fun VoiceLibrary.state(id: String = "demo-voice") = snapshot().single { it.id == id }.state
+
+    /**
+     * A Basic voice (D-070) is added on the spot: no Android download, no
+     * install job; it is on the phone (and so offered to apps) right after,
+     * and deletes like any voice.
+     */
+    @Test
+    fun basicVoiceIsAddedAtOnceAndDeletesLikeAnyVoice() {
+        val urdu = com.riniso.qvoice.catalog.BasicCatalogue.entry(com.riniso.qvoice.voices.BasicVoices.find("espeak-basic-ur")!!)
+        catalog = Catalog(1, listOf(entry(), urdu))
+        val (lib, store) = library()
+        assertEquals(PackState.Available, lib.state(urdu.id))
+        assertNull(lib.download(urdu.id, allowMetered = false, expectedEntry = urdu))
+        assertTrue("no Android download", fake.states.isEmpty())
+        assertTrue("no install job", scheduled.isEmpty())
+        assertEquals(PackState.Installed(updateAvailable = false), lib.state(urdu.id))
+        val voice = store.find(urdu.id)!!
+        assertEquals(com.riniso.qvoice.voices.VoiceFamily.ESPEAK, voice.manifest.family)
+        assertEquals("inc/ur", java.io.File(voice.dir, com.riniso.qvoice.voices.BasicVoices.MODEL_FILE).readText().trim())
+        lib.delete(urdu.id)
+        assertNull(store.find(urdu.id))
+        assertEquals(PackState.Available, lib.state(urdu.id))
+    }
 
     @Test
     fun staleConfirmationCannotEnqueueChangedArchive() {

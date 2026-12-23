@@ -156,6 +156,7 @@
     <string name="problem_no_storage">Your phone\'s shared storage isn\'t available right now, so the voice can\'t be downloaded.</string>
     <string name="problem_checksum">The downloaded file was damaged or has changed. Try again.</string>
     <string name="problem_install">The voice couldn\'t be installed or removed. Try again.</string>
+    <string name="problem_download_service">Android\'s download service couldn\'t start this download. If this copy of QVoice is a dual app or in Secure Folder, open QVoice from your main profile instead. Otherwise, restart the phone and try again.</string>
     <string name="download_notification_description">QVoice voice download</string>
 
     <!-- Voice library: each voice's speed on this phone (measured, or expected before download) -->

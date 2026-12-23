@@ -38,6 +38,15 @@ enum class Problem {
     /** The download is not the file the catalogue validated. */
     CHECKSUM,
     INSTALL,
+    /**
+     * Android's download service itself failed (ERROR_UNKNOWN), not the
+     * network. Seen on a Samsung phone where QVoice ran in a second profile
+     * (user 95, a dual-app copy): the service looks up the requesting app by
+     * its package in its own user, finds none, and fails every download with
+     * a NullPointerException before any network traffic (slice 50). Telling
+     * the user "check your connection" sent them the wrong way.
+     */
+    DOWNLOAD_SERVICE,
 }
 
 /**
@@ -86,6 +95,7 @@ object DownloadStates {
         DownloadManager.ERROR_INSUFFICIENT_SPACE -> Problem.NO_SPACE
         DownloadManager.ERROR_DEVICE_NOT_FOUND, DownloadManager.ERROR_FILE_ERROR -> Problem.NO_STORAGE
         404, 410 -> Problem.GONE
+        DownloadManager.ERROR_UNKNOWN -> Problem.DOWNLOAD_SERVICE
         else -> Problem.NETWORK
     }
 }

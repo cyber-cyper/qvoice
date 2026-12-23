@@ -12,9 +12,24 @@ owner build logs, limitations) are in commit `8027f6b` and on the branch
 
 ## 1.2.0 (versionCode 5), in progress
 
-Slices 37–49 below, with their versions set: 1.2.0, versionCode 5 (1.1.1,
+Slices 37–50 below, with their versions set: 1.2.0, versionCode 5 (1.1.1,
 the Kokoro hotfix, is 4). Not uploaded yet: the owner's phone checks come
 first.
+
+## Unreleased — slice 50, an honest message when Android's download service fails (branch `l1-indic-languages`)
+
+Found in the owner's slice 45–49 check: every download failed with "Check
+your connection", but the connection was fine. QVoice debug was running in
+the phone's second profile (user 95, a dual-app copy), where Android's
+download service can't find the app that asked and fails each download at
+once (a NullPointerException in the service, before any traffic).
+
+- That failure (DownloadManager's ERROR_UNKNOWN) now says so: "Android's
+  download service couldn't start this download. If this copy of QVoice is
+  a dual app or in Secure Folder, open QVoice from your main profile
+  instead…". Network failures keep the old message.
+- Every failed download now logs DownloadManager's reason (tag
+  QVoice.Library), so the next odd failure can be read from the log.
 
 ## Unreleased — slice 49, finding the Basic voices (branch `l1-indic-languages`)
 

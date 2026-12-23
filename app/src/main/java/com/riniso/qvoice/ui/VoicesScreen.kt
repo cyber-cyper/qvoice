@@ -637,6 +637,7 @@ private fun problemText(problem: Problem): String = stringResource(
         Problem.NO_STORAGE -> R.string.problem_no_storage
         Problem.CHECKSUM -> R.string.problem_checksum
         Problem.INSTALL -> R.string.problem_install
+        Problem.DOWNLOAD_SERVICE -> R.string.problem_download_service
     },
 )
 

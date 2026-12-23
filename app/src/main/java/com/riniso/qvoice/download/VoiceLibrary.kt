@@ -1,5 +1,6 @@
 package com.riniso.qvoice.download
 
+import android.util.Log
 import com.riniso.qvoice.catalog.Catalog
 import com.riniso.qvoice.catalog.CatalogEntry
 import com.riniso.qvoice.catalog.CatalogueRefreshCoordinator
@@ -241,6 +242,9 @@ class VoiceLibrary(
                 when {
                     progress == null -> clearAttempt(voiceId, id, null)
                     progress.phase == DownloadPhase.FAILED -> {
+                        // The reason is DownloadManager's ERROR_* code or the HTTP
+                        // status: logged, because the message shown is only a summary.
+                        Log.w(TAG, "download of $voiceId failed, DownloadManager reason ${progress.reason}")
                         clearAttempt(voiceId, id, DownloadStates.problemOf(progress.reason))
                         runCatching { downloads.remove(id) }
                     }
@@ -480,3 +484,5 @@ class VoiceLibrary(
         return problem
     }
 }
+
+private const val TAG = "QVoice.Library"

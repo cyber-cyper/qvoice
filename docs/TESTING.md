@@ -63,7 +63,7 @@ Only if something on the phone misbehaves, the log (paste both outputs):
 
 ```powershell
 $adb = "C:\Users\Public\sdk\platform-tools\adb.exe"
-& $adb logcat -d -s QVoice:I QVoice.Tts:I
+& $adb logcat -d -s QVoice:I QVoice.Tts:I QVoice.Library:W
 & $adb logcat -d -b crash
 ```
 
@@ -270,6 +270,12 @@ this file. On the phone, in QVoice debug:
    the dialog goes, and no half-made file is left in Downloads.
 
 Report only what went wrong, if anything.
+
+## Slice 50 — when Android's download service fails (branch `l1-indic-languages`)
+
+Nothing to do on purpose: use QVoice debug from the phone's **main**
+profile (the icon without a dual-app badge), where downloads work. The
+message only appears where Android's download service itself fails.
 
 ## Slice 49 — finding the Basic voices (branch `l1-indic-languages`) — 1 minute
 
@@ -682,7 +688,7 @@ About 15 minutes. Same phone as before; Kristin should still be installed
 8. **Paste the log:**
 
    ```powershell
-   & $adb logcat -d -s QVoice:I QVoice.Tts:I
+   & $adb logcat -d -s QVoice:I QVoice.Tts:I QVoice.Library:W
    & $adb logcat -d -b crash
    ```
 
@@ -742,7 +748,7 @@ About 5 minutes, same phone. Nothing to download.
 5. **Log:**
 
    ```powershell
-   & $adb logcat -d -s QVoice:I QVoice.Tts:I
+   & $adb logcat -d -s QVoice:I QVoice.Tts:I QVoice.Library:W
    & $adb logcat -d -b crash
    ```
 
@@ -769,7 +775,7 @@ phone).
    1.67x), pitch 1.00x"):
 
    ```powershell
-   & $adb logcat -d -s QVoice:I QVoice.Tts:I
+   & $adb logcat -d -s QVoice:I QVoice.Tts:I QVoice.Library:W
    & $adb logcat -d -b crash
    ```
 
@@ -792,7 +798,7 @@ About 3 minutes after installing (build and install as for the slice before;
 5. Log:
 
    ```powershell
-   & $adb logcat -d -s QVoice:I QVoice.Tts:I
+   & $adb logcat -d -s QVoice:I QVoice.Tts:I QVoice.Library:W
    & $adb logcat -d -b crash
    ```
 
@@ -821,7 +827,7 @@ most of an article in Chrome → Read aloud).
 6. Log:
 
    ```powershell
-   & $adb logcat -d -s QVoice:I QVoice.Tts:I
+   & $adb logcat -d -s QVoice:I QVoice.Tts:I QVoice.Library:W
    & $adb logcat -d -b crash
    ```
 

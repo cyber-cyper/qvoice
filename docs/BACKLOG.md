@@ -92,7 +92,12 @@ ChatGPT's per-slice backlog (25A–32B3A4W) is in commit `8027f6b`.
     about Basic voices, and Help. L5 is complete in code. Later, with
     native listeners: drop a Basic voice that turns out unintelligible
     (Thai and Amharic were weak in the sandbox round trip).
-14. **1.2.0 release prep** (after the owner's phone checks of slices
+14. **Slice 50 built:** a download that Android's download service itself
+    fails (seen in a second, dual-app profile) says so instead of "check
+    your connection", and every failure logs its reason. Later, only if
+    users report it: a fallback downloader of QVoice's own for profiles
+    where DownloadManager can't work.
+15. **1.2.0 release prep** (after the owner's phone checks of slices
     38–49): the Play listing and release notes (Indian voices in Preview,
     Kazakh, Catalan, Icelandic, Basic voices for about 75 languages,
     pronunciation, Save as audio), then merge the stack into main and the

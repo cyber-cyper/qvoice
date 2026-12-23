@@ -276,7 +276,7 @@ inherits that voice's terms.
 | **Fine-tuned from lessac** (research-only Blizzard 2013 data) | ca_ES upc_ona; cy_GB bu_tts, gwryw_gogleddol; es_AR daniela; fa_IR amir, and ganji, ganji_adabi (from amir); fa_IR reza_ibrahim; ka_GE natia; ml_IN arjun, meera; ne_NP chitwan, google; nl_BE nathalie; no_NO talesyntese; pt_PT tugao; sq_AL edon; sw_CD lanfrica |
 | **Fine-tuned through Amy** (Amy ← Ryan ← lessac; Ryan's data CC BY-NC-SA) | eu_ES antton, maider |
 | **Non-commercial** | ku_TR berfin_renas (CC BY-NC 4.0); lb_LU marylux, sr_RS serbski_institut (CC BY-NC-SA, and lessac); pt_PT miro, dii (CC BY-NC-SA 4.0) |
-| **Unclear base** | es_MX ald (from es_ES davefx), es_MX claude, fa_IR gyro (Spanish and Persian are covered by Supertonic anyway) |
+| **Unclear base** | es_MX ald (from es_ES davefx), es_MX claude (Spanish is covered by Supertonic and Kokoro anyway), fa_IR gyro (dataset "https://github.com/gyroing", licence "See URL", "finetuned from Persian TTS Male vits dataset": no licence to check. Corrected in slice 46: Persian is **not** covered by Supertonic, so it has no QVoice voice yet) |
 
 Meta's MMS voices (1,100+ languages) are CC BY-NC 4.0: left out. The Indian
 languages come from Indic Tiny instead (roadmap L1, D-063, D-068).

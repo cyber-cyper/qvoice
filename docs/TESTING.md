@@ -271,6 +271,19 @@ this file. On the phone, in QVoice debug:
 
 Report only what went wrong, if anything.
 
+## Slice 55 — English words in the Indian voices — about 5 minutes
+
+With an Indian voice installed (Hindi or Tamil is enough), paste into the
+app's text box and play:
+
+1. Hindi: `कल doctor के साथ meeting है। मेरा mobile number update कर दीजिए।`
+2. Hindi: `SBI का OTP किसी को मत बताइए। ISRO ने video भेजा।` — SBI and OTP
+   letter by letter, ISRO as a word.
+3. Tamil: `நாளை office-ல் project report கொடுக்க வேண்டும்.`
+
+Every English word is heard, in the same voice. Note any that sounds wrong:
+each is a one-line fix.
+
 ## Slice 54 — Tamil in the library (branch `l1-indic-languages`) — 2 minutes, on Wi-Fi
 
 QVoice debug (main profile) › Voices › language button › **Tamil**: if an

@@ -829,8 +829,7 @@ in order: dates (day-first as Indians write them, and ISO), clock times (with
 numbers. English: a short list of everyday loanwords in their Tamil spelling,
 case-insensitive with a plural "s"; capitals of up to six letters spelled
 with the research's letter names; any other English word skipped until R8
-reads it with an English voice — a guessed transliteration of an unknown
-word sounds worse than a gap. Numbers stay numbers, as in the publisher's
+(since slice 55 it is said, D-071: from a real pronunciation, not a guess). Numbers stay numbers, as in the publisher's
 normaliser (its own reference reads "123456" as a number), except a number
 after OTP, PIN, CVV or "code", and a number with a leading zero: those are
 codes and phone numbers, read digit by digit. Each rule passes text it
@@ -1004,6 +1003,31 @@ step for each ABI, NDK pinned to AGP 9.2's default (28.2, 16 KB pages).
 - **Slice 49:** the library says, under the full list, how many languages
   have a Basic voice not yet added (and doesn't count them as hidden by
   filters); Help's "QVoice doesn't read my language" points to them.
+
+**D-071 English in an Indian voice: same voice, local script (slice 55,
+roadmap R8; owner's choice, 24 Dec 2026).** Indian text is full of English
+words, and the Indic Tiny models only know their own script. Switching to an
+English voice mid-sentence would change the speaker, need a second download
+and load a second model. Instead `EnglishWords` asks QVoice's eSpeak NG
+(D-070) how the word sounds, and `EnglishInScript` writes those sounds in
+the language's script, which the voice reads like any other word. Offline,
+no word list to license, works for every word.
+- **Two accents, merged.** Indian English has British vowels ("doctor",
+  "password") and keeps the written r ("market"), which British eSpeak
+  drops; American has the r's but "dahkter" and a flapped t. The vowels come
+  from RP, the r's from American, lined up vowel by vowel.
+- **Endings as written:** ticket, college, payment, insurance get the e
+  India says. A dozen words said unlike either accent are listed with their
+  sounds, once for all languages.
+- **One table per script**, with its own spelling habits (Bengali ওয় and
+  ভ, Malayalam chillus and റ്റ, Gurmukhi without halants, Tamil's doubled
+  stops). A test writes about 200 recorded words in all eleven languages
+  and requires every character to be in that voice's alphabet.
+- **Capitals:** up to three letters are initials unless listed (SIM, THE);
+  longer ones only without a vowel, or listed (UPSC). Tamil's loanwords and
+  letter names (D-064) still come first.
+- **If eSpeak NG can't start**, English is skipped as before; a request
+  never fails over it.
 
 ## What was taken from each reference app, and what was left behind
 

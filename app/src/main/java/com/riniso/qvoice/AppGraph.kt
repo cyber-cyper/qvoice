@@ -92,8 +92,8 @@ class AppGraph(context: Context) {
         paths.sharedDir
     }
 
-    // Indic Tiny voices (Tamil, roadmap R4) are listed only in debug builds
-    // until the listening test against Google's Tamil voice passes (R6, D-063).
+    // Debug builds also list a pack put on the phone by hand before its
+    // language is released (VoiceRelease; all eleven are, since slice 52).
     val voiceStore = VoiceStore(paths, bundledVoices, experimentalFamilies = BuildConfig.EXPERIMENTAL_VOICES)
 
     /** The processor layout, read on first use (the start-up thread logs it). */

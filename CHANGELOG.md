@@ -12,9 +12,26 @@ owner build logs, limitations) are in commit `8027f6b` and on the branch
 
 ## 1.2.0 (versionCode 5), in progress
 
-Slices 37–54 below, with their versions set: 1.2.0, versionCode 5 (1.1.1,
+Slices 37–55 below, with their versions set: 1.2.0, versionCode 5 (1.1.1,
 the Kokoro hotfix, is 4). Not uploaded yet: the owner's phone checks come
 first.
+
+## Unreleased — slice 55, English words in the Indian voices (branch `l1-indic-languages`)
+
+Roadmap R8, the way the owner chose on 24 Dec 2026: the same voice, not an
+English one.
+
+- All eleven Indian languages now **say English words** inside their text,
+  which were skipped before (except Tamil's short list). eSpeak NG gives the
+  pronunciation, `EnglishInScript` writes it in the language's script the
+  way India says it ("doctor" → "डॉक्टर"), and the voice reads that.
+- Capitals: "SBI", "OTP", "UPSC" letter by letter in every language;
+  "NASA", "SIM", "NEWS" as words. Tamil keeps its own list and letter names.
+- Limit: Hindi or Tamil typed in Latin letters ("namaste") is read by
+  English rules, so it is a guess.
+- Checked by round trip (voice → Whisper) in Hindi, Tamil, Telugu, Kannada,
+  Malayalam and Bengali; Tamil's p sounds like b in "password" and "police",
+  as Tamil script has one letter for both.
 
 ## Unreleased — slice 54, Tamil in the library (branch `l1-indic-languages`)
 

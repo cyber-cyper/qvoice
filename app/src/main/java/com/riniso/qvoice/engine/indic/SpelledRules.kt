@@ -11,10 +11,9 @@ import java.util.Locale
  * - the decimal point word from Unicode CLDR, the rupee, paise and percent
  *   words from the publisher where it has them ([IndianWords]);
  * - month names from the platform's CLDR calendar data.
- * Not yet: clock words, the parts of the day, spelling capitals, loanwords
- * and units. Those steps are then left out (a time reads as two numbers,
- * "SBI" and other English is skipped) until native speakers supply the
- * words in the Preview checks; English inside a sentence is roadmap R8.
+ * Not yet: clock words, the parts of the day and units (a time reads as two
+ * numbers) until native speakers supply the words in the Preview checks.
+ * English words and capitals need no list here: [EnglishWords] says them.
  */
 class SpelledRules private constructor(
     private val language: String,

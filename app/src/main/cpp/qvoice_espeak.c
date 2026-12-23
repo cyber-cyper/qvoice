@@ -168,3 +168,50 @@ Java_com_riniso_qvoice_engine_espeak_EspeakNative_nativeSynth(JNIEnv *env, jclas
     g_len = 0;
     return out;
 }
+
+/*
+ * The pronunciation of [utf8] in the current voice, as IPA (slice 54): how
+ * the Indian voices say English words (EnglishInScript turns it into their
+ * script). Clauses are joined with a space. Null on a memory error.
+ */
+JNIEXPORT jstring JNICALL
+Java_com_riniso_qvoice_engine_espeak_EspeakNative_nativePhonemes(JNIEnv *env, jclass clazz, jbyteArray utf8) {
+    (void) clazz;
+    jsize size = (*env)->GetArrayLength(env, utf8);
+    char *text = malloc((size_t) size + 1);
+    if (text == NULL) return NULL;
+    (*env)->GetByteArrayRegion(env, utf8, 0, size, (jbyte *) text);
+    text[size] = 0;
+
+    size_t cap = 256, len = 0;
+    char *out = malloc(cap);
+    if (out == NULL) {
+        free(text);
+        return NULL;
+    }
+    out[0] = 0;
+    const void *cursor = text;
+    while (cursor != NULL) {
+        const char *clause = espeak_TextToPhonemes(&cursor, espeakCHARS_UTF8, espeakPHONEMES_IPA);
+        if (clause == NULL || clause[0] == 0) continue;
+        size_t n = strlen(clause);
+        if (len + n + 2 > cap) {
+            while (len + n + 2 > cap) cap *= 2;
+            char *grown = realloc(out, cap);
+            if (grown == NULL) {
+                free(out);
+                free(text);
+                return NULL;
+            }
+            out = grown;
+        }
+        if (len > 0) out[len++] = ' ';
+        memcpy(out + len, clause, n);
+        len += n;
+        out[len] = 0;
+    }
+    free(text);
+    jstring result = (*env)->NewStringUTF(env, out);
+    free(out);
+    return result;
+}

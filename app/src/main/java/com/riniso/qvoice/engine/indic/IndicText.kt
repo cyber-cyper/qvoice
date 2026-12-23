@@ -17,8 +17,9 @@ import java.text.Normalizer
  * 3. English: a word on the language's loanword list is said the local way
  *    ("bank" → "பேங்க்"); capitals of up to six letters are spelled
  *    ("SBI", "U.P.S.C."); "Rs." and "INR" before a number become ₹; any other
- *    English word is skipped for now (reading it with an English voice inside
- *    the same sentence is roadmap R8);
+ *    English word is written in the language's script as India says it
+ *    ("doctor" → "डॉक्टर", [EnglishWords], D-071), so the same voice says
+ *    it. Without a pronouncer (eSpeak NG missing) it is skipped;
  * 4. numbers: plain up to 999,999,999 (Western or Indian commas, Tamil
  *    digits), decimals, "₹500", "25%"; digit by digit instead for longer
  *    runs, for a number with a leading zero ("044…"), and for a code right
@@ -111,13 +112,13 @@ object IndicText {
      * would split the word in two.
      */
     private val joiners = setOf('\u200C', '\u200D')
-    private val latin = Regex("(?:[A-Za-z]\\.){2,}|[A-Za-z][A-Za-z']*")
+    private val latin = Regex("(?:[A-Za-z]\\.){2,}|[A-Za-z][\\p{IsLatin}'’]*")
     private val numeric = Regex("(₹?)($D+(?:,$D{2,3})*)(?:\\.($D{1,4}))?(%?)")
     private val digitRun = Regex("$D+")
     private val spaces = Regex("\\s+")
     private val spaceBeforeMark = Regex(" ([.!?,;:])")
 
-    fun prepare(raw: CharSequence, config: IndicTinyConfig, rules: Rules?): String {
+    fun prepare(raw: CharSequence, config: IndicTinyConfig, rules: Rules?, english: EnglishWords? = null): String {
         var text = Normalizer.normalize(raw, Normalizer.Form.NFC)
         if (rules != null) {
             text = dates(text, rules)
@@ -126,7 +127,7 @@ object IndicText {
             text = codeAfterWord.replace(text) { m -> m.groupValues[1] + m.groupValues[2] + m.groupValues[3].toCharArray().joinToString(" ") }
             text = rupeeWords.replace(text, "₹")
             text = units(text, rules)
-            text = english(text, rules)
+            text = english(text, rules, english)
             text = numbers(text, rules)
         }
         val sb = StringBuilder(text.length)
@@ -223,7 +224,7 @@ object IndicText {
         }
     }
 
-    private fun english(text: String, rules: Rules): String = latin.replace(text) { m ->
+    private fun english(text: String, rules: Rules, english: EnglishWords?): String = latin.replace(text) { m ->
         val word = m.value
         // A Tamil case ending joined with a hyphen ("SBI-யில்", "WhatsApp-ல்")
         // stays joined to the word it belongs to.
@@ -235,16 +236,22 @@ object IndicText {
         when {
             known != null -> " $known$after"
             // "U.P.S.C.", "e.g.": letters with dots are always spelled.
-            word.contains('.') -> " " + spell(letters.uppercase(), rules) + after
+            word.contains('.') -> " " + spell(letters.uppercase(), rules, english) + after
+            // With a pronouncer: "SBI" and grade "A" by letter; "NASA", "NEWS" and all other words as words.
+            english != null -> {
+                val initials = letters.all { it in 'A'..'Z' } && EnglishWords.isInitials(letters)
+                val spoken = if (initials) spell(letters, rules, english) else english.say(word.replace('’', '\'').trimEnd('\''))
+                if (spoken.isNullOrEmpty()) " " else " $spoken$after"
+            }
             // Capitals: "SBI", "OTP", "4G", grade "A". Longer runs are words in capitals, not initials.
-            letters.length in 1..6 && letters.all { it in 'A'..'Z' } -> " " + spell(letters, rules) + after
-            // Any other English word: skipped until roadmap R8 reads it with an English voice.
+            letters.length in 1..6 && letters.all { it in 'A'..'Z' } -> " " + spell(letters, rules, null) + after
+            // No pronouncer (eSpeak NG missing from this build or its data unreadable): skipped.
             else -> " "
         }
     }
 
-    private fun spell(capitals: String, rules: Rules): String =
-        capitals.mapNotNull { rules.letters[it] }.joinToString(" ")
+    private fun spell(capitals: String, rules: Rules, english: EnglishWords?): String =
+        english?.spell(capitals, rules.letters) ?: capitals.mapNotNull { rules.letters[it] }.joinToString(" ")
 
     private fun numbers(text: String, rules: Rules): String {
         val words = numeric.replace(text) { m ->

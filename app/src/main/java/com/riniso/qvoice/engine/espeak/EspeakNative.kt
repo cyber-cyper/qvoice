@@ -37,4 +37,7 @@ internal object EspeakNative {
     @JvmStatic external fun nativeSynth(utf8: ByteArray): ShortArray?
 
     @JvmStatic external fun nativeCancel()
+
+    /** [utf8]'s pronunciation in the current voice, in IPA ("mˈiːɾɪŋ"); null on a memory error. */
+    @JvmStatic external fun nativePhonemes(utf8: ByteArray): String?
 }

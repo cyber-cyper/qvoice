@@ -1,5 +1,6 @@
 package com.riniso.qvoice.engine.espeak
 
+import com.riniso.qvoice.engine.indic.EnglishPronouncer
 import java.io.File
 import java.util.Locale
 
@@ -53,6 +54,24 @@ class Espeak(private val prepareData: () -> File) {
         EspeakNative.nativeSetParameter(PARAMETER_RATE, wordsPerMinute.coerceIn(MIN_RATE, MAX_RATE))
         EspeakNative.nativeSynth(text.toByteArray(Charsets.UTF_8))
             ?: throw UnavailableException("eSpeak NG could not speak this text")
+    }
+
+    /**
+     * How [word] sounds, in IPA, for an Indian voice that meets English
+     * (D-071). Null when eSpeak NG can't start or has nothing: never an
+     * exception, the voice then just skips the word.
+     */
+    fun ipa(word: String, accent: EnglishPronouncer.Accent): String? = synchronized(lock) {
+        try {
+            ready()
+            if (!EspeakNative.nativeSetVoice(accent.voice)) null
+            else EspeakNative.nativePhonemes(word.toByteArray(Charsets.UTF_8))?.trim()?.ifEmpty { null }
+        } catch (e: UnavailableException) {
+            null
+        } catch (e: java.io.IOException) {
+            // The data couldn't be unpacked (storage full).
+            null
+        }
     }
 
     companion object {

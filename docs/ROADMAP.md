@@ -91,7 +91,7 @@ What can ship is limited by licences, not by the engine (licence check of
 | **L1** | **Indic Tiny for Hindi, Bengali, Telugu, Malayalam, Gujarati, Punjabi, Kannada, Marathi, Assamese and Odia** (and Indian English), debug builds first. Slice 40 (built): the ten packs, one install script, numbers with the publisher's own reader (D-068). | Each pack installs and speaks on the M31, numbers included. |
 | **L2** | **Public Indian voices:** packs hosted in QVoice's own GitHub release, the 54 MB vocoder downloaded once for all of them, catalogue entries with credits, labelled **Preview**. | Owner's gate (23 Dec 2026, option A): one native speaker per language hears 5 sentences and understands them; the full blind test vs Google stays for Tamil and Hindi only. |
 | **L3** | Piper Kazakh, Catalan (slice 41, built); Icelandic and Urdu if their sources check out. Each with the ASR round trip (`CATALOGUE.md`). | As every catalogue voice. |
-| **L4** | A library for 45+ languages: a language search with native names, the phone's languages first. | Finding a language takes one search. |
+| **L4** | A library for 45+ languages: a language search with native names, the phone's languages first (slice 42, built). | Finding a language takes one search. |
 | **L5** (optional) | eSpeak NG (GPL) for the 100+ languages no neural voice covers: robotic, but better than nothing. Needs a native build step. | Owner decides after L4. |
 
 **Sister apps meanwhile:**

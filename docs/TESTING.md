@@ -271,6 +271,14 @@ this file. On the phone, in QVoice debug:
 
 Report only what went wrong, if anything.
 
+## Slice 42 — the language picker (branch `l1-indic-languages`) — 2 minutes
+
+In QVoice debug › Voices, tap the language button ("All languages"):
+**Suggested** lists your phone's languages first; each row shows the
+language in its own script and in English, with a pack count. Type `hindi`,
+then `हिन्दी`: Hindi either way. Pick it: the list shows only Hindi voices.
+Report only what went wrong, if anything.
+
 ## Slice 41 — Kazakh, Catalan; Kokoro downloads (branch `l1-indic-languages`) — about 10 minutes, on Wi-Fi
 
 Build the commit given in the handover note with the block at the top of

@@ -3,6 +3,9 @@ package com.riniso.qvoice.ui
 import android.content.Context
 import android.text.format.Formatter
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material3.RadioButton
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -121,7 +124,6 @@ fun VoicesScreen(
             )
         }
     }
-    val languages = remember(entries, locale) { VoiceDiscovery.languages(entries, locale) }
     val visibleIds = remember(entries, query, language, status, fastOnly, sort, locale) {
         VoiceDiscovery.select(entries, query, language, status, fastOnly, sort, locale, SpeedEstimate.FAST_AT).map { it.id }
     }
@@ -189,7 +191,7 @@ fun VoicesScreen(
                         query = query, onQuery = { query = it.take(VoiceDiscovery.MAX_QUERY) },
                         status = status, onStatus = { status = it }, fastOnly = fastOnly,
                         onFastOnly = { fastOnly = it }, sort = sort, onSort = { sort = it },
-                        language = localLanguage, languages = languages, locale = locale,
+                        language = localLanguage, entries = entries, locale = locale,
                         onLanguage = { localLanguage = it }, externalLanguage = languageFilter != null,
                         count = visible.size, total = items.size, onClear = clearFilters,
                     )
@@ -256,7 +258,7 @@ private fun DiscoveryControls(
     status: VoiceDiscovery.Status, onStatus: (VoiceDiscovery.Status) -> Unit,
     fastOnly: Boolean, onFastOnly: (Boolean) -> Unit,
     sort: VoiceDiscovery.Sort, onSort: (VoiceDiscovery.Sort) -> Unit,
-    language: String?, languages: List<String>, locale: Locale, onLanguage: (String?) -> Unit,
+    language: String?, entries: List<VoiceDiscovery.Entry>, locale: Locale, onLanguage: (String?) -> Unit,
     externalLanguage: Boolean, count: Int, total: Int, onClear: () -> Unit,
 ) {
     var choosingLanguage by remember { mutableStateOf(false) }
@@ -296,19 +298,10 @@ private fun DiscoveryControls(
         if (fastOnly) Text(stringResource(R.string.library_filter_fast_detail), style = MaterialTheme.typography.bodySmall)
     }
     if (choosingLanguage && !externalLanguage) {
-        AlertDialog(
-            onDismissRequest = { choosingLanguage = false },
-            title = { Text(stringResource(R.string.library_filter_languages)) },
-            text = {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
-                    (listOf<String?>(null) + languages).forEach { option ->
-                        FilterChip(selected = language == option,
-                            onClick = { onLanguage(option); choosingLanguage = false },
-                            label = { Text(option?.let { VoiceDiscovery.languageLabel(it, locale) } ?: stringResource(R.string.library_filter_languages)) })
-                    }
-                }
-            },
-            confirmButton = { TextButton(onClick = { choosingLanguage = false }) { Text(stringResource(R.string.action_cancel)) } },
+        LanguagePicker(
+            entries = entries, selected = language, locale = locale,
+            onPick = { onLanguage(it); choosingLanguage = false },
+            onDismiss = { choosingLanguage = false },
         )
     }
     if (choosingSort) {
@@ -684,4 +677,89 @@ private fun InstalledPreviewDialog(
         },
         confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.action_close)) } },
     )
+}
+
+/**
+ * Choosing a language among 45+ (roadmap L4), laid out like Android's own
+ * language settings: a search box, "Suggested" (the phone's languages, in
+ * the order set in Settings), then all languages A–Z. Each row shows the
+ * language in its own script with its name in the phone's language beside
+ * it, so a Tamil speaker finds "தமிழ்" without knowing the English word,
+ * and how many voice packs speak it.
+ */
+@Composable
+private fun LanguagePicker(
+    entries: List<VoiceDiscovery.Entry>, selected: String?, locale: Locale,
+    onPick: (String?) -> Unit, onDismiss: () -> Unit,
+) {
+    var query by remember { mutableStateOf("") }
+    val configuration = LocalConfiguration.current
+    val phone = remember(configuration) {
+        val list = configuration.locales
+        (0 until list.size()).map { list[it].toLanguageTag() }
+    }
+    val options = remember(entries, locale, phone, query) { VoiceDiscovery.languageOptions(entries, locale, phone, query) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.library_language_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = query, onValueChange = { query = it.take(VoiceDiscovery.MAX_QUERY) }, singleLine = true,
+                    label = { Text(stringResource(R.string.library_language_search)) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                LazyColumn(Modifier.heightIn(max = 420.dp)) {
+                    if (query.isBlank()) {
+                        item { LanguageRow(stringResource(R.string.library_language_any), null, selected == null) { onPick(null) } }
+                    }
+                    if (options.suggested.isNotEmpty()) {
+                        item { LanguageHeader(stringResource(R.string.library_language_suggested)) }
+                        items(options.suggested, key = { "s-" + it.code }) { o -> LanguageOptionRow(o, selected, onPick) }
+                    }
+                    if (options.others.isNotEmpty()) {
+                        item { LanguageHeader(stringResource(R.string.library_language_all)) }
+                        items(options.others, key = { "a-" + it.code }) { o -> LanguageOptionRow(o, selected, onPick) }
+                    }
+                    if (options.isEmpty) {
+                        item {
+                            Text(stringResource(R.string.library_language_none), style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier.padding(vertical = 12.dp).semantics { liveRegion = LiveRegionMode.Polite })
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+    )
+}
+
+@Composable
+private fun LanguageHeader(text: String) {
+    Text(text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(top = 12.dp, bottom = 4.dp).semantics { heading() })
+}
+
+@Composable
+private fun LanguageOptionRow(o: VoiceDiscovery.LanguageOption, selected: String?, onPick: (String?) -> Unit) {
+    val packs = pluralStringResource(R.plurals.library_language_packs, o.packs, o.packs)
+    // The local name only when it differs ("Hindi" under "हिन्दी", nothing under "English").
+    val detail = if (o.local.equals(o.native, ignoreCase = true)) packs else "${o.local} · $packs"
+    LanguageRow(o.native, detail, selected == o.code) { onPick(o.code) }
+}
+
+@Composable
+private fun LanguageRow(title: String, detail: String?, isSelected: Boolean, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 48.dp)
+            .selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick)
+            .padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(selected = isSelected, onClick = null)
+        Column(Modifier.padding(start = 12.dp)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            if (detail != null) Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
 }

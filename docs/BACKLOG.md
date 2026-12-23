@@ -50,11 +50,13 @@ ChatGPT's per-slice backlog (25A–32B3A4W) is in commit `8027f6b`.
    owner's phone check** (`TESTING.md`, "Slice 40"). Indian English (the
    collection's twelfth model) needs an English text frontend: later. Still
    to add per language with native help: clock words, parts of the day,
-   letter names for capitals, common loanwords. Before L2: read the SYSPIN
-   terms of use (the Marathi male and Kannada female voices are LIMMITS/SYSPIN
-   recordings).
+   letter names for capitals, common loanwords. SYSPIN's terms were
+   read before L2: CC BY 4.0, open to organisations (see L2).
 10. **L2** Public Indian voices labelled Preview (owner's gate: option A,
     one native listener per language, 5 sentences). Shared vocoder.
+    Licences clear: SYSPIN (the Marathi male and Kannada female voices) is
+    CC BY 4.0 and open to any individual or organisation (IISc's SYSPIN
+    page, checked 23 Dec 2026), like Rasa. Hosting to decide with the owner.
 11. **L3** Piper voices for languages nothing else covers. **Built (slice 41):
     Kazakh (issai, six voices; Raya fast) and Catalan (Pau); waiting for the
     owner's phone check.** Icelandic and Urdu still need their sources
@@ -63,7 +65,9 @@ ChatGPT's per-slice backlog (25A–32B3A4W) is in commit `8027f6b`.
     as 1.1.1 for main. Later (with L2's hosting): serve every catalogue
     archive from QVoice's own release, so an upstream re-upload can't break
     downloads again.
-12. **L4** Library language search for 45+ languages.
+12. **L4** Library language search for 45+ languages. **Built (slice 42):
+    the language picker (Suggested = the phone's languages, native names,
+    search, pack counts); waiting for the owner's phone check.**
 13. **L5** (optional) eSpeak NG for everything else.
 
 ## Later

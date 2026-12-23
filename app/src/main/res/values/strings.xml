@@ -92,6 +92,12 @@
     <string name="library_filter_fast_detail">Includes measured or estimated fast packs; packs without a speed estimate are hidden.</string>
     <string name="library_filter_languages">All languages</string>
     <string name="library_clear_filters">Clear filters</string>
+    <string name="library_language_title">Language</string>
+    <string name="library_language_search">Search languages</string>
+    <string name="library_language_any">Any language</string>
+    <string name="library_language_suggested">Suggested</string>
+    <string name="library_language_all">All languages</string>
+    <string name="library_language_none">No language matches. Try its name in English or in its own script.</string>
     <string name="library_discovery_count">Showing %1$d of %2$d packs</string>
     <string name="library_discovery_empty">No packs match. Clear filters to see all voices and downloads.</string>
     <string name="library_sort_label">Sort: %1$s</string>
@@ -334,6 +340,10 @@
     <plurals name="export_skipped">
         <item quantity="one">%d paragraph was left out: no voice on this phone reads its language.</item>
         <item quantity="other">%d paragraphs were left out: no voice on this phone reads their language.</item>
+    </plurals>
+    <plurals name="library_language_packs">
+        <item quantity="one">%d voice pack</item>
+        <item quantity="other">%d voice packs</item>
     </plurals>
     <plurals name="pack_voice_count">
         <item quantity="one">%1$d voice</item>

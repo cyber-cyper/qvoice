@@ -10,6 +10,19 @@ The detailed notes ChatGPT wrote for each of slices 25A–32B3A4W (test counts,
 owner build logs, limitations) are in commit `8027f6b` and on the branch
 `research/tamil-32B3A4W`, in this file and in `docs/TESTING.md`.
 
+## Unreleased — slice 42, a language picker for 45+ languages (branch `l1-indic-languages`)
+
+Roadmap L4. On top of slice 41.
+
+- Voices › the language button opens a picker laid out like Android's own
+  language settings: a search box, **Suggested** (your phone's languages, in
+  the order set in Settings), then **All languages** A–Z.
+- Each language shows in its own script with its name in your language
+  beside it ("हिन्दी · Hindi", "Қазақ · Kazakh") and how many voice packs
+  speak it. Search finds a language by its name in English, in your
+  language, in its own script, or by code ("hi").
+- Tests: the picker's grouping, names, counts and search.
+
 ## Unreleased — slice 41, Kazakh and Catalan voices; Kokoro downloads fixed (branch `l1-indic-languages`)
 
 Roadmap L3. On top of slice 40.

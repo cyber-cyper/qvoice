@@ -30,5 +30,27 @@ class VoiceDiscoveryTest {
     @Test fun smallestDownloadSortPutsUnknownLast() { assertEquals(listOf("slow", "tamil", "multi", "kitten"), select(sort = VoiceDiscovery.Sort.DOWNLOAD_SIZE)) }
     @Test fun speedSortPutsUnknownLast() { assertEquals(listOf("kitten", "multi", "slow", "tamil"), select(sort = VoiceDiscovery.Sort.SPEED)) }
     @Test fun languageChoicesAreDeduplicatedAndSorted() { assertEquals(listOf("en", "hi", "ta"), VoiceDiscovery.languages(all, Locale.ENGLISH)) }
+    private fun options(phone: List<String> = emptyList(), query: String = "", locale: Locale = Locale.ENGLISH) =
+        VoiceDiscovery.languageOptions(all, locale, phone, query)
+    @Test fun languagePickerPutsThePhonesLanguagesFirstInTheirOrder() {
+        val o = options(phone = listOf("ta-IN", "en-GB", "fr-FR"))
+        assertEquals(listOf("ta", "en"), o.suggested.map { it.code })
+        assertEquals(listOf("hi"), o.others.map { it.code })
+        assertEquals(listOf("en", "hi", "ta"), options().others.map { it.code })
+    }
+    @Test fun languagePickerShowsNativeAndLocalNamesAndPackCounts() {
+        val hindi = options().others.single { it.code == "hi" }
+        assertEquals("हिन्दी", hindi.native)
+        assertEquals("Hindi", hindi.local)
+        assertEquals(1, hindi.packs)
+        // en-US, en-GB and "en" packs: three packs speak English, multi counted once.
+        assertEquals(3, options().others.single { it.code == "en" }.packs)
+    }
+    @Test fun languagePickerSearchMatchesAnyName() {
+        for (q in listOf("hindi", "हिन्दी", "HI", "hin")) assertEquals(q, listOf("hi"), options(query = q).others.map { it.code })
+        // Searching in the phone's language: German UI, "Englisch".
+        assertEquals(listOf("en"), options(query = "englisch", locale = Locale.GERMAN).others.map { it.code })
+        assertEquals(true, options(query = "klingon").isEmpty)
+    }
     @Test fun blankSearchAndEmptyListAreSafe() { assertEquals(select(), select(" \t ")); assertEquals(emptyList<String>(), select(entries = emptyList())) }
 }

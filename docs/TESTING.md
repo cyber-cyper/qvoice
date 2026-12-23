@@ -271,6 +271,12 @@ this file. On the phone, in QVoice debug:
 
 Report only what went wrong, if anything.
 
+## Slice 52 — Indian voices in release builds (branch `l1-indic-languages`)
+
+Nothing changes in QVoice debug, which listed them already. The release
+build (the Play bundle) now lists the Indian voices too: check that when
+you test the 1.2.0 bundle.
+
 ## Slice 51 — Basic voice cards (branch `l1-indic-languages`) — 10 seconds
 
 Voices › Urdu: the "Urdu (Basic)" card has no "Expected to be fast…" line.

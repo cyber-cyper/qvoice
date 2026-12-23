@@ -12,11 +12,11 @@ class VoiceReleaseTest {
         VoiceManifestJson.parse(File("../tools/packs/indic-tiny-$code/qvoice-voice.json").readText())
 
     @Test
-    fun indianVoicesWaitForTheirPreviewCheckInReleaseBuilds() {
+    fun indianVoicesCanBeHeldBackLanguageByLanguage() {
         val hindi = pack("hi")
-        assertFalse(VoiceRelease.isListed(hindi, experimental = false))
-        assertTrue(VoiceRelease.isListed(hindi, experimental = true))
-        // Released language by language.
+        // The switch still works per language, for withdrawing one if needed.
+        assertFalse(VoiceRelease.isListed(hindi, experimental = false, released = emptySet()))
+        assertTrue(VoiceRelease.isListed(hindi, experimental = true, released = emptySet()))
         assertTrue(VoiceRelease.isListed(hindi, experimental = false, released = setOf("hi")))
         assertFalse(VoiceRelease.isListed(pack("bn"), experimental = false, released = setOf("hi")))
         assertTrue(VoiceRelease.isListed(pack("ta"), experimental = false, released = setOf("ta")))
@@ -31,8 +31,10 @@ class VoiceReleaseTest {
     }
 
     @Test
-    fun noIndianLanguageIsReleasedYet() {
-        // Each needs its native listener's yes first (owner, 23 Dec 2026).
-        assertTrue(VoiceRelease.INDIC_TINY_RELEASED.isEmpty())
+    fun everyIndianLanguageIsReleased() {
+        // Owner, 24 Dec 2026: all of them, Tamil included, without waiting for listener checks.
+        for (code in listOf("hi", "bn", "mr", "te", "gu", "kn", "or", "ml", "pa", "as", "ta")) {
+            assertTrue(code, VoiceRelease.isListed(pack(code), experimental = false))
+        }
     }
 }

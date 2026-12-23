@@ -56,8 +56,8 @@ class BasicVoicesTest {
 
     /**
      * Offered only where no other voice of the build speaks the language
-     * (owner, 23 Dec 2026). Release builds hold the Indian voices back until
-     * their Preview check, so they offer Basic Bengali meanwhile.
+     * (owner, 23 Dec 2026). Coverage follows the build's own lists, so a
+     * language held back from release builds would get its Basic voice there.
      */
     @Test
     fun theLibraryOffersBasicOnlyWhereNoOtherVoiceSpeaks() {
@@ -75,8 +75,8 @@ class BasicVoicesTest {
         for (only in listOf("ur", "fa", "sw", "ne", "si", "my", "am", "th", "ta", "he", "yue")) {
             assertTrue("$only has no other voice", only in debug && only in release)
         }
-        assertTrue("bn waits for its Preview check in release", "bn" in release)
-        assertFalse("debug builds list Indic Tiny Bengali", "bn" in debug)
+        // The Indian voices are released (owner, 24 Dec 2026), so no Basic Bengali in either build.
+        assertFalse("bn has Indic Tiny Bengali", "bn" in debug || "bn" in release)
     }
 
     @Test

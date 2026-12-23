@@ -12,9 +12,22 @@ owner build logs, limitations) are in commit `8027f6b` and on the branch
 
 ## 1.2.0 (versionCode 5), in progress
 
-Slices 37–51 below, with their versions set: 1.2.0, versionCode 5 (1.1.1,
+Slices 37–52 below, with their versions set: 1.2.0, versionCode 5 (1.1.1,
 the Kokoro hotfix, is 4). Not uploaded yet: the owner's phone checks come
 first.
+
+## Unreleased — slice 52, the Indian voices in release builds (branch `l1-indic-languages`)
+
+Owner's decision, 24 Dec 2026: no holding back.
+
+- Release builds now offer the ten Indian voices (Hindi, Bengali, Marathi,
+  Telugu, Gujarati, Kannada, Odia, Malayalam, Punjabi, Assamese), as debug
+  builds already did; Tamil is released too and joins the library once its
+  pack is in QVoice's release (next slice). Their cards keep the Preview
+  line asking native speakers to report wrong words.
+- So those languages no longer get a Basic voice in release builds either:
+  each has its own.
+- Help's "QVoice doesn't read my language" names the Indian languages.
 
 ## Unreleased — slice 51, no speed line on Basic voices (branch `l1-indic-languages`)
 

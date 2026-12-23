@@ -65,7 +65,11 @@ ChatGPT's per-slice backlog (25A–32B3A4W) is in commit `8027f6b`.
     published archives, and the Licence dialog shows each voice's credit.
     **Owner's check, 24 Dec 2026 (build 75824e1, main profile):** Marathi
     downloaded from `voices-1`, installed, and both speakers played the
-    greeting. Still to report: the Licence dialog's credit line. Then,
+    greeting. Still to report: the Licence dialog's credit line.
+    **Slice 52: all released (owner, 24 Dec 2026)**, Tamil included, no
+    listener checks first; the Preview line stays. **Next, slice 53:**
+    Tamil's pack into QVoice's release and the library (one upload by the
+    owner). Then,
     per language, its native listener's yes adds it to
     `VoiceRelease.INDIC_TINY_RELEASED` (one line each), and a Play upload.
     Later: one shared copy of the 54 MB vocoder (a `voices-2` release),

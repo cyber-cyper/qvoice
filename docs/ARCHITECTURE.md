@@ -939,7 +939,11 @@ listener says yes; debug builds list every language for testing. Indic Tiny
 voices carry a Preview line on their card while native speakers keep
 checking them. The strict remote-catalogue schema (D-060, frozen) accepts
 the family and QVoice's `voices-N` release URLs, so the bundled catalogue
-still parses under it once the Indian entries are in.
+still parses under it once the Indian entries are in. **Owner, 24 Dec 2026
+(slice 52): all Indian languages released at once, Tamil included,**
+without the per-language listener checks or Tamil's blind test; the switch
+stays for withdrawing a language, and the Preview line now carries the
+feedback the checks would have given.
 
 **D-070 eSpeak NG's own synthesizer for the Basic voices (slice 47,
 roadmap L5; owner's choice, 23 Dec 2026).** About 90 languages have no

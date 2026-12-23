@@ -5,17 +5,24 @@ import com.riniso.qvoice.service.TtsLocales
 /**
  * Which voices a build lists, installed or downloadable (D-063, D-069).
  *
- * Indic Tiny voices go public one language at a time: a language joins
- * [INDIC_TINY_RELEASED] when one native speaker has heard its five Preview
- * sentences and understood them (the owner's gate of 23 Dec 2026; Tamil and
- * Hindi also take the blind test against Google's voices, roadmap R6). Until
- * then only debug builds list it, for testing. Every Indic Tiny voice carries
- * a Preview badge in the library while native speakers keep checking it.
+ * Indic Tiny voices were to go public one language at a time, each after a
+ * native speaker's check (the owner's gate of 23 Dec 2026). On 24 Dec 2026
+ * the owner released them all at once, Tamil included, without waiting for
+ * those checks or Tamil's blind test against Google (roadmap R6). The
+ * per-language switch stays: it is how a language that turns out badly can
+ * be withdrawn from release builds in one line. Every Indic Tiny voice keeps
+ * its Preview line in the library, which asks native speakers to report a
+ * wrong word: with no listener check before release, that is now how
+ * mistakes come in.
  */
 object VoiceRelease {
 
-    /** ISO 639-1 codes whose Indic Tiny voice is offered in release builds. Add one per passed check. */
-    val INDIC_TINY_RELEASED: Set<String> = emptySet()
+    /**
+     * ISO 639-1 codes whose Indic Tiny voice release builds offer: the ten of
+     * QVoice's `voices-1` release and Tamil (owner, 24 Dec 2026). Remove a
+     * code to hold a language back again.
+     */
+    val INDIC_TINY_RELEASED: Set<String> = setOf("hi", "bn", "mr", "te", "gu", "kn", "or", "ml", "pa", "as", "ta")
 
     /**
      * Whether a build lists [manifest]: everything but Indic Tiny always;

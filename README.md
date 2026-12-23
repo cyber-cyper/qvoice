@@ -25,6 +25,10 @@ aloud" for text selected, shared (text or .txt files) or copied in any app,
 which keeps reading with the screen off (lock screen and headset controls,
 sleep timer), sentence by sentence, and picks up where it stopped, even after
 a restart; a Quick Settings tile for copied text; voice search and previews.
+The 1.2.0 work in progress (branch `l1-indic-languages`, CHANGELOG.md) adds
+pronunciation fixes, Save as audio, ten Indian voices from QVoice's own
+release (Preview), Kazakh, Catalan and Icelandic voices, a language picker,
+and Basic voices (eSpeak NG, added per language) for about 75 more languages.
 How each was chosen and checked: [docs/CATALOGUE.md](docs/CATALOGUE.md). The Play
 Store kit (icon, feature graphic, listing text, privacy policy page, release
 guide) is in [store/](store/LISTING.md).

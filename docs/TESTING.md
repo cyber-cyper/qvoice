@@ -271,6 +271,12 @@ this file. On the phone, in QVoice debug:
 
 Report only what went wrong, if anything.
 
+## Slice 49 — finding the Basic voices (branch `l1-indic-languages`) — 1 minute
+
+In QVoice debug › Voices, scroll to the end of the full list: a line says
+how many more languages have a Basic voice. Help › "QVoice doesn't read my
+language" mentions them. Nothing else to check.
+
 ## Slice 48 — Basic voices (branch `l1-indic-languages`) — 3 minutes
 
 In QVoice debug › Voices:

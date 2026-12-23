@@ -127,6 +127,11 @@ fun VoicesScreen(
             )
         }
     }
+    // Basic voices not yet added stay out of the unfiltered list (VoiceDiscovery.select);
+    // the list says how many there are instead, and doesn't count them as hidden by filters.
+    val hiddenBasic = remember(entries, query, language) {
+        if (language == null && query.isBlank()) entries.count { it.basic && !it.installed } else 0
+    }
     val visibleIds = remember(entries, query, language, status, fastOnly, sort, locale) {
         VoiceDiscovery.select(entries, query, language, status, fastOnly, sort, locale, SpeedEstimate.FAST_AT).map { it.id }
     }
@@ -196,7 +201,7 @@ fun VoicesScreen(
                         onFastOnly = { fastOnly = it }, sort = sort, onSort = { sort = it },
                         language = localLanguage, entries = entries, locale = locale,
                         onLanguage = { localLanguage = it }, externalLanguage = languageFilter != null,
-                        count = visible.size, total = items.size, onClear = clearFilters,
+                        count = visible.size, total = items.size - hiddenBasic, onClear = clearFilters,
                     )
                 }
                 if (visible.isEmpty() && items.isNotEmpty()) {
@@ -221,6 +226,15 @@ fun VoicesScreen(
                 if (available.isNotEmpty()) {
                     item { SectionTitle(stringResource(R.string.library_available_title)) }
                     items(available, key = { it.id }) { item -> PackCard(item, speeds[item.id], vm, onPreview = { previewPackId = item.id }) }
+                }
+                if (hiddenBasic > 0 && status != VoiceDiscovery.Status.INSTALLED) {
+                    item {
+                        Text(
+                            pluralStringResource(R.plurals.library_basic_hint, hiddenBasic, hiddenBasic),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
         }

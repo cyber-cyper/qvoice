@@ -88,10 +88,15 @@ ChatGPT's per-slice backlog (25A–32B3A4W) is in commit `8027f6b`.
     and that line. **Slice 48 built:** the Basic voices, opt-in per
     language (owner's choice, 23 Dec 2026), for every language no other
     voice of the build covers; waiting for the owner's phone check
-    (`TESTING.md`, "Slice 48"). **Next, slice 49:** a library line saying
-    how many languages have a Basic voice, and Help text. Later, with
+    (`TESTING.md`, "Slice 48"). **Slice 49 built:** the library's line
+    about Basic voices, and Help. L5 is complete in code. Later, with
     native listeners: drop a Basic voice that turns out unintelligible
     (Thai and Amharic were weak in the sandbox round trip).
+14. **1.2.0 release prep** (after the owner's phone checks of slices
+    38–49): the Play listing and release notes (Indian voices in Preview,
+    Kazakh, Catalan, Icelandic, Basic voices for about 75 languages,
+    pronunciation, Save as audio), then merge the stack into main and the
+    signed bundle (`store/RELEASE.md`).
 
 ## Later
 

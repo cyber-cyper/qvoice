@@ -997,8 +997,9 @@ step for each ABI, NDK pinned to AGP 9.2's default (28.2, 16 KB pages).
   shows them. Android's legacy language codes now map to the ones QVoice
   uses (iw → he, in → id, ji → yi, no → nb), which Hebrew and Norwegian
   need, and Indonesian (Supertonic) needed already.
-- **Next (slice 49):** a line in the library saying how many languages have
-  a Basic voice, and Help.
+- **Slice 49:** the library says, under the full list, how many languages
+  have a Basic voice not yet added (and doesn't count them as hidden by
+  filters); Help's "QVoice doesn't read my language" points to them.
 
 ## What was taken from each reference app, and what was left behind
 

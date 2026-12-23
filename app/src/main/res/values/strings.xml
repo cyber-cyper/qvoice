@@ -127,6 +127,11 @@
     <!-- A Basic voice (eSpeak NG) is added on the spot, nothing is downloaded. -->
     <string name="action_add_basic">Add</string>
     <string name="pack_basic_no_download">Nothing to download</string>
+    <!-- Under the voice list: Basic voices (eSpeak NG) not yet added, which the full list leaves out. -->
+    <plurals name="library_basic_hint">
+        <item quantity="one">A Basic voice for %d more language: robotic, but nothing to download. Pick the language above to add it.</item>
+        <item quantity="other">Basic voices for %d more languages: robotic, but nothing to download. Pick a language above to add one.</item>
+    </plurals>
     <string name="action_update">Update</string>
     <string name="action_delete">Delete</string>
     <string name="action_cancel">Cancel</string>
@@ -221,7 +226,7 @@
     <string name="help_q_talkback">Which voice is best with TalkBack?</string>
     <string name="help_a_talkback">Test a fast voice before changing your screen reader engine. Keep a working alternative available. Try the built-in voice, or the Piper voices (LJ, Kristin, Norman, John, Cori). Kokoro and Supertonic sound more natural but can take a moment to start on mid-range phones; QVoice shows each voice\'s speed on your phone.</string>
     <string name="help_q_language">QVoice doesn\'t read my language</string>
-    <string name="help_a_language">QVoice speaks the languages of the voices on your phone. In Voices, Supertonic adds 31 languages and Kokoro 8, Hindi among them. For a language QVoice has no voice for yet, keep another engine as the phone\'s preferred engine.</string>
+    <string name="help_a_language">QVoice speaks the languages of the voices on your phone. In Voices, Supertonic adds 31 languages and Kokoro 8, Hindi among them. Most other languages have a Basic voice: pick the language in Voices and tap Add. It sounds robotic, but needs no download and works at once in every app. For a language QVoice has no voice for, keep another engine as the phone\'s preferred engine.</string>
     <string name="help_q_private">Does my text leave my phone?</string>
     <string name="help_a_private">No. Everything QVoice says is made on your phone, and QVoice collects no data. The reader keeps only the last text you opened, on this phone, so you can continue later.</string>
     <string name="help_q_clipboard">Why does Android say QVoice pasted from the clipboard?</string>

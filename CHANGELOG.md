@@ -12,9 +12,19 @@ owner build logs, limitations) are in commit `8027f6b` and on the branch
 
 ## 1.2.0 (versionCode 5), in progress
 
-Slices 37–48 below, with their versions set: 1.2.0, versionCode 5 (1.1.1,
+Slices 37–49 below, with their versions set: 1.2.0, versionCode 5 (1.1.1,
 the Kokoro hotfix, is 4). Not uploaded yet: the owner's phone checks come
 first.
+
+## Unreleased — slice 49, finding the Basic voices (branch `l1-indic-languages`)
+
+Roadmap L5, last part (D-070).
+
+- Under the full voice list, a line saying how many more languages have a
+  Basic voice ("…robotic, but nothing to download. Pick a language above to
+  add one."). The "showing N of M" count no longer counts them as hidden
+  by a filter.
+- Help › "QVoice doesn't read my language" now explains Basic voices.
 
 ## Unreleased — slice 48, Basic voices for about 75 more languages (branch `l1-indic-languages`)
 

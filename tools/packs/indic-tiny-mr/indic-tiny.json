@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "_comment": "QVoice's description of Indic Tiny TTS Marathi (sulabhkatiyar/indic-tiny-tts-marathi, revision 350f922dbd6b0b6d4f54cbc26e804ce7f24bca6d), converted from its config.json by tools/packs/make_indic_packs.py (the converter that reproduces the research-verified Tamil config). Read by the app (IndicTinyConfig); see docs/ARCHITECTURE.md D-063, D-068.",
+  "language_id": 9,
+  "symbols": " !\"',-.:?ँंःअआइईउऊऋऍऎएऐऑऒओऔकखगघङचछजझञटठडढणतथदधनऩपफबभमयरऱलळऴवशषसह़ऽािीुूृॄॅॆेैॉॊोौ्ॐ॒॑॔ॕॠ।॥ॲ‘’“",
+  "speakers": [
+    {
+      "sid": 0,
+      "model_speaker": 18,
+      "length_scale": 1.0338
+    },
+    {
+      "sid": 1,
+      "model_speaker": 19,
+      "length_scale": 1.0041
+    }
+  ],
+  "style": 0,
+  "mel_channels": 100,
+  "cond_dim": 112,
+  "mel_mean": -2.3788186752400997,
+  "mel_std": 2.3552600990679085,
+  "n_fft": 1024,
+  "hop": 256,
+  "flow_steps": 4,
+  "noise_scale": 0.667,
+  "sentence_pause_ms": 150
+}

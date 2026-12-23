@@ -10,23 +10,32 @@ The detailed notes ChatGPT wrote for each of slices 25A–32B3A4W (test counts,
 owner build logs, limitations) are in commit `8027f6b` and on the branch
 `research/tamil-32B3A4W`, in this file and in `docs/TESTING.md`.
 
-## Unreleased — slice 40, number reading for every Indian script (branch `l1-indic-languages`)
+## Unreleased — slice 40, ten more Indian voices for testing (branch `l1-indic-languages`)
 
-Roadmap L1, first half (D-068). On top of slices 37–39. Nothing changes for
-Tamil (all its tests pass unchanged); this prepares the other Indian voices.
+Roadmap L1 (D-068). On top of slices 37–39. Debug builds only, like Tamil.
 
-- Hindi, Marathi, Bengali, Assamese, Punjabi, Gujarati, Odia, Telugu,
-  Kannada and Malayalam packs will read whole numbers, years, decimals,
-  ₹ amounts, percentages and dates in words, from the phone's own Unicode
-  CLDR data (Android's ICU), instead of leaving numbers out.
-- Digits written in any Indian script ("२५", "২৫", "௨௫") are read like
-  "25".
-- A clock time without clock words yet reads as two numbers ("10:30" →
-  "ten thirty"), not with a pause in the middle.
-- A zero-width joiner or a nukta that a model has no character for is
-  dropped instead of splitting the word in two.
-- Tests: the wiring with a fixed Hindi speller (runs anywhere), and the real
-  CLDR words for all ten languages through ICU4J (a test-only dependency).
+- **Hindi, Bengali, Marathi, Telugu, Gujarati, Kannada, Odia, Malayalam,
+  Punjabi and Assamese** Indic Tiny voices (female and male each) can be put
+  on the phone with `tools\packs\Install-IndicTiny.ps1 -Languages hi,bn,…`:
+  it downloads each model at a pinned revision, checks every file, and
+  installs it into QVoice debug. The 54 MB vocoder is the same file for all
+  of them and is downloaded once.
+- These voices read **numbers, years, decimals, ₹ amounts, percentages and
+  dates** in words, the way the publisher's own reader (and so the models'
+  training text) says them; Hindi, Bengali and Marathi say 1947 "nineteen
+  hundred forty-seven".
+- Digits written in any Indian script ("२५", "২৫", "௨௫") are read like "25".
+- A clock time reads as two numbers ("10:30" → "ten thirty") until clock
+  words come with native help; English words are skipped for now (R8).
+- A zero-width joiner or a nukta a model has no character for is dropped
+  instead of splitting the word.
+- Tamil is unchanged (all its tests pass as before).
+- About › licences now credits the MIT number-word code these voices and
+  the Tamil voice use (Indic Tiny TTS by Sulabh Katiyar; AI4Bharat
+  indic_numtowords). It was missing for Tamil.
+- Tests: the number reader against the publisher's output (every number up
+  to 99,999 in all ten languages, plus 3,000 larger ones), sentences, and a
+  check that every word QVoice adds is in its language's model.
 
 ## Unreleased — slice 39, "Save as audio" (branch `r11-save-audio`)
 

@@ -887,24 +887,34 @@ it runs and the dialog says to keep QVoice open. One engine failure per
 paragraph is retried with a fresh connection; Cancel or a failure deletes
 the half-made document.
 
-**D-068 Indian languages beyond Tamil read numbers with the phone's own
-CLDR data (slice 40, roadmap L1).** Tamil keeps its hand-checked rules
-(TamilRules, from the publisher's numbers.py). The other Indic Tiny packs
-get SpelledRules: whole numbers, the decimal point word and month names
-come from Unicode CLDR, the standard data native speakers maintain for
-every platform. On the phone that's Android's ICU through MessageFormat's
-"spellout" argument (RuleBasedNumberFormat itself isn't public API on
-Android); in tests ICU4J, the same rules. Only the rupee, paise and percent
-words are typed (IndianWords), to be confirmed in each language's Preview
-check. Rules are chosen once per pack from the pack's language, not the
-request's. They're used only when their words are in the model's
-characters (an older phone's ICU may lack a language; that pack then reads
-without numbers, as before, rather than in English words). Digits in any
+**D-068 The other Indian languages read numbers with the publisher's own
+number reader (slice 40, roadmap L1).** Tamil keeps its hand-checked
+TamilRules (D-064). The ten other Indic Tiny packs (Hindi, Bengali,
+Marathi, Telugu, Gujarati, Kannada, Odia, Malayalam, Punjabi, Assamese) get
+SpelledRules, whose numbers come from IndicNumbers: a Kotlin port of the
+publisher's textnorm/numbers.py (MIT; its 0–99 tables derive from AI4Bharat
+indic_numtowords, MIT). The tables are generated from that code
+(tools/packs/make_indic_numbers.py → IndicNumberTables.kt), and
+IndicNumbersTest checks the port against the publisher's own output for
+every cardinal up to 99,999, every four-digit token, and 300 larger values
+per language. Why the publisher's and not Unicode CLDR's spell-out rules
+(tried first in this slice): the models learned to say the publisher's
+words, CLDR has no Assamese rules, and Android doesn't expose ICU's
+RuleBasedNumberFormat to apps. CLDR still gives the decimal point word
+(common/rbnf) and the month names (the platform's calendar data, used only
+when they're in the model's characters). Rupee, paise and percent words are
+the publisher's where it reads them (Hindi, Bengali; Assamese, Odia and
+Kannada's "ಶೇಕಡ" first in its v4 conventions), else everyday forms to be
+confirmed in each language's Preview check (IndianWords). Rules are chosen
+once per pack from the pack's language, not the request's. Digits in any
 Indian script count as digits; a zero-width joiner or a nukta the model
-lacks is dropped instead of splitting the word. Not yet per language:
-clock words (a time reads as two numbers), parts of the day, letter names
-for capitals, loanwords: those need native speakers, so they come with
-the Preview checks.
+lacks is dropped instead of splitting the word. Not yet per language: clock
+words (a time reads as two numbers), parts of the day, letter names for
+capitals, loanwords: those need native speakers, so they come with the
+Preview checks. The packs themselves are converted from the publisher's
+config.json by tools/packs/make_indic_packs.py, the converter that
+reproduces the research-verified Tamil config byte for byte, and pinned to
+the publisher's revision and file hashes (pins.json).
 
 ## What was taken from each reference app, and what was left behind
 

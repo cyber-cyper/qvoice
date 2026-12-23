@@ -271,11 +271,33 @@ this file. On the phone, in QVoice debug:
 
 Report only what went wrong, if anything.
 
-## Slice 40 — numbers in every Indian script (branch `l1-indic-languages`)
+## Slice 40 — ten more Indian voices (branch `l1-indic-languages`) — about 10 minutes
 
-No phone check of its own: it changes how the next Indian packs (slice 41)
-read numbers, and Tamil reads exactly as before (its tests pass unchanged).
-The Slice 41 check covers it.
+1. **Build and install** with the block above, using the commit id from the
+   note.
+2. **Put two or three voices on the phone** (phone connected, same folder).
+   Pick the languages you or your listeners speak; each takes about 91 MB on
+   the phone and the first one downloads about 91 MB:
+
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -File tools\packs\Install-IndicTiny.ps1 -Languages hi,bn,te
+   ```
+
+   Codes: hi Hindi, bn Bengali, mr Marathi, te Telugu, gu Gujarati, kn
+   Kannada, or Odia, ml Malayalam, pa Punjabi, as Assamese. Each ends with a
+   green "installed and checked".
+3. **On the phone,** for each voice you installed:
+   - a. QVoice debug › **Voices**: "Indic Tiny <language> (trial)" is under
+     "On this phone". **Preview installed speakers**: Female and Male each
+     say the greeting.
+   - b. Phone's Text-to-speech settings, preferred engine **QVoice
+     Text-to-Speech (debug)** › Language › that language › Play. Then in a
+     notes app, write a sentence with a number and an amount in that
+     language (e.g. Hindi `मेरे पास 25 किताबें हैं और ₹500 बचे हैं।`),
+     select it › **Read aloud**: the numbers are said as words. Set the
+     engine back afterwards.
+4. **Send back:** pass or fail for each language, and whether a speaker of it
+   understood it (that's the Preview check, option A).
 
 ## Automated checks
 

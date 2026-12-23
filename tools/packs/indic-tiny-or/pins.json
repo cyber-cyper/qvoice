@@ -1,0 +1,17 @@
+{
+  "repo": "sulabhkatiyar/indic-tiny-tts-odia",
+  "revision": "e1791a9da17c5f9c53128823b1b3d2b4046525bf",
+  "files": {
+    "onnx/text_encoder.onnx": "11d811b56c5f7a086d46a7b25c97249f2bc9e7275a43a6c8ecf3edd61908fc80",
+    "onnx/flow_decoder.onnx": "dca3028f30a6f017d175577661fc69b8368fc70f17d46b1e91b277c81473c126",
+    "onnx/vocoder.onnx": "44d36238a761750447038895ab194e2378f6f4ba2c2d089a4766fa52810ef353",
+    "LICENSE.md": "282ffad0c8e3656be8975130d3219d87dddcf29cc18751051981408ac17c897b"
+  },
+  "voices": {
+    "female": "or_F",
+    "male": "or_M"
+  },
+  "sources": [
+    "AI4Bharat Rasa (CC BY 4.0)"
+  ]
+}

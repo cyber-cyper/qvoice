@@ -1,0 +1,17 @@
+{
+  "repo": "sulabhkatiyar/indic-tiny-tts-malayalam",
+  "revision": "4a95a196354826c52729065d46da2fa3d4d1dd31",
+  "files": {
+    "onnx/text_encoder.onnx": "0effe5e255503c531b4fdc53d7f77ce1e8d03055f5d99e1b8db9d98a335b2c75",
+    "onnx/flow_decoder.onnx": "b8bed09b9c34d9dc8495e05a3b85ca1f8ad1fa0c8828cd8d6c0269a4d4b86ae8",
+    "onnx/vocoder.onnx": "44d36238a761750447038895ab194e2378f6f4ba2c2d089a4766fa52810ef353",
+    "LICENSE.md": "850f3abaf67709610621658b8baa1d2eba984569c145b64b3f7f186acaa8d0a6"
+  },
+  "voices": {
+    "female": "ml_F",
+    "male": "ml_M"
+  },
+  "sources": [
+    "AI4Bharat Rasa (CC BY 4.0)"
+  ]
+}

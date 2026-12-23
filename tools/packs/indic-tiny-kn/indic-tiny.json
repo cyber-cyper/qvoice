@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "_comment": "QVoice's description of Indic Tiny TTS Kannada (sulabhkatiyar/indic-tiny-tts-kannada, revision 94eeabb26d06168ea4c9a0e5fe0b0cefa7a65bfa), converted from its config.json by tools/packs/make_indic_packs.py (the converter that reproduces the research-verified Tamil config). Read by the app (IndicTinyConfig); see docs/ARCHITECTURE.md D-063, D-068.",
+  "language_id": 8,
+  "symbols": " !\"'(),-.:;?ʼ।ಂಃಅಆಇಈಉಊಋಎಏಐಒಓಔಕಖಗಘಙಚಛಜಝಞಟಠಡಢಣತಥದಧನಪಫಬಭಮಯರಱಲಳವಶಷಸಹ಼ಽಾಿೀುೂೃೆೇೈೊೋೌ್ೞ–‘’“”",
+  "speakers": [
+    {
+      "sid": 0,
+      "model_speaker": 16,
+      "length_scale": 1.032
+    },
+    {
+      "sid": 1,
+      "model_speaker": 17,
+      "length_scale": 0.9641
+    }
+  ],
+  "style": 0,
+  "mel_channels": 100,
+  "cond_dim": 112,
+  "mel_mean": -2.159295592194583,
+  "mel_std": 2.2031721771644506,
+  "n_fft": 1024,
+  "hop": 256,
+  "flow_steps": 4,
+  "noise_scale": 0.667,
+  "sentence_pause_ms": 150
+}

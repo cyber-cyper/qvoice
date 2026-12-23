@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "_comment": "QVoice's description of Indic Tiny TTS Bengali (sulabhkatiyar/indic-tiny-tts-bengali, revision 7e1ca2947179f676e964de3dc9ff484c6948f71a), converted from its config.json by tools/packs/make_indic_packs.py (the converter that reproduces the research-verified Tamil config). Read by the app (IndicTinyConfig); see docs/ARCHITECTURE.md D-063, D-068.",
+  "language_id": 3,
+  "symbols": " !\"',-.;?।ঁংঃঅআইঈউঊঋঌএঐওঔকখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহ়ািীুূৃৄেৈোৌ্ৎ৷‘’“”",
+  "speakers": [
+    {
+      "sid": 0,
+      "model_speaker": 6,
+      "length_scale": 1.0047
+    },
+    {
+      "sid": 1,
+      "model_speaker": 7,
+      "length_scale": 1.0033
+    }
+  ],
+  "style": 0,
+  "mel_channels": 100,
+  "cond_dim": 112,
+  "mel_mean": -2.747226415510868,
+  "mel_std": 2.2335198300533565,
+  "n_fft": 1024,
+  "hop": 256,
+  "flow_steps": 4,
+  "noise_scale": 0.667,
+  "sentence_pause_ms": 150
+}

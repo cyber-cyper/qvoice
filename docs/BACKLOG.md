@@ -44,13 +44,15 @@ ChatGPT's per-slice backlog (25A–32B3A4W) is in commit `8027f6b`.
    with the app in the background (needs a foreground-service type that Play
    reviews), and "Save as audio" from the share sheet without opening the
    reader.
-9. **L1** Indic Tiny for 10 more Indian languages and Indian English.
-   **Slice 40 built (branch `l1-indic-languages`):** numbers, decimals, ₹,
-   % and dates in every Indian script from the phone's CLDR data (D-068).
-   **Slice 41 next:** the packs and one install script; waiting for the
-   owner's `indic-tiny-configs.zip` (each language's config, file list and
-   revision). Still to add per language with native help: clock words,
-   parts of the day, letter names for capitals, common loanwords.
+9. **L1** Indic Tiny for 10 more Indian languages. **Built (slice 40,
+   branch `l1-indic-languages`): the ten packs, their install script, and
+   numbers read with the publisher's own reader (D-068); waiting for the
+   owner's phone check** (`TESTING.md`, "Slice 40"). Indian English (the
+   collection's twelfth model) needs an English text frontend: later. Still
+   to add per language with native help: clock words, parts of the day,
+   letter names for capitals, common loanwords. Before L2: read the SYSPIN
+   terms of use (the Marathi male and Kannada female voices are LIMMITS/SYSPIN
+   recordings).
 10. **L2** Public Indian voices labelled Preview (owner's gate: option A,
     one native listener per language, 5 sentences). Shared vocoder.
 11. **L3** Piper Kazakh, Catalan (Icelandic, Urdu if their sources check out).

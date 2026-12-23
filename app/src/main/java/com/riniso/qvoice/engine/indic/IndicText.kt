@@ -34,10 +34,10 @@ import java.text.Normalizer
  * 32B3A4V1). The loanwords are common Tamil spellings, still to be heard by
  * native speakers (roadmap R6).
  *
- * The other Indian languages (L1, D-068) use [SpelledRules]: numbers,
- * decimals and month names from the phone's own Unicode CLDR data, plus a
- * few words per language from [IndianWords]. Digits may be written in any
- * Indian script.
+ * The other Indian languages (L1, D-068) use [SpelledRules]: numbers from
+ * the publisher's own number reader ([IndicNumbers]), month names from the
+ * platform's CLDR data, a few words per language from [IndianWords].
+ * Digits may be written in any Indian script.
  */
 object IndicText {
 
@@ -49,6 +49,14 @@ object IndicText {
      */
     interface Rules {
         fun cardinal(n: Int): String
+        /**
+         * A number written as [digits] digits and nothing else (no commas,
+         * no decimals): Hindi, Bengali and Marathi say 1947 "nineteen
+         * hundred forty-seven". Otherwise the cardinal.
+         */
+        fun integer(n: Int, digits: Int): String = cardinal(n)
+        /** Kannada says "ಶೇಕಡ" before the number. */
+        val percentFirst: Boolean get() = false
         val rupees: String
         val paise: String
         val percent: String
@@ -71,14 +79,14 @@ object IndicText {
     }
 
     /**
-     * The rules for a pack in [language]: Tamil's own, or [SpelledRules] when
-     * [speller] can spell that language in characters of [alphabet] (the
-     * model's). Null when neither: numbers are then left out, as before L1.
+     * The rules for a pack in [language]: Tamil's own, or [SpelledRules]
+     * ([alphabet]: the model's characters, for the month names). Null for a
+     * language without number words: numbers are then left out, as before L1.
      */
-    fun rulesFor(language: String?, speller: NumberSpeller? = null, alphabet: Set<Char> = emptySet()): Rules? {
+    fun rulesFor(language: String?, alphabet: Set<Char> = emptySet()): Rules? {
         val code = language?.substringBefore('-')?.lowercase() ?: return null
         if (code == "ta") return TamilRules
-        return speller?.let { SpelledRules.create(code, it, alphabet) }
+        return SpelledRules.create(code, alphabet)
     }
 
     /**
@@ -145,7 +153,7 @@ object IndicText {
 
     private fun date(day: Int, month: Int, year: Int, rules: Rules): String? =
         if (year in 1000..2999 && month in 1..12 && day in 1..daysIn(month, year)) {
-            " ${rules.cardinal(day)} ${rules.months[month - 1]} ${rules.cardinal(year)} "
+            " ${rules.cardinal(day)} ${rules.months[month - 1]} ${rules.integer(year, 4)} "
         } else null
 
     private fun dates(text: String, rules: Rules): String {
@@ -256,9 +264,12 @@ object IndicText {
                     (rules.cardinal(paise) + " " + rules.paise).takeIf { paise > 0 },
                 ).joinToString(" ")
             } else buildString {
-                append(rules.cardinal(value))
+                val sayPercent = percent.isNotEmpty() && rules.percent.isNotEmpty()
+                if (sayPercent && rules.percentFirst) append(rules.percent).append(" ")
+                // A plain number, as written ("1947"); with commas or a decimal part, the cardinal.
+                append(if (frac.isEmpty() && !body.contains(',')) rules.integer(value, integer.length) else rules.cardinal(value))
                 if (frac.isNotEmpty()) append(" ").append(rules.point).append(" ").append(frac.map { rules.cardinal(it - '0') }.joinToString(" "))
-                if (percent.isNotEmpty() && rules.percent.isNotEmpty()) append(" ").append(rules.percent)
+                if (sayPercent && !rules.percentFirst) append(" ").append(rules.percent)
             }
             " $spoken "
         }

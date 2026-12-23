@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "_comment": "QVoice's description of Indic Tiny TTS Malayalam (sulabhkatiyar/indic-tiny-tts-malayalam, revision 4a95a196354826c52729065d46da2fa3d4d1dd31), converted from its config.json by tools/packs/make_indic_packs.py (the converter that reproduces the research-verified Tamil config). Read by the app (IndicTinyConfig); see docs/ARCHITECTURE.md D-063, D-068.",
+  "language_id": 5,
+  "symbols": " !\"'(),-.:;?ംഃഅആഇഈഉഊഋഎഏഐഒഓഔകഖഗഘങചഛജഝഞടഠഡഢണതഥദധനപഫബഭമയരറലളഴവശഷസഹാിീുൂൃെേൈൊോൌ്ൎൗൟൺൻർൽൾൿ–“",
+  "speakers": [
+    {
+      "sid": 0,
+      "model_speaker": 10,
+      "length_scale": 0.9895
+    },
+    {
+      "sid": 1,
+      "model_speaker": 11,
+      "length_scale": 0.9336
+    }
+  ],
+  "style": 0,
+  "mel_channels": 100,
+  "cond_dim": 112,
+  "mel_mean": -1.7664214486373322,
+  "mel_std": 2.3462507692161387,
+  "n_fft": 1024,
+  "hop": 256,
+  "flow_steps": 4,
+  "noise_scale": 0.667,
+  "sentence_pause_ms": 150
+}

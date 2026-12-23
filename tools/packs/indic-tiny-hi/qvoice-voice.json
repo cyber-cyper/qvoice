@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "indic-tiny-hi",
+  "family": "indic_tiny",
+  "name": "Indic Tiny Hindi (trial)",
+  "version": 1,
+  "sampleRate": 24000,
+  "languages": [
+    "hi-IN"
+  ],
+  "quality": "normal",
+  "espeakData": "none",
+  "files": {
+    "model": "flow_decoder.onnx",
+    "vocoder": "vocoder.onnx",
+    "extra": {
+      "text_encoder": "text_encoder.onnx",
+      "config": "indic-tiny.json"
+    }
+  },
+  "speakers": [
+    {
+      "sid": 0,
+      "key": "female",
+      "name": "Female",
+      "gender": "female"
+    },
+    {
+      "sid": 1,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+    }
+  ],
+  "defaultSpeaker": "female",
+  "license": {
+    "name": "CC BY 4.0 (acoustic model, trained on AI4Bharat Rasa (CC BY 4.0)); MIT (Vocos vocoder)",
+    "holder": "sulabhkatiyar on Hugging Face (model); AI4Bharat Rasa (recordings)",
+    "url": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-hindi"
+  },
+  "source": {
+    "url": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-hindi/tree/0ec944736087f6815201c3efc6403e58b24ae091"
+  }
+}

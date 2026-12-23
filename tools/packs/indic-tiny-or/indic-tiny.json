@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "_comment": "QVoice's description of Indic Tiny TTS Odia (sulabhkatiyar/indic-tiny-tts-odia, revision e1791a9da17c5f9c53128823b1b3d2b4046525bf), converted from its config.json by tools/packs/make_indic_packs.py (the converter that reproduces the research-verified Tamil config). Read by the app (IndicTinyConfig); see docs/ARCHITECTURE.md D-063, D-068.",
+  "language_id": 4,
+  "symbols": " !\"'(),-.:;?|।ଁଂଃଅଆଇଈଉଊଋଏଐଓଔକଖଗଘଙଚଛଜଝଞଟଠଡଢଣତଥଦଧନପଫବଭମଯରଲଳଵଶଷସହ଼ାିୀୁୂୃେୈୋୌ୍ୟୠୱ‘’",
+  "speakers": [
+    {
+      "sid": 0,
+      "model_speaker": 8,
+      "length_scale": 1.0158
+    },
+    {
+      "sid": 1,
+      "model_speaker": 9,
+      "length_scale": 1.0049
+    }
+  ],
+  "style": 0,
+  "mel_channels": 100,
+  "cond_dim": 112,
+  "mel_mean": -2.4876107849157165,
+  "mel_std": 2.4764810442429477,
+  "n_fft": 1024,
+  "hop": 256,
+  "flow_steps": 4,
+  "noise_scale": 0.667,
+  "sentence_pause_ms": 150
+}

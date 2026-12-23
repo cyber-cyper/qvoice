@@ -199,6 +199,4 @@ dependencies {
     testImplementation(libs.junit)
     // android.jar's org.json is a stub on the JVM; tests need the real one.
     testImplementation(libs.org.json)
-    // android.icu is a stub on the JVM too; ICU4J runs the same spell-out rules (D-068).
-    testImplementation(libs.icu4j)
 }

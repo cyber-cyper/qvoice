@@ -1,0 +1,17 @@
+{
+  "repo": "sulabhkatiyar/indic-tiny-tts-punjabi",
+  "revision": "0a5769ef4ff9ec823cd64ba6b216bd6c8f3c4ca3",
+  "files": {
+    "onnx/text_encoder.onnx": "b4ba056dc085d64d159edffcf4c48638786f78d5724e26bccdfe03f5c0504abc",
+    "onnx/flow_decoder.onnx": "3138e1ccd3d88dedcfee07633e574261c2735408eff23b7fac5e5c16e055af6a",
+    "onnx/vocoder.onnx": "44d36238a761750447038895ab194e2378f6f4ba2c2d089a4766fa52810ef353",
+    "LICENSE.md": "aec197440555f739f07455280fa645e1012f7b4cf80b24cc557d4eb74d1fd093"
+  },
+  "voices": {
+    "female": "pa_F",
+    "male": "pa_M"
+  },
+  "sources": [
+    "AI4Bharat Rasa (CC BY 4.0)"
+  ]
+}

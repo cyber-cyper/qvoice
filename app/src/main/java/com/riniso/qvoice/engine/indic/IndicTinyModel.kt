@@ -176,7 +176,7 @@ class IndicTinyModel private constructor(
                     for (path in listOf(file(m.files.extra[ROLE_TEXT_ENCODER], "text encoder"), file(m.files.model, "flow decoder"), file(m.files.vocoder, "vocoder"))) {
                         opened += env.createSession(path, opts)
                     }
-                    val rules = IndicText.rulesFor(m.languages.firstOrNull(), AndroidIcuSpeller, config.alphabet)
+                    val rules = IndicText.rulesFor(m.languages.firstOrNull(), config.alphabet)
                     return IndicTinyModel(env, opened[0], opened[1], opened[2], config, rules, m.sampleRate, m.speakers.size.coerceAtLeast(1), threads)
                 }
             } catch (t: Throwable) {

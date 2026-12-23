@@ -81,13 +81,13 @@ android {
         // testing, 6 Oct 2026, built from slice 20). 2 (1.0.1) may or may not
         // have been uploaded, so the next release takes 3: Play only needs
         // the number to go up, and a skipped number is harmless.
-        versionCode = 3
+        versionCode = 4
         // What Play and the About screen show; its last number goes up with
         // every upload, so testers and feedback emails tell builds apart.
         // 1.1.0, not 1.0.2: slices 21-33 are a major update (reader, Quick
         // Settings tile, voice search, previews, safer installs).
         // Debug builds add the slice (buildTypes.debug below).
-        versionName = "1.1.0"
+        versionName = "1.1.1"
 
         buildConfigField("String", "SOURCE_CODE_URL", "\"$sourceUrl\"")
 

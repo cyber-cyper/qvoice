@@ -15,6 +15,14 @@ class RemoteCatalogueSchemaTest {
         try { RemoteCatalogueSchema.parseUntrusted(bytes); fail("expected rejection") }
         catch (_: InvalidRemoteCatalogue) { /* expected */ }
     }
+    /**
+     * The bundled catalogue's own values, read rather than typed: a new
+     * catalogue version or a renewed pin (Kokoro's, slice 41) must not turn
+     * these mutation tests into no-ops or failures.
+     */
+    private val bundled by lazy { RemoteCatalogueSchema.parseUntrusted(asset.toByteArray()).catalogue }
+    private val kokoro by lazy { bundled.entries.first { it.id == "kokoro-multi-lang-v1_0" }.download }
+
     private fun change(old: String, new: String): String {
         assertTrue("fixture contains $old", old in asset)
         return asset.replaceFirst(old, new)
@@ -36,7 +44,7 @@ class RemoteCatalogueSchemaTest {
         reject(change("\"schema\": 1", "'schema': 1"))
         reject(change("\"schema\": 1", "\"schema\": /*comment*/ 1"))
         reject(change("\"schema\": 1,", "\"schema\": 1,,"))
-        reject(change("\"version\": 2,", "\"version\": 2,\u00a0"))
+        reject(change("\"version\": ${bundled.version},", "\"version\": ${bundled.version},\u00a0"))
     }
     @Test fun rejectsInvalidUtf8AndSurrogates() {
         reject(byteArrayOf(0xC3.toByte(), 0x28))
@@ -57,9 +65,9 @@ class RemoteCatalogueSchemaTest {
     }
     @Test fun rejectsNumericCoercionAndOverflow() {
         for (v in listOf("\"2\"", "2.0", "2e0", "true", "null", "2147483648", "0", "02", "-1", "999999999999999999999999"))
-            reject(change("\"version\": 2", "\"version\": $v"))
+            reject(change("\"version\": ${bundled.version}", "\"version\": $v"))
         reject(change("\"sampleRate\": 24000", "\"sampleRate\": 0"))
-        reject(change("\"size\": 349906910", "\"size\": 2147483649"))
+        reject(change("\"size\": ${kokoro.size}", "\"size\": 2147483649"))
     }
     @Test fun rejectsInvalidDownloadOriginAndPath() {
         val old = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-multi-lang-v1_0.tar.bz2"
@@ -68,7 +76,7 @@ class RemoteCatalogueSchemaTest {
             old.replace("github.com", "github.com:443"))) reject(change(old, url))
     }
     @Test fun rejectsInvalidDigestAndArchiveRoot() {
-        val old = "c5f7e2d2caf082bc1d20fb70334a61d99d20b484500aad32e7cf84c128ea3298"
+        val old = kokoro.sha256
         reject(change(old, "0".repeat(64)))
         reject(change(old, old.uppercase()))
         reject(change(old, "ab"))

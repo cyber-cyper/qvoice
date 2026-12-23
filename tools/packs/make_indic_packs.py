@@ -63,6 +63,20 @@ def convert(c):
     }
 
 
+def sources_of(config):
+    voices = config["voices"]
+    return sorted({SOURCES["lim" if "_lim_" in voices[r] else "rasa"] for r in ("female", "male")})
+
+
+def write_pins(code, repo_name, config, manifest, revision):
+    """pins.json: the publisher's revision and the SHA-256 of every file the pack takes (Install/Build scripts)."""
+    write(os.path.join(PACKS, f"indic-tiny-{code}", "pins.json"), {
+        "repo": f"sulabhkatiyar/indic-tiny-tts-{repo_name}", "revision": revision,
+        "files": {f: manifest["files"][f] for f in FILES},
+        "voices": config["voices"], "sources": sources_of(config),
+    })
+
+
 def credit(sources):
     """The voice card's credit line: model author, recordings, vocoder (all CC BY 4.0 but the MIT vocoder)."""
     recordings = " and ".join(s.split(" (")[0] for s in sources)
@@ -90,10 +104,16 @@ def main():
     folder = sys.argv[1]
 
     # Tamil first: the converter must reproduce what the research verified.
-    config, _, _ = read(folder, "tamil")
+    config, manifest, revision = read(folder, "tamil")
     tamil = json.load(open(os.path.join(PACKS, "indic-tiny-ta", "indic-tiny.json"), encoding="utf-8"))
     tamil.pop("_comment")
     assert convert(config) == tamil, "converter no longer reproduces the verified Tamil config"
+    # Its indic-tiny.json and qvoice-voice.json stay as the research made them;
+    # only pins.json is written, so Build-IndicTinyArchives.ps1 can pack Tamil
+    # too (slice 53, owner released Tamil on 24 Dec 2026). The pins must be the
+    # research's own (Install-IndicTinyTamil.ps1), which they are at this revision.
+    assert revision == "17681b67fe591d4594a9d2da2efe116ce49575fd", revision
+    write_pins("ta", "tamil", config, manifest, revision)
 
     vocoder = None
     for code, (repo_name, name) in LANGUAGES.items():
@@ -151,10 +171,7 @@ def main():
             },
             "source": {"url": f"https://huggingface.co/{repo}/tree/{revision}"},
         })
-        write(os.path.join(out, "pins.json"), {
-            "repo": repo, "revision": revision, "files": pins,
-            "voices": voices, "sources": sources,
-        })
+        write_pins(code, repo_name, config, manifest, revision)
         print(code, revision[:8], len(indic["symbols"]), "characters,", sources)
 
 

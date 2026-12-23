@@ -16,6 +16,19 @@ Slices 37–52 below, with their versions set: 1.2.0, versionCode 5 (1.1.1,
 the Kokoro hotfix, is 4). Not uploaded yet: the owner's phone checks come
 first.
 
+## Unreleased — slice 53, packing Tamil for QVoice's release `voices-2` (branch `l1-indic-languages`)
+
+Roadmap R7, first part. Nothing changes in the app yet.
+
+- `tools\packs\Build-IndicTinyArchives.ps1 -Languages ta` now packs Tamil
+  like the other ten: `pins.json` for Tamil comes from the publisher's
+  manifest at the revision the Tamil research used (its three model files
+  match the research's pins), and Tamil's own `indic-tiny.json` and
+  `qvoice-voice.json` stay as they were.
+- `tools/packs/RELEASE-voices-2.md`: the release text and credits. Tamil
+  gets its own release so `voices-1` stays exactly as published.
+- Next: the catalogue entry, measured from the published archive.
+
 ## Unreleased — slice 52, the Indian voices in release builds (branch `l1-indic-languages`)
 
 Owner's decision, 24 Dec 2026: no holding back.

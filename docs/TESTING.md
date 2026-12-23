@@ -271,6 +271,20 @@ this file. On the phone, in QVoice debug:
 
 Report only what went wrong, if anything.
 
+## Slice 53 — Tamil into QVoice's release `voices-2` — about 10 minutes, mostly upload
+
+1. Build the archive (the block in the handover note): it downloads the
+   commit, then the three Tamil model files (about 91 MB, unless cached),
+   checks them and ends with a green "Done: 1 archives".
+2. Open https://github.com/cyber-cyper/qvoice/releases/new
+   - **Tag:** type `voices-2`, "Create new tag: voices-2 on publish", target `main`.
+   - **Title:** `Voices: Tamil (Indic Tiny), set 2`
+   - **Description:** paste `tools\packs\RELEASE-voices-2.md` (everything below its first line).
+   - **Attach** (the area at the bottom, not the description box):
+     `indic-tiny-ta.tar.bz2` and `SHA256SUMS.txt` from `Downloads\qvoice-voices-2`.
+   - **Release label: None**, then **Publish release**.
+3. Tell me it's published. I check the files, then add Tamil to the library.
+
 ## Slice 52 — Indian voices in release builds (branch `l1-indic-languages`)
 
 Nothing changes in QVoice debug, which listed them already. The release

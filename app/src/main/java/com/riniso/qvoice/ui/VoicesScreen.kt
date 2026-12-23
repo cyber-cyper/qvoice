@@ -385,7 +385,10 @@ private fun PackCard(item: PackItem, speed: SpeedEstimate?, vm: VoicesViewModel,
             sizes?.let {
                 Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            speed?.let { SpeedLine(it) }
+            // Not for a Basic voice: eSpeak NG is instant on any phone, and its
+            // hint times this phone's speed came out as "about 170x real time"
+            // (owner's check, slice 51), a number that means nothing to anyone.
+            if (!basic) speed?.let { SpeedLine(it) }
             PackStateRow(item, vm)
             // Not-installed packs used to say "No verified pre-download sample"
             // (slice 31C2): a line on every card about a feature that doesn't

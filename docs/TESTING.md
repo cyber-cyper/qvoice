@@ -271,6 +271,10 @@ this file. On the phone, in QVoice debug:
 
 Report only what went wrong, if anything.
 
+## Slice 51 — Basic voice cards (branch `l1-indic-languages`) — 10 seconds
+
+Voices › Urdu: the "Urdu (Basic)" card has no "Expected to be fast…" line.
+
 ## Slice 50 — when Android's download service fails (branch `l1-indic-languages`)
 
 Nothing to do on purpose: use QVoice debug from the phone's **main**

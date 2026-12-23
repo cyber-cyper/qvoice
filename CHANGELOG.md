@@ -12,9 +12,16 @@ owner build logs, limitations) are in commit `8027f6b` and on the branch
 
 ## 1.2.0 (versionCode 5), in progress
 
-Slices 37–50 below, with their versions set: 1.2.0, versionCode 5 (1.1.1,
+Slices 37–51 below, with their versions set: 1.2.0, versionCode 5 (1.1.1,
 the Kokoro hotfix, is 4). Not uploaded yet: the owner's phone checks come
 first.
+
+## Unreleased — slice 51, no speed line on Basic voices (branch `l1-indic-languages`)
+
+From the owner's check of slices 45–50 (Marathi, Salka and Urdu Basic
+installed from the main profile): a Basic voice's card said "Expected to
+be fast on this phone about 169.9x real time". eSpeak NG is instant on any
+phone, so its card shows no speed line at all.
 
 ## Unreleased — slice 50, an honest message when Android's download service fails (branch `l1-indic-languages`)
 

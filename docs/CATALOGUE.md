@@ -147,6 +147,16 @@ audio under 40 ms — the choice for low-end phones.
 | Matcha | Needs a separate vocoder download; nothing it offers that the above don't |
 | Malayalam, Tamil | No clearly licensed voice exists; see BACKLOG.md |
 
+## Catalogue version 6 (slice 54, 24 December 2026)
+
+Tamil (Indic Tiny, `indic-tiny-ta`), 86 MB / 91 MB, two speakers, from
+https://github.com/cyber-cyper/qvoice/releases/tag/voices-2. Same licence,
+credits, architecture and speedHint as the ten of version 4; the archive
+was downloaded back and matches SHA256SUMS.txt and
+`tools/packs/indic-tiny-ta/pins.json`. Released by the owner's decision,
+without the blind test against Google (roadmap R6). The 22 earlier entries
+are unchanged.
+
 ## Catalogue version 5 (slice 46, 23 December 2026)
 
 Icelandic, the remainder of the L3 licence check. The 20 earlier entries
@@ -285,7 +295,7 @@ languages come from Indic Tiny instead (roadmap L1, D-063, D-068).
 
 1. Download the archives into one folder (the names on the `tts-models`
    release page, plus the ten `indic-tiny-*.tar.bz2` from QVoice's
-   `voices-1` release).
+   `voices-1` and `voices-2` releases).
 2. Edit `VOICES` in `tools/catalog/make_catalog.py`; bump `CATALOG_VERSION`
    (and a voice's manifest `version` when its files change — installed
    copies then offer an update).

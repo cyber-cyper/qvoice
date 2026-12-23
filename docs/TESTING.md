@@ -271,6 +271,12 @@ this file. On the phone, in QVoice debug:
 
 Report only what went wrong, if anything.
 
+## Slice 54 — Tamil in the library (branch `l1-indic-languages`) — 2 minutes, on Wi-Fi
+
+QVoice debug (main profile) › Voices › language button › **Tamil**: if an
+older "Indic Tiny Tamil (trial)" is there, Delete it. Download **Tamil
+(Indic Tiny)**, 86 MB, then Preview both speakers.
+
 ## Slice 53 — Tamil into QVoice's release `voices-2` — about 10 minutes, mostly upload
 
 1. Build the archive (the block in the handover note): it downloads the

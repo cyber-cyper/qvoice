@@ -10,7 +10,7 @@ comes from the real archive, never from typing: run
 where DIR holds the downloaded .tar.bz2 files named as on
 https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models and, for the
 Indian voices, https://github.com/cyber-cyper/qvoice/releases/tag/voices-1
-(QVoice's own release, D-069). For every voice the script also checks,
+and voices-2 (Tamil), QVoice's own releases (D-069). For every voice the script also checks,
 inside the archive:
 
   * every file the manifest names exists (what the app checks after install);
@@ -41,10 +41,11 @@ BASE_URL = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/"
 # QVoice's own voice release (D-069). Its assets are never replaced: a changed
 # voice goes into voices-2, with a new manifest version.
 VOICES_1_URL = "https://github.com/cyber-cyper/qvoice/releases/download/voices-1/"
+VOICES_2_URL = "https://github.com/cyber-cyper/qvoice/releases/download/voices-2/"  # Tamil (slice 54)
 PACKS = os.path.join(ROOT, "tools", "packs")
 
 # Bump whenever the catalogue content changes.
-CATALOG_VERSION = 5
+CATALOG_VERSION = 6
 
 # speedHint: how fast a voice runs relative to the built-in voice (Kitten nano
 # fp32 = 1.0), measured on a Galaxy M31 (Exynos 9611, 4 threads) in the
@@ -260,25 +261,24 @@ def piper_voice(archive, name, tag, sample_rate, quality, speakers, default, lic
 # ---------------------------------------------------------------------------
 # Indian voices: Indic Tiny TTS by Sulabh Katiyar (roadmap L1/L2, D-063,
 # D-068, D-069), one pack per language, packed from the publisher's pinned
-# files into QVoice's release voices-1. The manifest is the pack's own
+# files into QVoice's releases voices-1 and, for Tamil, voices-2. The manifest is the pack's own
 # tools/packs/indic-tiny-<code>/qvoice-voice.json (written by
 # tools/packs/make_indic_packs.py; the debug installer pushes the same file),
-# minus "source", which the catalogue schema doesn't carry. Release builds
-# list a language only once its Preview check passed (voices/VoiceRelease.kt);
-# debug builds list all ten. Tamil isn't here: it waits for its blind test
-# against Google (roadmap R6/R7).
+# minus "source", which the catalogue schema doesn't carry. All eleven are
+# released (owner, 24 Dec 2026; voices/VoiceRelease.kt can withdraw one).
 #
 # speedHint 1.6: sandbox RTF (2 threads), Hindi, 8 sentences per voice
 # against Piper LJ medium (hint 1.8) in alternating runs: Indic Tiny
 # 0.081-0.087, LJ 0.068-0.086 -> 1.5-1.8 per pair; 1.6 is the lower middle,
 # because on a phone the vocoder's inverse STFT runs in Kotlin, not numpy.
-# All ten languages share one architecture and one vocoder (make_indic_packs.py
+# All eleven languages share one architecture and one vocoder (make_indic_packs.py
 # asserts both), so one hint fits all; the phone measures the real speed after
 # the first sentence (engine/SpeedBook.kt).
 # ---------------------------------------------------------------------------
 INDIC_TINY_LANGUAGES = [  # by speakers in India, as in make_indic_packs.py
     ("hi", "Hindi"), ("bn", "Bengali"), ("mr", "Marathi"), ("te", "Telugu"), ("gu", "Gujarati"),
     ("kn", "Kannada"), ("or", "Odia"), ("ml", "Malayalam"), ("pa", "Punjabi"), ("as", "Assamese"),
+    ("ta", "Tamil"),  # last: it joined later, from its own release
 ]
 
 
@@ -290,7 +290,7 @@ def indic_tiny(code, name):
     assert manifest["id"] == f"indic-tiny-{code}" and manifest["languages"] == [f"{code}-IN"], code
     return {
         "archive": manifest["id"],
-        "base": VOICES_1_URL,
+        "base": VOICES_2_URL if code == "ta" else VOICES_1_URL,
         "manifest": manifest,
         "summary": f"A female and a male {name} voice from a small model made for Indian languages; "
                    "fast enough for any phone.",

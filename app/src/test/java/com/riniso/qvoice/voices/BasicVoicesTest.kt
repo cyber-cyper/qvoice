@@ -72,11 +72,12 @@ class BasicVoicesTest {
         for (covered in listOf("en", "hi", "zh", "de", "fr", "es", "ar", "ru", "ja", "ko", "kk", "ca", "is")) {
             assertFalse("$covered has a better voice", covered in debug || covered in release)
         }
-        for (only in listOf("ur", "fa", "sw", "ne", "si", "my", "am", "th", "ta", "he", "yue")) {
+        for (only in listOf("ur", "fa", "sw", "ne", "si", "my", "am", "th", "he", "yue")) {
             assertTrue("$only has no other voice", only in debug && only in release)
         }
         // The Indian voices are released (owner, 24 Dec 2026), so no Basic Bengali in either build.
         assertFalse("bn has Indic Tiny Bengali", "bn" in debug || "bn" in release)
+        assertFalse("ta has Indic Tiny Tamil", "ta" in debug || "ta" in release)
     }
 
     @Test

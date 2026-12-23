@@ -12,9 +12,19 @@ owner build logs, limitations) are in commit `8027f6b` and on the branch
 
 ## 1.2.0 (versionCode 5), in progress
 
-Slices 37–52 below, with their versions set: 1.2.0, versionCode 5 (1.1.1,
+Slices 37–54 below, with their versions set: 1.2.0, versionCode 5 (1.1.1,
 the Kokoro hotfix, is 4). Not uploaded yet: the owner's phone checks come
 first.
+
+## Unreleased — slice 54, Tamil in the library (branch `l1-indic-languages`)
+
+Roadmap R7, done: catalogue version 6.
+
+- **Tamil** (Indic Tiny), a female and a male voice, 86 MB, from QVoice's
+  release `voices-2` (published 24 Dec 2026; archive and every file checked
+  against their checksums). Tamil no longer gets a Basic voice.
+- For the sister apps: RinisoSpeech's Automatic mode uses QVoice for Tamil
+  on phones where the user has downloaded this voice, and only there.
 
 ## Unreleased — slice 53, packing Tamil for QVoice's release `voices-2` (branch `l1-indic-languages`)
 

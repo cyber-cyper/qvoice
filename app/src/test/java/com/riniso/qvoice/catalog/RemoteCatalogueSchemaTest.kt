@@ -1,5 +1,6 @@
 package com.riniso.qvoice.catalog
 
+import com.riniso.qvoice.voices.VoiceFamily
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
@@ -29,8 +30,10 @@ class RemoteCatalogueSchemaTest {
     }
     @Test fun bundledCatalogueIsValidCandidate() {
         val c = parse()
-        assertEquals(3, c.version)
-        assertEquals(10, c.entries.size)
+        assertEquals(4, c.version)
+        assertEquals(20, c.entries.size)
+        // Slice 45: the ten Indian voices from QVoice's own release pass the strict schema too.
+        assertEquals(10, c.entries.count { it.manifest.family == VoiceFamily.INDIC_TINY })
         assertEquals("openrail-m", c.entries[1].acceptance)
         assertEquals("af_heart", c.entries[0].manifest.defaultSpeakerKey)
         assertEquals(31, c.entries[1].manifest.languages.size)

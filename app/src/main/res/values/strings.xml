@@ -130,6 +130,8 @@
     <string name="action_retry">Try again</string>
     <string name="action_dismiss">Dismiss</string>
     <string name="action_licence">Licence: %1$s</string>
+    <!-- Licence dialog, first line: who made the voice and its recordings (CC BY asks for this credit). -->
+    <string name="licence_credit">Credit: %1$s</string>
     <string name="state_queued">Waiting to start…</string>
     <string name="state_downloading">%1$s of %2$s</string>
     <string name="state_waiting_network">Waiting for a connection…</string>

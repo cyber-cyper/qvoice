@@ -31,7 +31,8 @@ sealed interface VoicesDialog {
     data class NoSpace(val entry: CatalogEntry, val needed: Long, val free: Long) : VoicesDialog
     data class Metered(val entry: CatalogEntry) : VoicesDialog
     data class ConfirmDelete(val item: PackItem) : VoicesDialog
-    data class Licence(val name: String, val text: String) : VoicesDialog
+    /** [text]: the licence's full text when the app ships it, else null (the dialog shows [url]). */
+    data class Licence(val name: String, val holder: String, val url: String, val text: String?) : VoicesDialog
 }
 
 /**
@@ -177,10 +178,15 @@ class VoicesViewModel(app: Application) : AndroidViewModel(app) {
 
     fun onDismissProblem(item: PackItem) = io { library.dismissProblem(item.id) }
 
+    /**
+     * The licence with its credit line first: CC BY 4.0 (the Indian and
+     * Kazakh voices) asks for the creators and a link to be shown with the
+     * material, and the card itself only names the licence (slice 45).
+     */
     fun onShowLicence(item: PackItem) {
-        val name = item.manifest.license.name
-        val text = Licences.textAssetFor(name)?.let { readAsset(it) } ?: item.manifest.license.url
-        _dialog.value = VoicesDialog.Licence(name, text)
+        val licence = item.manifest.license
+        _dialog.value = VoicesDialog.Licence(licence.name, licence.holder, licence.url,
+            Licences.textAssetFor(licence.name)?.let { readAsset(it) })
     }
 
     fun dismissDialog() {

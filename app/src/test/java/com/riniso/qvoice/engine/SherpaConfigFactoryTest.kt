@@ -77,7 +77,9 @@ class SherpaConfigFactoryTest {
 
     @Test
     fun everyCatalogueVoiceBuilds() {
-        for (entry in catalog.entries) {
+        // Indic Tiny voices load through IndicTinyModel (ONNX Runtime), never
+        // sherpa-onnx (D-063, FamilyModelLoader); since slice 45 they are in the catalogue.
+        for (entry in catalog.entries.filter { it.manifest.family != VoiceFamily.INDIC_TINY }) {
             val voice = installed(entry.manifest)
             val config = SherpaConfigFactory.build(voice, espeak, 2, entry.manifest.languages.first())
             when (entry.manifest.family) {

@@ -147,6 +147,43 @@ audio under 40 ms — the choice for low-end phones.
 | Matcha | Needs a separate vocoder download; nothing it offers that the above don't |
 | Malayalam, Tamil | No clearly licensed voice exists; see BACKLOG.md |
 
+## Catalogue version 4 (slice 45, 23 December 2026)
+
+The ten Indian voices (Indic Tiny TTS, roadmap L1/L2), from QVoice's own
+release https://github.com/cyber-cyper/qvoice/releases/tag/voices-1
+(published by the owner on 23 Dec 2026; D-069). The ten earlier entries
+regenerate byte-identical.
+
+| Voices | Download / installed | Speakers | Languages | Licence |
+|---|---|---|---|---|
+| Hindi, Bengali, Marathi, Telugu, Gujarati, Kannada, Odia, Malayalam, Punjabi, Assamese (Indic Tiny), `indic-tiny-<code>` | 86 MB / 91 MB each | 2 (F, M) each | `<code>-IN` | CC BY 4.0 (model: Sulabh Katiyar; recordings: AI4Bharat Rasa, and IISc SYSPIN for the Marathi male and Kannada female voices); vocoder MIT (Vocos) |
+
+- **Files:** all 11 release assets were downloaded back from GitHub, before
+  and after publishing. Each archive matches SHA256SUMS.txt; each holds one
+  folder `indic-tiny-<code>` with exactly LICENSE.md, the three ONNX files
+  (each matching the publisher's SHA-256 in `tools/packs/indic-tiny-<code>/pins.json`)
+  and `indic-tiny.json`, which make_catalog.py checks byte-identical to the
+  one in `tools/packs/`. Public download: github.com redirects to
+  release-assets.githubusercontent.com, as for sherpa-onnx's voices.
+- **Manifest:** each pack's own `qvoice-voice.json` (the file the debug
+  installer pushes) minus `source`; licence name "CC BY 4.0" so the app
+  shows its text, credit line in `holder`. Names now lead with the language,
+  "Hindi (Indic Tiny)".
+- **Speed** (sandbox, 2 threads, the publisher's ONNX Runtime pipeline, its
+  8 Hindi test sentences per voice, against sherpa-onnx Piper LJ medium on
+  the same English-length sentences, alternating runs): Indic Tiny RTF
+  0.081-0.087, LJ 0.068-0.086, so 1.5-1.8x LJ's hint of 1.8 per pair.
+  speedHint 1.6 for all ten (one architecture and one vocoder,
+  make_indic_packs.py asserts both). The publisher measures 7x real time on
+  one x86 thread; the phone replaces the hint with its own measurement after
+  the first sentence.
+- **Sound:** not re-checked here; the engine was checked on the M31 for
+  Tamil (slice 34) and Hindi, Bengali and Telugu were installed and checked
+  by the owner (slice 40). Each language's real check is its native
+  listener (Preview gate, D-063).
+- **Tamil** isn't in this release or catalogue: it waits for its blind test
+  against Google's voice (roadmap R6/R7).
+
 ## Catalogue version 3 (slice 41, 23 December 2026)
 
 Three Piper voices that passed the licence check below, and Kokoro's pin
@@ -213,7 +250,8 @@ languages come from Indic Tiny instead (roadmap L1, D-063, D-068).
 ## Updating the catalogue
 
 1. Download the archives into one folder (the names on the `tts-models`
-   release page).
+   release page, plus the ten `indic-tiny-*.tar.bz2` from QVoice's
+   `voices-1` release).
 2. Edit `VOICES` in `tools/catalog/make_catalog.py`; bump `CATALOG_VERSION`
    (and a voice's manifest `version` when its files change — installed
    copies then offer an update).

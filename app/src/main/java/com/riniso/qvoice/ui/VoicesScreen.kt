@@ -588,7 +588,16 @@ private fun VoicesDialogs(dialog: VoicesDialog, vm: VoicesViewModel) {
             title = { Text(dialog.name) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
-                    Text(dialog.text, style = MaterialTheme.typography.bodySmall)
+                    if (dialog.holder.isNotBlank()) {
+                        Text(stringResource(R.string.licence_credit, dialog.holder), style = MaterialTheme.typography.bodyMedium)
+                    }
+                    if (dialog.url.isNotBlank()) {
+                        Text(dialog.url, style = MaterialTheme.typography.bodySmall)
+                    }
+                    dialog.text?.let {
+                        Spacer(Modifier.height(12.dp))
+                        Text(it, style = MaterialTheme.typography.bodySmall)
+                    }
                 }
             },
             confirmButton = { TextButton(onClick = vm::dismissDialog) { Text(stringResource(R.string.action_close)) } },

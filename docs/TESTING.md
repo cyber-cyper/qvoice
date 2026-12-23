@@ -271,6 +271,24 @@ this file. On the phone, in QVoice debug:
 
 Report only what went wrong, if anything.
 
+## Slice 45 — Indian voices from the library (branch `l1-indic-languages`) — about 5 minutes, on Wi-Fi
+
+Build the commit given in the handover note with the block at the top of
+this file. In QVoice debug › Voices:
+
+1. Language button › **Marathi** (or any Indian language you didn't install
+   with slice 40's script). **Download** "Marathi (Indic Tiny)", 86 MB. It
+   must end under "On this phone"; **Preview installed speakers**: Female
+   and Male each say the greeting. This is the first install from QVoice's
+   own release `voices-1`.
+2. On that card, **Licence: CC BY 4.0**: the dialog starts with "Credit:
+   Sulabh Katiyar (Indic Tiny TTS model) · recordings: …" and the Hugging
+   Face link, then the licence text.
+
+Expected, not a fault: voices you pushed with slice 40's script keep their
+old name ("Indic Tiny Hindi (trial)") until you Delete them and Download
+them here. Report only what went wrong, if anything.
+
 ## Slice 44 — the Preview line (branch `l1-indic-languages`) — 1 minute
 
 With an Indian voice installed in QVoice debug (slice 40's script): Voices ›

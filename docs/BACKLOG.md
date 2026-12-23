@@ -57,16 +57,21 @@ ChatGPT's per-slice backlog (25A–32B3A4W) is in commit `8027f6b`.
     Licences clear: SYSPIN (the Marathi male and Kannada female voices) is
     CC BY 4.0 and open to any individual or organisation (IISc's SYSPIN
     page, checked 23 Dec 2026), like Rasa. Hosting: QVoice's own release `voices-1` (owner's choice,
-    D-069). **Slice 43 built: the packing script and release text; waiting
-    for the owner to build the archives and publish the release.** **Slice 44
-    built:** the app accepts that release, the per-language switch
-    (`VoiceRelease`) and the Preview line. **Next (slice 45, after the
-    release is published):** the catalogue entries, measured from the
-    published archives.
+    D-069). **Slice 43: the owner built the ten archives and published
+    `voices-1` (23 Dec 2026)**; all 11 files checked against the pins.
+    **Slice 44 built:** the app accepts that release, the per-language switch
+    (`VoiceRelease`) and the Preview line. **Slice 45 built:** catalogue
+    version 4 lists the ten voices (debug builds), measured from the
+    published archives, and the Licence dialog shows each voice's credit;
+    waiting for the owner's phone check (`TESTING.md`, "Slice 45"). Then,
+    per language, its native listener's yes adds it to
+    `VoiceRelease.INDIC_TINY_RELEASED` (one line each), and a Play upload.
+    Later: one shared copy of the 54 MB vocoder (a `voices-2` release),
+    which saves 54 MB for every Indian language after the first.
 11. **L3** Piper voices for languages nothing else covers. **Built (slice 41):
     Kazakh (issai, six voices; Raya fast) and Catalan (Pau); waiting for the
     owner's phone check.** Icelandic and Urdu still need their sources
-    confirmed. Found on the way: the Kokoro archive changed upstream on
+    confirmed: **next, slice 46.** Found on the way: the Kokoro archive changed upstream on
     26 Oct 2026, breaking Kokoro downloads in 1.0.0 and 1.1.0; fixed here and
     as 1.1.1 for main. Later (with L2's hosting): serve every catalogue
     archive from QVoice's own release, so an upstream re-upload can't break

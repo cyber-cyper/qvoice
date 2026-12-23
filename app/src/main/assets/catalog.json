@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "version": 3,
+ "version": 4,
  "voices": [
   {
    "manifest": {
@@ -1093,6 +1093,536 @@
    "installedSize": 20583900,
    "summary": "A Catalan voice, small and fast enough for any phone; plain sound. Trained on the UPC FestCat recordings.",
    "speedHint": 2.7
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "indic-tiny-hi",
+    "family": "indic_tiny",
+    "name": "Hindi (Indic Tiny)",
+    "version": 1,
+    "sampleRate": 24000,
+    "languages": [
+     "hi-IN"
+    ],
+    "quality": "normal",
+    "espeakData": "none",
+    "files": {
+     "model": "flow_decoder.onnx",
+     "vocoder": "vocoder.onnx",
+     "extra": {
+      "text_encoder": "text_encoder.onnx",
+      "config": "indic-tiny.json"
+     }
+    },
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "female",
+      "name": "Female",
+      "gender": "female"
+     },
+     {
+      "sid": 1,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "female",
+    "license": {
+     "name": "CC BY 4.0",
+     "holder": "Sulabh Katiyar (Indic Tiny TTS model) · recordings: AI4Bharat Rasa · vocoder: Vocos (MIT)",
+     "url": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-hindi"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-1/indic-tiny-hi.tar.bz2",
+    "sha256": "52ea1bd4399420dd7e51e002b4e940c8e92646f5ec3390b08196c2b7cf18a75a",
+    "size": 86169848,
+    "format": "tar.bz2",
+    "root": "indic-tiny-hi"
+   },
+   "installedSize": 91020788,
+   "summary": "A female and a male Hindi voice from a small model made for Indian languages; fast enough for any phone.",
+   "speedHint": 1.6
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "indic-tiny-bn",
+    "family": "indic_tiny",
+    "name": "Bengali (Indic Tiny)",
+    "version": 1,
+    "sampleRate": 24000,
+    "languages": [
+     "bn-IN"
+    ],
+    "quality": "normal",
+    "espeakData": "none",
+    "files": {
+     "model": "flow_decoder.onnx",
+     "vocoder": "vocoder.onnx",
+     "extra": {
+      "text_encoder": "text_encoder.onnx",
+      "config": "indic-tiny.json"
+     }
+    },
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "female",
+      "name": "Female",
+      "gender": "female"
+     },
+     {
+      "sid": 1,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "female",
+    "license": {
+     "name": "CC BY 4.0",
+     "holder": "Sulabh Katiyar (Indic Tiny TTS model) · recordings: AI4Bharat Rasa · vocoder: Vocos (MIT)",
+     "url": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-bengali"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-1/indic-tiny-bn.tar.bz2",
+    "sha256": "d3c4ce77635b611b10fef86f665f8f89fd5ebe3507d078eac8724ceaa3fd7c01",
+    "size": 86160100,
+    "format": "tar.bz2",
+    "root": "indic-tiny-bn"
+   },
+   "installedSize": 91017556,
+   "summary": "A female and a male Bengali voice from a small model made for Indian languages; fast enough for any phone.",
+   "speedHint": 1.6
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "indic-tiny-mr",
+    "family": "indic_tiny",
+    "name": "Marathi (Indic Tiny)",
+    "version": 1,
+    "sampleRate": 24000,
+    "languages": [
+     "mr-IN"
+    ],
+    "quality": "normal",
+    "espeakData": "none",
+    "files": {
+     "model": "flow_decoder.onnx",
+     "vocoder": "vocoder.onnx",
+     "extra": {
+      "text_encoder": "text_encoder.onnx",
+      "config": "indic-tiny.json"
+     }
+    },
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "female",
+      "name": "Female",
+      "gender": "female"
+     },
+     {
+      "sid": 1,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "female",
+    "license": {
+     "name": "CC BY 4.0",
+     "holder": "Sulabh Katiyar (Indic Tiny TTS model) · recordings: AI4Bharat Rasa and IISc LIMMITS/SYSPIN · vocoder: Vocos (MIT)",
+     "url": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-marathi"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-1/indic-tiny-mr.tar.bz2",
+    "sha256": "3708479071869c2fb253fcfb57e190fde8bb87c5a67ba661845090c4873823b6",
+    "size": 86172005,
+    "format": "tar.bz2",
+    "root": "indic-tiny-mr"
+   },
+   "installedSize": 91027838,
+   "summary": "A female and a male Marathi voice from a small model made for Indian languages; fast enough for any phone.",
+   "speedHint": 1.6
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "indic-tiny-te",
+    "family": "indic_tiny",
+    "name": "Telugu (Indic Tiny)",
+    "version": 1,
+    "sampleRate": 24000,
+    "languages": [
+     "te-IN"
+    ],
+    "quality": "normal",
+    "espeakData": "none",
+    "files": {
+     "model": "flow_decoder.onnx",
+     "vocoder": "vocoder.onnx",
+     "extra": {
+      "text_encoder": "text_encoder.onnx",
+      "config": "indic-tiny.json"
+     }
+    },
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "female",
+      "name": "Female",
+      "gender": "female"
+     },
+     {
+      "sid": 1,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "female",
+    "license": {
+     "name": "CC BY 4.0",
+     "holder": "Sulabh Katiyar (Indic Tiny TTS model) · recordings: AI4Bharat Rasa · vocoder: Vocos (MIT)",
+     "url": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-telugu"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-1/indic-tiny-te.tar.bz2",
+    "sha256": "761d732b7c7edf8a1635926bb5c0ac16156ec3b94cb970df7fac97663e045906",
+    "size": 86166172,
+    "format": "tar.bz2",
+    "root": "indic-tiny-te"
+   },
+   "installedSize": 91017558,
+   "summary": "A female and a male Telugu voice from a small model made for Indian languages; fast enough for any phone.",
+   "speedHint": 1.6
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "indic-tiny-gu",
+    "family": "indic_tiny",
+    "name": "Gujarati (Indic Tiny)",
+    "version": 1,
+    "sampleRate": 24000,
+    "languages": [
+     "gu-IN"
+    ],
+    "quality": "normal",
+    "espeakData": "none",
+    "files": {
+     "model": "flow_decoder.onnx",
+     "vocoder": "vocoder.onnx",
+     "extra": {
+      "text_encoder": "text_encoder.onnx",
+      "config": "indic-tiny.json"
+     }
+    },
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "female",
+      "name": "Female",
+      "gender": "female"
+     },
+     {
+      "sid": 1,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "female",
+    "license": {
+     "name": "CC BY 4.0",
+     "holder": "Sulabh Katiyar (Indic Tiny TTS model) · recordings: AI4Bharat Rasa · vocoder: Vocos (MIT)",
+     "url": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-gujarati"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-1/indic-tiny-gu.tar.bz2",
+    "sha256": "8697abc3351a2296b285be86ce4432614a4187e01ac2fe2ae94f9a21db48fb2d",
+    "size": 86164125,
+    "format": "tar.bz2",
+    "root": "indic-tiny-gu"
+   },
+   "installedSize": 91020172,
+   "summary": "A female and a male Gujarati voice from a small model made for Indian languages; fast enough for any phone.",
+   "speedHint": 1.6
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "indic-tiny-kn",
+    "family": "indic_tiny",
+    "name": "Kannada (Indic Tiny)",
+    "version": 1,
+    "sampleRate": 24000,
+    "languages": [
+     "kn-IN"
+    ],
+    "quality": "normal",
+    "espeakData": "none",
+    "files": {
+     "model": "flow_decoder.onnx",
+     "vocoder": "vocoder.onnx",
+     "extra": {
+      "text_encoder": "text_encoder.onnx",
+      "config": "indic-tiny.json"
+     }
+    },
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "female",
+      "name": "Female",
+      "gender": "female"
+     },
+     {
+      "sid": 1,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "female",
+    "license": {
+     "name": "CC BY 4.0",
+     "holder": "Sulabh Katiyar (Indic Tiny TTS model) · recordings: AI4Bharat Rasa and IISc LIMMITS/SYSPIN · vocoder: Vocos (MIT)",
+     "url": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-kannada"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-1/indic-tiny-kn.tar.bz2",
+    "sha256": "4d4061d367b0ab32834bbcaf0e12b31a2ba03029afc5c0e3eac7a5b0317aa9f3",
+    "size": 86165083,
+    "format": "tar.bz2",
+    "root": "indic-tiny-kn"
+   },
+   "installedSize": 91023191,
+   "summary": "A female and a male Kannada voice from a small model made for Indian languages; fast enough for any phone.",
+   "speedHint": 1.6
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "indic-tiny-or",
+    "family": "indic_tiny",
+    "name": "Odia (Indic Tiny)",
+    "version": 1,
+    "sampleRate": 24000,
+    "languages": [
+     "or-IN"
+    ],
+    "quality": "normal",
+    "espeakData": "none",
+    "files": {
+     "model": "flow_decoder.onnx",
+     "vocoder": "vocoder.onnx",
+     "extra": {
+      "text_encoder": "text_encoder.onnx",
+      "config": "indic-tiny.json"
+     }
+    },
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "female",
+      "name": "Female",
+      "gender": "female"
+     },
+     {
+      "sid": 1,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "female",
+    "license": {
+     "name": "CC BY 4.0",
+     "holder": "Sulabh Katiyar (Indic Tiny TTS model) · recordings: AI4Bharat Rasa · vocoder: Vocos (MIT)",
+     "url": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-odia"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-1/indic-tiny-or.tar.bz2",
+    "sha256": "dd7d7ae129fe14ebb39e4efcc84ae56903aa8e3d4d26ffe9cc47a38d1c6919aa",
+    "size": 86162866,
+    "format": "tar.bz2",
+    "root": "indic-tiny-or"
+   },
+   "installedSize": 91019119,
+   "summary": "A female and a male Odia voice from a small model made for Indian languages; fast enough for any phone.",
+   "speedHint": 1.6
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "indic-tiny-ml",
+    "family": "indic_tiny",
+    "name": "Malayalam (Indic Tiny)",
+    "version": 1,
+    "sampleRate": 24000,
+    "languages": [
+     "ml-IN"
+    ],
+    "quality": "normal",
+    "espeakData": "none",
+    "files": {
+     "model": "flow_decoder.onnx",
+     "vocoder": "vocoder.onnx",
+     "extra": {
+      "text_encoder": "text_encoder.onnx",
+      "config": "indic-tiny.json"
+     }
+    },
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "female",
+      "name": "Female",
+      "gender": "female"
+     },
+     {
+      "sid": 1,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "female",
+    "license": {
+     "name": "CC BY 4.0",
+     "holder": "Sulabh Katiyar (Indic Tiny TTS model) · recordings: AI4Bharat Rasa · vocoder: Vocos (MIT)",
+     "url": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-malayalam"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-1/indic-tiny-ml.tar.bz2",
+    "sha256": "734122ecad1e5c8ff999b96dd4e17a37d01ca3292ed73885a67a88b9e719e4c5",
+    "size": 86168680,
+    "format": "tar.bz2",
+    "root": "indic-tiny-ml"
+   },
+   "installedSize": 91023226,
+   "summary": "A female and a male Malayalam voice from a small model made for Indian languages; fast enough for any phone.",
+   "speedHint": 1.6
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "indic-tiny-pa",
+    "family": "indic_tiny",
+    "name": "Punjabi (Indic Tiny)",
+    "version": 1,
+    "sampleRate": 24000,
+    "languages": [
+     "pa-IN"
+    ],
+    "quality": "normal",
+    "espeakData": "none",
+    "files": {
+     "model": "flow_decoder.onnx",
+     "vocoder": "vocoder.onnx",
+     "extra": {
+      "text_encoder": "text_encoder.onnx",
+      "config": "indic-tiny.json"
+     }
+    },
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "female",
+      "name": "Female",
+      "gender": "female"
+     },
+     {
+      "sid": 1,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "female",
+    "license": {
+     "name": "CC BY 4.0",
+     "holder": "Sulabh Katiyar (Indic Tiny TTS model) · recordings: AI4Bharat Rasa · vocoder: Vocos (MIT)",
+     "url": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-punjabi"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-1/indic-tiny-pa.tar.bz2",
+    "sha256": "e5e5435a75bddc5790613cba1683cab2fad86d1b3d648af50b113770a6b29ea1",
+    "size": 86162678,
+    "format": "tar.bz2",
+    "root": "indic-tiny-pa"
+   },
+   "installedSize": 91018617,
+   "summary": "A female and a male Punjabi voice from a small model made for Indian languages; fast enough for any phone.",
+   "speedHint": 1.6
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "indic-tiny-as",
+    "family": "indic_tiny",
+    "name": "Assamese (Indic Tiny)",
+    "version": 1,
+    "sampleRate": 24000,
+    "languages": [
+     "as-IN"
+    ],
+    "quality": "normal",
+    "espeakData": "none",
+    "files": {
+     "model": "flow_decoder.onnx",
+     "vocoder": "vocoder.onnx",
+     "extra": {
+      "text_encoder": "text_encoder.onnx",
+      "config": "indic-tiny.json"
+     }
+    },
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "female",
+      "name": "Female",
+      "gender": "female"
+     },
+     {
+      "sid": 1,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "female",
+    "license": {
+     "name": "CC BY 4.0",
+     "holder": "Sulabh Katiyar (Indic Tiny TTS model) · recordings: AI4Bharat Rasa · vocoder: Vocos (MIT)",
+     "url": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-assamese"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-1/indic-tiny-as.tar.bz2",
+    "sha256": "8f3f70f34b0553300de3a9a4a89bc224886a4790048af98ee0b0894b6f6cf098",
+    "size": 86164526,
+    "format": "tar.bz2",
+    "root": "indic-tiny-as"
+   },
+   "installedSize": 91021196,
+   "summary": "A female and a male Assamese voice from a small model made for Indian languages; fast enough for any phone.",
+   "speedHint": 1.6
   }
  ]
 }

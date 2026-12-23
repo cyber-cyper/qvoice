@@ -63,6 +63,12 @@ def convert(c):
     }
 
 
+def credit(sources):
+    """The voice card's credit line: model author, recordings, vocoder (all CC BY 4.0 but the MIT vocoder)."""
+    recordings = " and ".join(s.split(" (")[0] for s in sources)
+    return f"Sulabh Katiyar (Indic Tiny TTS model) · recordings: {recordings} · vocoder: Vocos (MIT)"
+
+
 def read(folder, repo):
     d = os.path.join(folder, repo)
     config = json.load(open(os.path.join(d, "config.json"), encoding="utf-8-sig"))
@@ -111,11 +117,18 @@ def main():
 
         voices = config["voices"]
         sources = sorted({SOURCES["lim" if "_lim_" in voices[r] else "rasa"] for r in ("female", "male")})
+        # The same manifest goes into the catalogue (make_catalog.py drops
+        # "source"), so it follows the catalogue's rules: the licence name is
+        # one the app has the text of ("CC BY 4.0", the acoustic model's), and
+        # the credit line names everyone CC BY 4.0 asks to be credited, plus
+        # the MIT vocoder. Named like the other voices ("Kazakh (Piper)"):
+        # language first, then the model family; no "(trial)", the card's
+        # Preview line says that (slice 44).
         write(os.path.join(out, "qvoice-voice.json"), {
             "schema": 1,
             "id": f"indic-tiny-{code}",
             "family": "indic_tiny",
-            "name": f"Indic Tiny {name} (trial)",
+            "name": f"{name} (Indic Tiny)",
             "version": 1,
             "sampleRate": config["sample_rate"],
             "languages": [f"{code}-IN"],
@@ -132,8 +145,8 @@ def main():
             ],
             "defaultSpeaker": "female",
             "license": {
-                "name": f"CC BY 4.0 (acoustic model, trained on {' and '.join(sources)}); MIT (Vocos vocoder)",
-                "holder": "sulabhkatiyar on Hugging Face (model); " + "; ".join(s.split(" (")[0] for s in sources) + " (recordings)",
+                "name": "CC BY 4.0",
+                "holder": credit(sources),
                 "url": f"https://huggingface.co/{repo}",
             },
             "source": {"url": f"https://huggingface.co/{repo}/tree/{revision}"},

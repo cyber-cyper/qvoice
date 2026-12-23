@@ -8,13 +8,17 @@ comes from the real archive, never from typing: run
     python tools/catalog/make_catalog.py --archives DIR
 
 where DIR holds the downloaded .tar.bz2 files named as on
-https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models . For every
-voice the script also checks, inside the archive:
+https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models and, for the
+Indian voices, https://github.com/cyber-cyper/qvoice/releases/tag/voices-1
+(QVoice's own release, D-069). For every voice the script also checks,
+inside the archive:
 
   * every file the manifest names exists (what the app checks after install);
   * the bundled espeak-ng-data is byte-identical to the copy QVoice ships
     (app/src/main/assets/bundled/espeak-ng-data.zip) when the voice is marked
-    espeakData "shared" — otherwise sharing it would change pronunciation.
+    espeakData "shared" — otherwise sharing it would change pronunciation;
+  * an Indian voice's indic-tiny.json is byte-identical to the one in
+    tools/packs/ that the app's tests read.
 
 What it cannot check is how a voice sounds: that is the sandbox validation
 (ASR round trip, pitch, speed) recorded in docs/CATALOGUE.md. Add a voice here
@@ -34,9 +38,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 OUT = os.path.join(ROOT, "app", "src", "main", "assets", "catalog.json")
 SHARED_ESPEAK_ZIP = os.path.join(ROOT, "app", "src", "main", "assets", "bundled", "espeak-ng-data.zip")
 BASE_URL = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/"
+# QVoice's own voice release (D-069). Its assets are never replaced: a changed
+# voice goes into voices-2, with a new manifest version.
+VOICES_1_URL = "https://github.com/cyber-cyper/qvoice/releases/download/voices-1/"
+PACKS = os.path.join(ROOT, "tools", "packs")
 
 # Bump whenever the catalogue content changes.
-CATALOG_VERSION = 3
+CATALOG_VERSION = 4
 
 # speedHint: how fast a voice runs relative to the built-in voice (Kitten nano
 # fp32 = 1.0), measured on a Galaxy M31 (Exynos 9611, 4 threads) in the
@@ -249,6 +257,48 @@ def piper_voice(archive, name, tag, sample_rate, quality, speakers, default, lic
     }
 
 
+# ---------------------------------------------------------------------------
+# Indian voices: Indic Tiny TTS by Sulabh Katiyar (roadmap L1/L2, D-063,
+# D-068, D-069), one pack per language, packed from the publisher's pinned
+# files into QVoice's release voices-1. The manifest is the pack's own
+# tools/packs/indic-tiny-<code>/qvoice-voice.json (written by
+# tools/packs/make_indic_packs.py; the debug installer pushes the same file),
+# minus "source", which the catalogue schema doesn't carry. Release builds
+# list a language only once its Preview check passed (voices/VoiceRelease.kt);
+# debug builds list all ten. Tamil isn't here: it waits for its blind test
+# against Google (roadmap R6/R7).
+#
+# speedHint 1.6: sandbox RTF (2 threads), Hindi, 8 sentences per voice
+# against Piper LJ medium (hint 1.8) in alternating runs: Indic Tiny
+# 0.081-0.087, LJ 0.068-0.086 -> 1.5-1.8 per pair; 1.6 is the lower middle,
+# because on a phone the vocoder's inverse STFT runs in Kotlin, not numpy.
+# All ten languages share one architecture and one vocoder (make_indic_packs.py
+# asserts both), so one hint fits all; the phone measures the real speed after
+# the first sentence (engine/SpeedBook.kt).
+# ---------------------------------------------------------------------------
+INDIC_TINY_LANGUAGES = [  # by speakers in India, as in make_indic_packs.py
+    ("hi", "Hindi"), ("bn", "Bengali"), ("mr", "Marathi"), ("te", "Telugu"), ("gu", "Gujarati"),
+    ("kn", "Kannada"), ("or", "Odia"), ("ml", "Malayalam"), ("pa", "Punjabi"), ("as", "Assamese"),
+]
+
+
+def indic_tiny(code, name):
+    pack = os.path.join(PACKS, f"indic-tiny-{code}")
+    with open(os.path.join(pack, "qvoice-voice.json"), encoding="utf-8") as fh:
+        manifest = json.load(fh)
+    manifest.pop("source")
+    assert manifest["id"] == f"indic-tiny-{code}" and manifest["languages"] == [f"{code}-IN"], code
+    return {
+        "archive": manifest["id"],
+        "base": VOICES_1_URL,
+        "manifest": manifest,
+        "summary": f"A female and a male {name} voice from a small model made for Indian languages; "
+                   "fast enough for any phone.",
+        "speedHint": 1.6,
+        "same_as": {"indic-tiny.json": os.path.join(pack, "indic-tiny.json")},
+    }
+
+
 KAZAKH_LICENSE = {"name": "CC BY 4.0", "holder": "ISSAI, Nazarbayev University (KazakhTTS recordings) · voice: rhasspy/piper-voices",
                   "url": "https://github.com/IS2AI/Kazakh_TTS"}
 
@@ -290,7 +340,7 @@ VOICES = [
          "url": "https://huggingface.co/rhasspy/piper-voices/blob/main/ca/ca_ES/upc_pau/x_low/MODEL_CARD"},
         "A Catalan voice, small and fast enough for any phone; plain sound. Trained on the UPC FestCat recordings.",
         2.7),
-]
+] + [indic_tiny(code, name) for code, name in INDIC_TINY_LANGUAGES]
 
 
 def required_files(m):
@@ -313,7 +363,7 @@ def measure(path, voice, shared):
         for block in iter(lambda: fh.read(1 << 20), b""):
             h.update(block)
     m = voice["manifest"]
-    names, installed, espeak = set(), 0, {}
+    names, installed, espeak, checked = set(), 0, {}, set()
     tops = set()
     with tarfile.open(path, "r:bz2") as t:
         for member in t:
@@ -327,13 +377,18 @@ def measure(path, voice, shared):
             if member.issym() or member.islnk():
                 sys.exit(f"{voice['archive']}: contains a link ({name}); the installer skips links")
             names.add(rel.rstrip("/"))
+            if member.isfile() and rel in voice.get("same_as", {}):
+                with open(voice["same_as"][rel], "rb") as fh:
+                    if t.extractfile(member).read() != fh.read():
+                        sys.exit(f"{voice['archive']}: {rel} differs from {voice['same_as'][rel]}")
+                checked.add(rel)
             if member.isfile():
                 if rel.startswith("espeak-ng-data/"):
                     espeak[rel[len("espeak-ng-data/"):]] = hashlib.sha256(t.extractfile(member).read()).hexdigest()
                     if m["espeakData"] == "shared":
                         continue
                 installed += member.size
-    missing = [f for f in required_files(m) if f not in names]
+    missing = [f for f in required_files(m) if f not in names] + sorted(set(voice.get("same_as", {})) - checked)
     if missing:
         sys.exit(f"{voice['archive']}: archive lacks {missing}")
     if m["espeakData"] == "shared" and espeak != shared:
@@ -355,7 +410,7 @@ def main():
         got = measure(path, voice, shared)
         entry = {
             "manifest": voice["manifest"],
-            "download": {"url": BASE_URL + voice["archive"] + ".tar.bz2", "sha256": got["sha256"],
+            "download": {"url": voice.get("base", BASE_URL) + voice["archive"] + ".tar.bz2", "sha256": got["sha256"],
                          "size": got["size"], "format": "tar.bz2", "root": got["root"]},
             "installedSize": got["installed"],
             "summary": voice["summary"],

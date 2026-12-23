@@ -12,9 +12,39 @@ owner build logs, limitations) are in commit `8027f6b` and on the branch
 
 ## 1.2.0 (versionCode 5), in progress
 
-Slices 37–42 below, with their versions set: 1.2.0, versionCode 5 (1.1.1,
+Slices 37–45 below, with their versions set: 1.2.0, versionCode 5 (1.1.1,
 the Kokoro hotfix, is 4). Not uploaded yet: the owner's phone checks come
 first.
+
+## Unreleased — slice 45, ten Indian voices in the library (branch `l1-indic-languages`)
+
+Roadmap L2, third part (D-069): catalogue version 4. Debug builds list the
+voices for download now; release builds list each language only after its
+Preview check (none yet).
+
+- **Hindi, Bengali, Marathi, Telugu, Gujarati, Kannada, Odia, Malayalam,
+  Punjabi and Assamese** in the voice library, each a female and a male
+  voice: 86 MB to download (91 MB installed), from QVoice's own GitHub
+  release `voices-1` (published 23 Dec 2026). Sizes and checksums were
+  measured from the published files; each archive's `indic-tiny.json` is
+  checked byte-identical to the one in `tools/packs/`.
+- Named like the other voices, language first: "Hindi (Indic Tiny)" (was
+  "Indic Tiny Hindi (trial)"; the Preview line says what "trial" did). Their
+  licence is now plain "CC BY 4.0", so the card's Licence button opens its
+  text; before, the long combined name matched no licence text.
+- **The Licence dialog shows the credit line and source link** above the
+  licence text, for every voice. CC BY 4.0 (the Indian and Kazakh voices)
+  asks for the creators to be credited with the material; until now the
+  holder only appeared in the catalogue.
+- Speed: one hint for all ten (1.6x the built-in voice), from a sandbox run
+  of the Hindi voice against Piper LJ. On a slow phone that makes the
+  Indian voice the automatic Hindi default over Supertonic, which doesn't
+  keep up there; with unknown speed, Supertonic's higher quality label
+  still wins.
+- Tests: the Indian entries are exactly their pack manifests, come from
+  `voices-1`, and credit the model's author and the recordings; Tamil stays
+  out until its blind test (R6/R7); the sherpa-onnx config test skips the
+  family it doesn't run.
 
 ## Unreleased — slice 44, the app side of public Indian voices (branch `l1-indic-languages`)
 

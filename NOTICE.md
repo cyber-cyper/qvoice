@@ -65,10 +65,12 @@ the shared data set.
 
 ## Voices users can download
 
-These are not in the APK: the voice library downloads them from the
-sherpa-onnx `tts-models` release on GitHub when a user asks, and shows each
-one's licence (texts in `app/src/main/assets/licenses/`). Details and
-validation: docs/CATALOGUE.md.
+These are not in the APK: the voice library downloads them when a user
+asks, from the sherpa-onnx `tts-models` release on GitHub, or, for the
+Indian voices, from QVoice's own release `voices-1` (each archive carries the
+publisher's LICENSE.md). The library shows each one's credit line and
+licence (texts in `app/src/main/assets/licenses/`). Details and validation:
+docs/CATALOGUE.md.
 
 | Voice | Rights holder | Licence |
 |---|---|---|
@@ -77,6 +79,7 @@ validation: docs/CATALOGUE.md.
 | Piper voices LJ, Kristin, Norman, John, Cori | Bryce Beattie (training); published in rhasspy/piper-voices | MIT. Recordings: LJ Speech and LibriVox, public domain |
 | Piper Kazakh (issai, 6 speakers) and Raya (fast) | rhasspy/piper-voices; recordings: ISSAI, Nazarbayev University (KazakhTTS) | Recordings CC BY 4.0 |
 | Piper Pau (Catalan) | rhasspy/piper-voices; recordings: UPC TALP Research Center (FestCat) | Recordings CC BY-SA 3.0 ES |
+| Indic Tiny TTS: Hindi, Bengali, Marathi, Telugu, Gujarati, Kannada, Odia, Malayalam, Punjabi, Assamese (unchanged) | Sulabh Katiyar (models); recordings: AI4Bharat Rasa, and IISc SPIRE Lab's SYSPIN corpus for the Marathi male and Kannada female voices; vocoder: Vocos (charactr) | Models and recordings CC BY 4.0; vocoder MIT |
 
 Kokoro and the Piper voices phonemize with eSpeak NG and reuse QVoice's
 shared eSpeak NG data (GPL-3.0-or-later; each archive's copy was checked

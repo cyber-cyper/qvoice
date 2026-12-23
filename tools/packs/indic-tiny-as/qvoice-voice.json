@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "indic-tiny-as",
   "family": "indic_tiny",
-  "name": "Indic Tiny Assamese (trial)",
+  "name": "Assamese (Indic Tiny)",
   "version": 1,
   "sampleRate": 24000,
   "languages": [
@@ -34,8 +34,8 @@
   ],
   "defaultSpeaker": "female",
   "license": {
-    "name": "CC BY 4.0 (acoustic model, trained on AI4Bharat Rasa (CC BY 4.0)); MIT (Vocos vocoder)",
-    "holder": "sulabhkatiyar on Hugging Face (model); AI4Bharat Rasa (recordings)",
+    "name": "CC BY 4.0",
+    "holder": "Sulabh Katiyar (Indic Tiny TTS model) · recordings: AI4Bharat Rasa · vocoder: Vocos (MIT)",
     "url": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-assamese"
   },
   "source": {

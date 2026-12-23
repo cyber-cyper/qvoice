@@ -1,0 +1,91 @@
+# Copies the voice archives QVoice offers from sherpa-onnx's "tts-models"
+# release into QVoice's own release voices-4, so that a file changed upstream
+# can't break downloads (Kokoro's was, on 26 October 2026: every download of
+# it failed its checksum in QVoice 1.0.0 and 1.1.0).
+#
+# Started by hand only: Actions -> "Voice archives" -> Run workflow. Each file
+# must match the checksum in QVoice's catalogue (catalog.json, version 7), or
+# nothing is uploaded. The release is left as a DRAFT: the owner looks at it
+# and publishes it. A published voices-4 is never changed (docs/ARCHITECTURE.md
+# D-069); a changed voice needs a new release and a new list here.
+name: Voice archives
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: voice-archives
+
+jobs:
+  mirror:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: voices-4
+    steps:
+      - name: Stop if the release is already published
+        run: |
+          set -euo pipefail
+          # Drafts are listed too: the token may write.
+          state=$(gh api "repos/$GH_REPO/releases?per_page=100" --paginate \
+            --jq ".[] | select(.tag_name == \"$TAG\") | if .draft then \"draft\" else \"published\" end")
+          if [ "$state" = "published" ]; then echo "::error::$TAG is published and never changes."; exit 1; fi
+          if [ -n "$state" ]; then echo "::error::A draft of $TAG exists. Delete it on the Releases page, then run this again."; exit 1; fi
+
+      - name: Download and check the archives (1.1 GB)
+        run: |
+          set -euo pipefail
+          cat > SHA256SUMS.txt <<'SUMS'
+          60703707bc05ccd48d60e1eb723f38b07d6e474795a0b6a588d7220400e0f7a4  kokoro-multi-lang-v1_0.tar.bz2
+          82fa96f91c4ef8abaae3a14a3f4153facf88bed821d1f7331cec2700f432c427  sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2
+          3dfb4b759d8be032a4903a9538d128b0fda2a06ab1de6cbc2d93a97e2dd83dba  vits-piper-en_US-ljspeech-medium.tar.bz2
+          c2206f572df2956c50b1ae3367eebce3853c663e890cba8048cd62b1e4dbe6c7  vits-piper-en_US-kristin-medium.tar.bz2
+          1f32065d480abe9abc7c7f91442125d0b34c1cc065d1e600466cac408eabf3b8  vits-piper-en_US-norman-medium.tar.bz2
+          d90362cfa48e429d3096f644785184446145b6e38216f2eaf4c0601b8aad5a36  vits-piper-en_US-john-medium.tar.bz2
+          49c9a5361bbdd95d7ca9687c4de11e5908481f65e7c7c368960df79949fdac2b  vits-piper-en_GB-cori-medium.tar.bz2
+          6c59955f7f5e3fc50b130ced59a430eb4ef62d69155af4ce836db0dde4a42682  vits-piper-kk_KZ-issai-high.tar.bz2
+          fce067c8c078d96586fba3a429b1acbf7911a1248b04eebfebab2cf110966ce0  vits-piper-kk_KZ-raya-x_low.tar.bz2
+          9c06bc1c2fa9f132df02f413d5b3a93b37682edcb6d41be97b725775bf5e28ba  vits-piper-ca_ES-upc_pau-x_low.tar.bz2
+          493ad56f2d8a03ba9071c30b6d5aa59b96aba13955f7ae4387d426ee65fd60bd  vits-piper-is_IS-salka-medium.tar.bz2
+          22acffbaf4b919881ec463126eda7bf14f7dc8d4beb0cc84e161760702ada328  vits-piper-is_IS-steinn-medium.tar.bz2
+          SUMS
+          while read -r sum file; do
+            curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors -o "$file" \
+              "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/$file"
+            echo "$sum  $file" | sha256sum -c -
+          done < SHA256SUMS.txt
+
+      - name: Put them into a draft release
+        run: |
+          set -euo pipefail
+          cat > notes.md <<'NOTES'
+          QVoice downloads these voices from here. They are unchanged copies of the archives in [sherpa-onnx's tts-models release](https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models), kept here so that they stay exactly the files QVoice was tested with. Checksums: SHA256SUMS.txt.
+
+          | Voice | Archive | Credit | Licence |
+          |---|---|---|---|
+          | Kokoro | `kokoro-multi-lang-v1_0.tar.bz2` | hexgrad (Kokoro-82M) | [Apache-2.0](https://huggingface.co/hexgrad/Kokoro-82M) |
+          | Supertonic 3 | `sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2` | Supertone Inc. | [OpenRAIL-M](https://huggingface.co/Supertone/supertonic-3) |
+          | LJ (Piper) | `vits-piper-en_US-ljspeech-medium.tar.bz2` | Bryce Beattie · rhasspy/piper-voices | [MIT](https://huggingface.co/rhasspy/piper-voices) |
+          | Kristin (Piper) | `vits-piper-en_US-kristin-medium.tar.bz2` | Bryce Beattie · rhasspy/piper-voices | [MIT](https://huggingface.co/rhasspy/piper-voices) |
+          | Norman (Piper) | `vits-piper-en_US-norman-medium.tar.bz2` | Bryce Beattie · rhasspy/piper-voices | [MIT](https://huggingface.co/rhasspy/piper-voices) |
+          | John (Piper) | `vits-piper-en_US-john-medium.tar.bz2` | Bryce Beattie · rhasspy/piper-voices | [MIT](https://huggingface.co/rhasspy/piper-voices) |
+          | Cori (Piper) | `vits-piper-en_GB-cori-medium.tar.bz2` | Bryce Beattie · rhasspy/piper-voices | [MIT](https://huggingface.co/rhasspy/piper-voices) |
+          | Kazakh (Piper) | `vits-piper-kk_KZ-issai-high.tar.bz2` | ISSAI, Nazarbayev University (KazakhTTS recordings) · voice: rhasspy/piper-voices | [CC BY 4.0](https://github.com/IS2AI/Kazakh_TTS) |
+          | Raya, fast (Piper) | `vits-piper-kk_KZ-raya-x_low.tar.bz2` | ISSAI, Nazarbayev University (KazakhTTS recordings) · voice: rhasspy/piper-voices | [CC BY 4.0](https://github.com/IS2AI/Kazakh_TTS) |
+          | Pau (Piper) | `vits-piper-ca_ES-upc_pau-x_low.tar.bz2` | UPC TALP Research Center (FestCat recordings) · voice: rhasspy/piper-voices | [CC BY-SA 3.0 ES](https://huggingface.co/rhasspy/piper-voices/blob/main/ca/ca_ES/upc_pau/x_low/MODEL_CARD) |
+          | Salka (Piper) | `vits-piper-is_IS-salka-medium.tar.bz2` | Reykjavík University and RÚV (Talrómur recordings) · voice: rhasspy/piper-voices | [CC BY 4.0](https://huggingface.co/rhasspy/piper-voices/blob/main/is/is_IS/salka/medium/MODEL_CARD) |
+          | Steinn (Piper) | `vits-piper-is_IS-steinn-medium.tar.bz2` | Reykjavík University and RÚV (Talrómur recordings) · voice: rhasspy/piper-voices | [CC BY 4.0](https://huggingface.co/rhasspy/piper-voices/blob/main/is/is_IS/steinn/medium/MODEL_CARD) |
+
+          Each archive carries its publisher's LICENSE or MODEL_CARD. The licence texts are in [QVoice's source](https://github.com/cyber-cyper/qvoice/tree/main/app/src/main/assets/licenses), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode) and [CC BY-SA 3.0 ES](https://creativecommons.org/licenses/by-sa/3.0/es/legalcode.es). Supertonic 3 may be used only within the use restrictions in Attachment A of its OpenRAIL-M licence (the LICENSE file in its archive). The Kokoro and Piper archives include eSpeak NG's data (GPL-3.0-or-later); its source is in the release [gpl-sources-1.13.8](https://github.com/cyber-cyper/qvoice/releases/tag/gpl-sources-1.13.8).
+
+          These files are never replaced in place: a changed voice goes into a new release.
+          NOTES
+          gh release create "$TAG" --draft --latest=false --target main \
+            --title "Voices: Kokoro, Supertonic and Piper, set 4" --notes-file notes.md \
+            ./*.tar.bz2 SHA256SUMS.txt
+          echo "Draft ready: https://github.com/$GH_REPO/releases" >> "$GITHUB_STEP_SUMMARY"

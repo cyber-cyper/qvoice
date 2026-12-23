@@ -867,6 +867,26 @@ word maps to the whole word it replaced. Stored as one JSON file in
 D-050), read into an in-memory snapshot the binder threads use (D-009), at
 most 500 entries; a damaged entry is dropped, not fatal.
 
+**D-067 "Save as audio" goes through the public TTS API and writes M4A
+(slice 39, roadmap R11).** The reader's text is rendered paragraph by
+paragraph with `TextToSpeech.synthesizeToFile`, bound to QVoice by package
+name like the reader's own speaker, so the file has the voices, speed and
+corrections (D-066) the user hears; each paragraph in its own language, as
+the reader picks it (paragraphs no voice reads are left out and counted).
+The WAVs are joined with a 350 ms pause between paragraphs and encoded to
+AAC-LC 64 kbit/s mono in MPEG-4 with Android's MediaCodec and MediaMuxer: no
+encoder library, about 29 MB an hour against about 170 MB for WAV, and
+playable everywhere (Android has no MP3 encoder). A paragraph in a voice
+with another sample rate is resampled to the first one's. The file is made
+in the cache and copied at the end to a document the user created with
+ACTION_CREATE_DOCUMENT (no storage permission; MediaMuxer needs a seekable
+file, which a cloud document isn't). No foreground service: Play reviews
+every foreground-service type an app declares, and the reader's
+`mediaPlayback` type doesn't cover an export, so the screen stays on while
+it runs and the dialog says to keep QVoice open. One engine failure per
+paragraph is retried with a fresh connection; Cancel or a failure deletes
+the half-made document.
+
 ## What was taken from each reference app, and what was left behind
 
 | App | Taken | Left behind (and why) |

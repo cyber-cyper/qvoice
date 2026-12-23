@@ -38,10 +38,15 @@ ChatGPT's per-slice backlog (25A–32B3A4W) is in commit `8027f6b`.
    waiting for the owner's phone check** (`TESTING.md`, "Slice 38"). Later:
    import/export of the list, if users ask.
 7. **R10** Malayalam, then Telugu (same family, new packs).
+8. **R11** "Save as audio" in the reader: **built (slice 39, branch
+   `r11-save-audio`, on top of R9); waiting for the owner's phone check**
+   (`TESTING.md`, "Slice 39"). Later, if asked: an export that carries on
+   with the app in the background (needs a foreground-service type that Play
+   reviews), and "Save as audio" from the share sheet without opening the
+   reader.
 
 ## Later
 
-- "Save as audio" in the reader (`synthesizeToFile` already exists).
 - Listening to a voice before downloading it (needs samples we may
   redistribute).
 - Per-app voices (Marmalade-style).

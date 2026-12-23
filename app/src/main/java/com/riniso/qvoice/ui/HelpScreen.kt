@@ -64,6 +64,7 @@ private val HELP = listOf(
     HelpItem(R.string.help_q_talkback, R.string.help_a_talkback, HelpAction.VOICES),
     HelpItem(R.string.help_q_language, R.string.help_a_language, HelpAction.VOICES),
     HelpItem(R.string.help_q_pronunciation, R.string.help_a_pronunciation, HelpAction.PRONUNCIATION),
+    HelpItem(R.string.help_q_save_audio, R.string.help_a_save_audio),
     HelpItem(R.string.help_q_private, R.string.help_a_private, HelpAction.PRIVACY),
     HelpItem(R.string.help_q_clipboard, R.string.help_a_clipboard),
     HelpItem(R.string.help_q_storage, R.string.help_a_storage, HelpAction.VOICES),

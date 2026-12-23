@@ -25,11 +25,14 @@ import com.riniso.qvoice.engine.ThreadPolicy
 import com.riniso.qvoice.reader.FileMemoryStore
 import com.riniso.qvoice.reader.NowPlaying
 import com.riniso.qvoice.reader.ReadAloud
+import com.riniso.qvoice.reader.AacFileEncoder
+import com.riniso.qvoice.reader.AudioExport
 import com.riniso.qvoice.reader.ReadAloudService
 import com.riniso.qvoice.reader.ReaderLanguage
 import com.riniso.qvoice.reader.ReaderMemory
 import com.riniso.qvoice.reader.ReaderStartup
 import com.riniso.qvoice.reader.SystemPlaybackGuard
+import com.riniso.qvoice.reader.TtsFileRenderer
 import com.riniso.qvoice.reader.TtsSpeaker
 import com.riniso.qvoice.service.ExposedVoice
 import com.riniso.qvoice.service.SpeechStats
@@ -139,6 +142,22 @@ class AppGraph(context: Context) {
     private val mainScope = MainScope()
     private val readerStartup = ReaderStartup()
     val readerReady = readerStartup.ready
+
+    /**
+     * "Save as audio" in the reader (D-067): app-wide like [readAloud], so an
+     * export carries on through a rotation or the reader closing. Temporary
+     * files in the cache (not backed up), deleted after each export.
+     */
+    val audioExport: AudioExport by lazy {
+        AudioExport(
+            renderer = TtsFileRenderer(appContext),
+            encoderFactory = { rate, file -> AacFileEncoder(rate, file) },
+            workDir = File(appContext.cacheDir, "export"),
+            scope = mainScope,
+            clock = SystemClock::elapsedRealtime,
+            log = { message, error -> Log.w(TAG, message, error) },
+        )
+    }
 
     /**
      * Read aloud (the reader screen, "Read aloud" in text selections, Share):

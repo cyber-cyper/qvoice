@@ -10,6 +10,26 @@ The detailed notes ChatGPT wrote for each of slices 25A–32B3A4W (test counts,
 owner build logs, limitations) are in commit `8027f6b` and on the branch
 `research/tamil-32B3A4W`, in this file and in `docs/TESTING.md`.
 
+## Unreleased — slice 39, "Save as audio" (branch `r11-save-audio`)
+
+Roadmap R11 (D-067). On top of slices 37–38.
+
+- Reader → ⋮ → **Save as audio**: pick where to save (the name is the
+  text's first words), and QVoice makes one M4A file of the whole text, each
+  paragraph in its own language's voice, at the reader's speed, with your
+  pronunciation corrections. A short pause separates paragraphs.
+- Progress with "Paragraph 3 of 12 · about 2 minutes left", and Cancel
+  (which removes the half-made file). Reading pauses while it saves; the
+  screen stays on until it's done.
+- When it's done: the file's name, how many paragraphs were left out for
+  want of a voice (if any), and **Share**.
+- Clear messages when no voice reads the text, the engine stops, the phone
+  can't make the file, or the chosen folder can't be written.
+- New Help question: "Can I save the text as an audio file?"
+- Tests: file names, time left, resampling, WAV reading, and the export's
+  sequencing (pauses, voices at other rates, the retry, failures, Cancel)
+  with a fake engine and encoder.
+
 ## Unreleased — slice 38, the Pronunciation screen (branch `r9-pronunciation`)
 
 Roadmap R9, second half (D-066).

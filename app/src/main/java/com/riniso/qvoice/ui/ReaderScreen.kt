@@ -79,6 +79,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.riniso.qvoice.R
+import com.riniso.qvoice.reader.AudioExport
 import com.riniso.qvoice.reader.ReadAloud
 import com.riniso.qvoice.reader.ReaderText
 import com.riniso.qvoice.reader.formatSleepTime
@@ -112,8 +113,12 @@ fun ReaderScreen(
     /** The text size on top of the phone's (ReaderTextSize.STEPS), and its change. */
     textScale: Float,
     onTextScale: (Float) -> Unit,
+    /** "Save as audio" in the ⋮ menu (D-067). */
+    export: AudioExport,
 ) {
     val state by reader.state.collectAsStateWithLifecycle()
+    val saveAsAudio = rememberSaveAsAudio(reader, export)
+    AudioExportDialog(export)
     // "Read something else" forgets the text (ReaderMemory deletes it); until
     // something new is read, one tap in the paste field brings it back.
     var cleared by remember { mutableStateOf<ReadAloud.State?>(null) }
@@ -135,6 +140,7 @@ fun ReaderScreen(
                         ReaderMenu(
                             textScale = textScale,
                             onTextScale = onTextScale,
+                            onSaveAsAudio = saveAsAudio,
                             // Back to the paste field, for something else to read
                             // (which also forgets the text: ReaderMemory).
                             onReadSomethingElse = {
@@ -504,12 +510,17 @@ private fun VoiceChoiceRow(row: VoiceRow, onClick: () -> Unit) {
 }
 
 /**
- * ⋮: the text size (four steps, the current one ticked) and "Read something
- * else". The latter lives here rather than as an icon in the bar: it forgets
+ * ⋮: the text size (four steps, the current one ticked), "Save as audio"
+ * and "Read something else". The latter lives here rather than as an icon in the bar: it forgets
  * the text (ReaderMemory), so it shouldn't sit one stray tap away.
  */
 @Composable
-private fun ReaderMenu(textScale: Float, onTextScale: (Float) -> Unit, onReadSomethingElse: () -> Unit) {
+private fun ReaderMenu(
+    textScale: Float,
+    onTextScale: (Float) -> Unit,
+    onSaveAsAudio: () -> Unit,
+    onReadSomethingElse: () -> Unit,
+) {
     var open by rememberSaveable { mutableStateOf(false) }
     val sizeNames = listOf(
         stringResource(R.string.reader_text_size_normal),
@@ -544,6 +555,14 @@ private fun ReaderMenu(textScale: Float, onTextScale: (Float) -> Unit, onReadSom
                 )
             }
             HorizontalDivider()
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.reader_save_audio)) },
+                onClick = {
+                    open = false
+                    onSaveAsAudio()
+                },
+                leadingIcon = { Icon(painterResource(R.drawable.ic_file_download), contentDescription = null) },
+            )
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.reader_new_text)) },
                 onClick = {

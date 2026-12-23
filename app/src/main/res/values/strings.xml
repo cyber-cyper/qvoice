@@ -216,6 +216,8 @@
     <string name="help_a_clipboard">Android shows that whenever an app reads the clipboard. QVoice reads it only when you tap Paste in the reader or confirm Read copied text.</string>
     <string name="help_q_pronunciation">QVoice says a name or word wrong. How do I fix it?</string>
     <string name="help_a_pronunciation">Open Pronunciation, type the word as it is written and how it should sound, tap Listen to check, then Save. The fix applies to whole words in every app that reads with QVoice. Choose a language if the fix should only apply in that language.</string>
+    <string name="help_q_save_audio">Can I save the text as an audio file?</string>
+    <string name="help_a_save_audio">Yes. In the reader, open the menu (⋮) and choose Save as audio, then pick a folder. QVoice makes one M4A file of the whole text, with your voices, speed and pronunciation fixes. Keep QVoice open until it finishes; then you can share the file from the same screen.</string>
     <string name="help_q_storage">How do I free up storage?</string>
     <string name="help_a_storage">Delete voices you don\'t use: Voices › the voice › Delete. The built-in voice is part of the app.</string>
     <string name="help_more_title">Still stuck?</string>
@@ -254,6 +256,20 @@
     <string name="reader_next">Next sentence</string>
     <string name="reader_speed_menu">Reading speed</string>
     <string name="reader_new_text">Read something else</string>
+    <string name="reader_save_audio">Save as audio</string>
+    <string name="export_default_name">QVoice audio</string>
+    <string name="export_running_title">Saving audio</string>
+    <string name="export_running_progress">Paragraph %1$d of %2$d</string>
+    <string name="export_keep_open">Keep QVoice open until it finishes. The screen stays on meanwhile.</string>
+    <string name="export_cancel">Cancel</string>
+    <string name="export_done_title">Audio saved</string>
+    <string name="export_share">Share</string>
+    <string name="export_close">Close</string>
+    <string name="export_failed_title">Couldn\'t save the audio</string>
+    <string name="export_failed_no_voice">No voice on this phone reads this text\'s language. Download one in Voices, then try again.</string>
+    <string name="export_failed_engine">QVoice stopped while making the audio. Try again; if it happens again, try a shorter text.</string>
+    <string name="export_failed_encoder">This phone couldn\'t make the audio file. Check that there is free storage, then try again.</string>
+    <string name="export_failed_target">The file couldn\'t be written in the place you chose. Try again and pick another folder.</string>
     <string name="action_back_to_previous_text">Back to the previous text</string>
     <string name="reader_menu">More options</string>
     <string name="reader_text_size">Text size</string>
@@ -311,6 +327,14 @@
     <string name="reader_voice_note">Used for %1$s by every app that reads aloud; you can also change it on Home.</string>
     <string name="reader_voice_none">No installed voice reads this paragraph\'s writing.</string>
 
+    <plurals name="export_minutes_left">
+        <item quantity="one">about %d minute left</item>
+        <item quantity="other">about %d minutes left</item>
+    </plurals>
+    <plurals name="export_skipped">
+        <item quantity="one">%d paragraph was left out: no voice on this phone reads its language.</item>
+        <item quantity="other">%d paragraphs were left out: no voice on this phone reads their language.</item>
+    </plurals>
     <plurals name="pack_voice_count">
         <item quantity="one">%1$d voice</item>
         <item quantity="other">%1$d voices</item>

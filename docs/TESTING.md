@@ -253,6 +253,24 @@ file. On the phone, with QVoice as the default engine:
 
 Report only what went wrong, if anything.
 
+## Slice 39 — "Save as audio" (branch `r11-save-audio`) — about 5 minutes
+
+Build the commit given in the handover note with the block at the top of
+this file. On the phone, in QVoice debug:
+
+1. Open the reader, paste two or three paragraphs of English (a news
+   article will do) and tap Play for a moment, then ⋮ → **Save as audio**.
+2. The "Save to" screen offers the text's first words as the name, ending in
+   `.m4a`. Pick Downloads and tap Save. The progress dialog counts the
+   paragraphs; reading pauses.
+3. "Audio saved" appears. Tap **Share** and send it to yourself in WhatsApp
+   (or any chat app): it plays there, at the reader's speed, with a short
+   pause between paragraphs.
+4. Start another save of the same text and tap **Cancel** partway through:
+   the dialog goes, and no half-made file is left in Downloads.
+
+Report only what went wrong, if anything.
+
 ## Automated checks
 
 | Check | Command | Where it runs |

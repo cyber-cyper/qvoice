@@ -70,7 +70,8 @@ Anything marked **(owner)** needs the owner, not an assistant.
 | **R8** | **Mixed Tamil–English in one request:** Latin spans go to an English voice; the audio is resampled to one rate and joined in one synthesis. | The main differentiator; QTune: Tamil Wisdom and LifeCue need it. | 50 mixed sentences, no lost words, ranges still correct. |
 | **R9** | **The user's pronunciation dictionary, for all voices** ("say X as Y", with a preview), applied in the engine before chunking, so it works in every app. Stored on the phone in `noBackupFilesDir`. | Differentiator 3; cheap once R5 exists. | A correction made in QVoice is heard in TalkBack and in a sister app. |
 | **R10** | **Malayalam, then Telugu,** from the same Indic Tiny collection: a new pack each, no new engine code. Each goes through its own licence check and blind test vs Google. | Reuses R4–R7. | The same gates as Tamil. |
-| Later | "Save as audio" in the reader (`synthesizeToFile` already exists); listening to a sample before downloading; per-app voices; Hindi on Indic Tiny (compared with the current Kokoro and Supertonic Hindi). | Useful, not urgent. | — |
+| **R11** | **"Save as audio" in the reader** (slice 39): the reader's text as one M4A file, saved where the user picks, with each paragraph in its own language's voice and the pronunciation corrections applied (D-067). | Competing readers offer it; people want to send speech in a chat app or listen offline in another player. Built while R6 waits for listeners. | A long English text and a mixed-language text saved, played in another app and shared. |
+| Later | Listening to a sample before downloading; per-app voices; Hindi on Indic Tiny (compared with the current Kokoro and Supertonic Hindi). | Useful, not urgent. | — |
 
 **Sister apps meanwhile:**
 - **LifeCue stays on RinisoSpeech 1.1.0** (A-C3). 1.1.2 needs a

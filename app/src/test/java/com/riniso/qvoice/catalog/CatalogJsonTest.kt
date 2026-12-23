@@ -125,7 +125,9 @@ class CatalogJsonTest {
 
     /**
      * Relative speeds from the Galaxy M31 logs (built-in voice = 1.0): Piper
-     * much faster, Kokoro much slower, Supertonic estimated in between.
+     * medium and x_low much faster, Kokoro much slower, Supertonic estimated
+     * in between. Piper "high" (Kazakh, slice 41) is a larger model: measured
+     * about 5.8x slower than Piper medium, so slower than the built-in voice.
      */
     @Test
     fun everyVoiceHasAPlausibleSpeedHint() {
@@ -133,7 +135,11 @@ class CatalogJsonTest {
             val hint = e.speedHint
             assertNotNull("${e.id}: speedHint", hint)
             when (e.manifest.family) {
-                VoiceFamily.VITS -> assertTrue("${e.id}: Piper medium is faster than the built-in voice", hint!! > 1.2f)
+                VoiceFamily.VITS -> if (e.id.endsWith("-high")) {
+                    assertTrue("${e.id}: Piper high is slower than the built-in voice", hint!! in 0.1f..1f)
+                } else {
+                    assertTrue("${e.id}: Piper medium and x_low are faster than the built-in voice", hint!! > 1.2f)
+                }
                 VoiceFamily.KOKORO -> assertTrue("${e.id}: Kokoro is far slower", hint!! < 0.5f)
                 else -> assertTrue("${e.id}: ${hint}", hint!! in 0.05f..5f)
             }

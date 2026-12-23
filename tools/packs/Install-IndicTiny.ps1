@@ -34,14 +34,7 @@ $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 $deviceDir = '/data/local/tmp/qvoice-pack'
 $deviceScript = '/data/local/tmp/qvoice-install-pack.sh'
-$packFiles = [ordered]@{
-    'onnx/text_encoder.onnx' = 'text_encoder.onnx'
-    'onnx/flow_decoder.onnx' = 'flow_decoder.onnx'
-    'onnx/vocoder.onnx'      = 'vocoder.onnx'
-    'LICENSE.md'             = 'LICENSE.md'
-}
-
-function Get-Sha256([string]$path) { (Get-FileHash -Algorithm SHA256 -LiteralPath $path).Hash.ToLowerInvariant() }
+. (Join-Path $PSScriptRoot 'IndicTinyFiles.ps1')
 
 # Runs adb; stops with its output when it fails. PowerShell 5.1 turns a native
 # command's stderr into errors under 'Stop', so errors are relaxed around it.
@@ -53,28 +46,7 @@ function Invoke-Adb {
     return $out
 }
 
-# A file in the cache, named by its SHA-256: downloaded once, checked every time.
-function Get-PinnedFile([string]$repo, [string]$revision, [string]$path, [string]$sha) {
-    $file = Join-Path $Cache "$sha$([IO.Path]::GetExtension($path))"
-    if ((Test-Path -LiteralPath $file) -and ((Get-Sha256 $file) -eq $sha)) { return $file }
-    $part = "$file.part"
-    Write-Host "  downloading $path ..."
-    Invoke-WebRequest -UseBasicParsing "https://huggingface.co/$repo/resolve/$revision/$path" -OutFile $part
-    if ((Get-Sha256 $part) -ne $sha) {
-        Remove-Item -Force -LiteralPath $part
-        throw "$repo $path doesn't match its pinned SHA-256; nothing was installed."
-    }
-    Move-Item -Force -LiteralPath $part -Destination $file
-    return $file
-}
-
-$Languages = @($Languages | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim().ToLowerInvariant() } | Where-Object { $_ })
-foreach ($code in $Languages) {
-    if (-not (Test-Path -LiteralPath (Join-Path $PSScriptRoot "indic-tiny-$code\pins.json"))) {
-        throw "No pack description for '$code'. Choose from: hi bn mr te gu kn or ml pa as."
-    }
-}
-New-Item -ItemType Directory -Force -Path $Cache | Out-Null
+$Languages = Get-IndicTinyLanguageList $Languages
 
 # The phone, before downloading anything.
 $devices = Invoke-Adb devices | Where-Object { $_ -match "`tdevice$" }
@@ -85,15 +57,12 @@ Invoke-Adb push (Join-Path $PSScriptRoot 'device-install-pack.sh') $deviceScript
 
 foreach ($code in $Languages) {
     $packDir = Join-Path $PSScriptRoot "indic-tiny-$code"
-    $pins = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $packDir 'pins.json') | ConvertFrom-Json
+    $pins = Get-IndicTinyPins $code
     $voiceId = "indic-tiny-$code"
     Write-Host "$voiceId ($($pins.repo) at $($pins.revision.Substring(0, 8)))"
 
     # 1. The model files
-    $sources = [ordered]@{}
-    foreach ($path in $packFiles.Keys) {
-        $sources[$packFiles[$path]] = Get-PinnedFile $pins.repo $pins.revision $path $pins.files.$path
-    }
+    $sources = Get-IndicTinySources $code $Cache
 
     # 2. The pack
     $stage = Join-Path ([IO.Path]::GetTempPath()) "qvoice-$voiceId"

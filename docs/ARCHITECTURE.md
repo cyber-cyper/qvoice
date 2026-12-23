@@ -916,6 +916,24 @@ config.json by tools/packs/make_indic_packs.py, the converter that
 reproduces the research-verified Tamil config byte for byte, and pinned to
 the publisher's revision and file hashes (pins.json).
 
+**D-069 QVoice hosts the Indian voices in its own GitHub release (slice 43,
+roadmap L2; owner's choice, 23 Dec 2026).** The packs are built on the
+owner's PC from the publisher's files at the pinned revisions, each file
+checked against its pin (tools/packs/Build-IndicTinyArchives.ps1), and
+uploaded once to a release `voices-1` of cyber-cyper/qvoice. The app then
+downloads them exactly like the sherpa-onnx voices (one tar.bz2 per voice,
+size and SHA-256 pinned in the catalogue), so no second download path is
+needed. Why not straight from Hugging Face: a new multi-file download path,
+a new host in the privacy policy, and the publisher could move or rewrite
+the repository. Why our own release at all: sherpa-onnx's re-upload of
+Kokoro on 26 Oct 2026 broke every Kokoro download (slice 41) — assets in
+QVoice's release are never replaced in place; a changed voice goes into
+voices-2, so a pinned checksum can't stop matching. Each pack includes its
+own copy of the 54 MB vocoder for now (91 MB a language): simple and
+self-contained. One shared copy is a later optimisation, with a new
+release. Public listing is per language, after that language's Preview
+check (D-063, the owner's gate of 23 Dec 2026).
+
 ## What was taken from each reference app, and what was left behind
 
 | App | Taken | Left behind (and why) |

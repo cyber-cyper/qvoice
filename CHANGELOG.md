@@ -16,6 +16,22 @@ Slices 37–42 below, with their versions set: 1.2.0, versionCode 5 (1.1.1,
 the Kokoro hotfix, is 4). Not uploaded yet: the owner's phone checks come
 first.
 
+## Unreleased — slice 43, packing the Indian voices for QVoice's own release (branch `l1-indic-languages`)
+
+Roadmap L2, first part (D-069). Nothing changes in the app yet.
+
+- `tools\packs\Build-IndicTinyArchives.ps1` packs the ten Indian voices on
+  the owner's PC (from the files the install script already downloaded,
+  each checked against its pin) into one archive per language, checks each
+  archive's file list, and writes SHA256SUMS.txt. Dry-run tested with
+  stand-in files.
+- `tools/packs/RELEASE-voices-1.md`: the release description, with every
+  model's revision and the credits CC BY 4.0 asks for.
+- Install-IndicTiny.ps1 and the new script share their download-and-check
+  code (`IndicTinyFiles.ps1`).
+- SYSPIN (the Marathi male and Kannada female voices' recordings) checked:
+  CC BY 4.0, open to organisations.
+
 ## Unreleased — slice 42, a language picker for 45+ languages (branch `l1-indic-languages`)
 
 Roadmap L4. On top of slice 41.

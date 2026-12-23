@@ -56,7 +56,12 @@ ChatGPT's per-slice backlog (25A–32B3A4W) is in commit `8027f6b`.
     one native listener per language, 5 sentences). Shared vocoder.
     Licences clear: SYSPIN (the Marathi male and Kannada female voices) is
     CC BY 4.0 and open to any individual or organisation (IISc's SYSPIN
-    page, checked 23 Dec 2026), like Rasa. Hosting to decide with the owner.
+    page, checked 23 Dec 2026), like Rasa. Hosting: QVoice's own release `voices-1` (owner's choice,
+    D-069). **Slice 43 built: the packing script and release text; waiting
+    for the owner to build the archives and publish the release.** Next
+    (slice 44): the app accepts downloads from that release, a per-language
+    release switch and a Preview badge, and the catalogue entries measured
+    from the published archives.
 11. **L3** Piper voices for languages nothing else covers. **Built (slice 41):
     Kazakh (issai, six voices; Raya fast) and Catalan (Pau); waiting for the
     owner's phone check.** Icelandic and Urdu still need their sources

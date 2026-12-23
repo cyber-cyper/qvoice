@@ -271,6 +271,26 @@ this file. On the phone, in QVoice debug:
 
 Report only what went wrong, if anything.
 
+## Slice 43 — the Indian voices into QVoice's release `voices-1` — about 20 minutes, mostly upload
+
+On the PC, from the folder the build block left you in (it needs about 1 GB
+free in Downloads):
+
+1. `powershell -NoProfile -ExecutionPolicy Bypass -File tools\packs\Build-IndicTinyArchives.ps1`
+   It downloads whatever isn't cached yet (all ten languages: about 430 MB
+   the first time), then ends with a green "Done: 10 archives".
+2. Open https://github.com/cyber-cyper/qvoice/releases/new
+   - **Choose a tag:** type `voices-1`, then "Create new tag: voices-1 on
+     publish". Target: `main`.
+   - **Release title:** `Voices: Indian languages (Indic Tiny), set 1`
+   - **Description:** paste `tools\packs\RELEASE-voices-1.md` (everything
+     below its first line).
+   - **Attach:** drag in all ten `.tar.bz2` files and `SHA256SUMS.txt` from
+     `Downloads\qvoice-voices-1`.
+   - Untick **Set as the latest release**, then **Publish release**.
+3. Tell me it's published. Nothing else to send: I download the archives
+   from the release and check them against SHA256SUMS.txt and the pins.
+
 ## Slice 42 — the language picker (branch `l1-indic-languages`) — 2 minutes
 
 In QVoice debug › Voices, tap the language button ("All languages"):

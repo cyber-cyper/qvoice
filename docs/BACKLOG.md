@@ -87,9 +87,11 @@ ChatGPT's per-slice backlog (25A–32B3A4W) is in commit `8027f6b`.
     Rohan, itself from lessac (research-only recordings); Indic Tiny and
     Supertonic don't cover Urdu. Watch for a new Urdu source. Found on the way: the Kokoro archive changed upstream on
     26 Oct 2026, breaking Kokoro downloads in 1.0.0 and 1.1.0; fixed here and
-    as 1.1.1 for main. Later (with L2's hosting): serve every catalogue
-    archive from QVoice's own release, so an upstream re-upload can't break
-    downloads again.
+    as 1.1.1 for main. **Next, slice 58:** serve these archives from
+    QVoice's own release `voices-4`, so an upstream re-upload can't break
+    downloads again. The workflow that fills it is PR #6 (owner merges it,
+    runs "Voice archives", publishes the draft); then the catalogue's
+    addresses change.
 12. **L4** Library language search for 45+ languages. **Built (slice 42):
     the language picker (Suggested = the phone's languages, native names,
     search, pack counts); waiting for the owner's phone check.**

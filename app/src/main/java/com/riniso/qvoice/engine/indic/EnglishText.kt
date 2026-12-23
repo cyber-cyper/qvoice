@@ -251,8 +251,12 @@ object EnglishText {
         return listOf(main, rest).filter { it.isNotEmpty() }.joinToString(" ")
     }
 
+    // "QVoice", "QTune": a letter in front of a name is said as the letter.
+    private val letterBeforeName = Regex("(?<![A-Za-z'’])([A-Z])(?=[A-Z][a-z]{2})")
+
     private fun letters(text: String): String {
-        var t = dotted.replace(text) { m -> spell(m.value.filter { it != '.' }.uppercase()) }
+        var t = letterBeforeName.replace(text) { m -> spell(m.value) + " " }
+        t = dotted.replace(t) { m -> spell(m.value.filter { it != '.' }.uppercase()) }
         t = romanAfterName.replace(t) { m -> cardinal(roman.getValue(m.value).toLong()) }
         return capitals.replace(t) { m ->
             val (caps, ending) = m.destructured

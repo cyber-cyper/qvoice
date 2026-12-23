@@ -30,10 +30,10 @@ class RemoteCatalogueSchemaTest {
     }
     @Test fun bundledCatalogueIsValidCandidate() {
         val c = parse()
-        assertEquals(6, c.version)
-        assertEquals(23, c.entries.size)
-        // The eleven Indian voices from QVoice's own releases pass the strict schema too.
-        assertEquals(11, c.entries.count { it.manifest.family == VoiceFamily.INDIC_TINY })
+        assertEquals(7, c.version)
+        assertEquals(24, c.entries.size)
+        // The twelve Indian voices from QVoice's own releases pass the strict schema too.
+        assertEquals(12, c.entries.count { it.manifest.family == VoiceFamily.INDIC_TINY })
         assertEquals("openrail-m", c.entries[1].acceptance)
         assertEquals("af_heart", c.entries[0].manifest.defaultSpeakerKey)
         assertEquals(31, c.entries[1].manifest.languages.size)

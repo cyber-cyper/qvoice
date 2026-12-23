@@ -76,6 +76,7 @@ class EnglishInScriptTest {
         assertEquals("ओटीपी", say("OTP", "hi"))
         assertEquals("यूपीएससी", say("U.P.S.C.", "hi"))
         assertEquals("इस्रो नैसा", say("ISRO NASA", "hi"))
+        assertEquals("क्यू वॉयस", say("QVoice", "hi"))
         assertEquals("डोंट", say("don’t", "hi"))
     }
 

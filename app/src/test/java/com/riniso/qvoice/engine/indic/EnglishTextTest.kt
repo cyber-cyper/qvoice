@@ -35,6 +35,7 @@ class EnglishTextTest {
             "1 1/2 cups" to "one and a half cups",
             "UPSC exam" to "you P S C exam",
             "7:00" to "seven o'clock",
+            "QVoice and QTune" to "cue Voice and cue Tune",
             "4G phone" to "four G phone",
         )
         for ((input, words) in expected) assertEquals(input, words, say(input))

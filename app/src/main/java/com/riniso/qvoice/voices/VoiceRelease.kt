@@ -19,10 +19,10 @@ object VoiceRelease {
 
     /**
      * ISO 639-1 codes whose Indic Tiny voice release builds offer: the ten of
-     * QVoice's `voices-1` release and Tamil (owner, 24 Dec 2026). Remove a
+     * QVoice's `voices-1` release, Tamil, and Indian English (owner, 24 Dec 2026). Remove a
      * code to hold a language back again.
      */
-    val INDIC_TINY_RELEASED: Set<String> = setOf("hi", "bn", "mr", "te", "gu", "kn", "or", "ml", "pa", "as", "ta")
+    val INDIC_TINY_RELEASED: Set<String> = setOf("hi", "bn", "mr", "te", "gu", "kn", "or", "ml", "pa", "as", "ta", "en")
 
     /**
      * Whether a build lists [manifest]: everything but Indic Tiny always;

@@ -43,9 +43,10 @@ class CatalogJsonTest {
         for (e in catalog.entries) {
             val m = e.manifest
             assertTrue("${e.id}: bundled voices are not downloadable", e.id !in bundledIds)
-            // Indian voices come from QVoice's own releases (D-069; Tamil from its second), the rest from sherpa-onnx's.
+            // Indian voices come from QVoice's own releases (D-069; Tamil from its second, English from its third), the rest from sherpa-onnx's.
             val base = when {
                 e.id == "indic-tiny-ta" -> CatalogJsonTestData.VOICES_2
+                e.id == "indic-tiny-en" -> CatalogJsonTestData.VOICES_3
                 m.family == VoiceFamily.INDIC_TINY -> CatalogJsonTestData.VOICES_1
                 else -> CatalogJsonTestData.BASE
             }
@@ -170,6 +171,8 @@ class CatalogJsonTest {
         // English: a fast Piper voice, not Kokoro (0.26x there).
         assertEquals(VoiceFamily.VITS, selector.defaultFor("eng", "USA")?.voice?.manifest?.family)
         assertEquals("vits-piper-en_GB-cori-medium#cori", selector.defaultFor("eng", "GBR")?.name)
+        // An Indian phone gets the Indian accent once that voice is downloaded; others don't.
+        assertEquals("indic-tiny-en#female", selector.defaultFor("eng", "IND")?.name)
         // Hindi: the Indian voice keeps up there (hint 1.6 -> 2.4x), Supertonic
         // (0.45 -> 0.7x) and Kokoro's Hindi don't, so speed beats Supertonic's
         // higher quality label (slice 45).
@@ -187,7 +190,7 @@ class CatalogJsonTest {
     }
 
     /**
-     * The eleven Indian voices (slices 45 and 54, D-069): each catalogue manifest is the
+     * The twelve Indian voices (slices 45, 54 and 57, D-069): each catalogue manifest is the
      * pack's own tools/packs/indic-tiny-<code>/qvoice-voice.json (the file the
      * debug installer pushes), so a downloaded voice and a pushed one are the
      * same voice. Credits name the model's author and the recordings, as
@@ -196,7 +199,7 @@ class CatalogJsonTest {
     @Test
     fun indianVoicesAreTheirPacksFromQVoicesOwnRelease() {
         val indian = catalog.entries.filter { it.manifest.family == VoiceFamily.INDIC_TINY }
-        assertEquals(listOf("hi", "bn", "mr", "te", "gu", "kn", "or", "ml", "pa", "as", "ta"), indian.map { it.id.removePrefix("indic-tiny-") })
+        assertEquals(listOf("hi", "bn", "mr", "te", "gu", "kn", "or", "ml", "pa", "as", "ta", "en"), indian.map { it.id.removePrefix("indic-tiny-") })
         for (e in indian) {
             val code = e.id.removePrefix("indic-tiny-")
             val pack = VoiceManifestJson.parse(File("../tools/packs/indic-tiny-$code/qvoice-voice.json").readText())
@@ -249,4 +252,5 @@ private object CatalogJsonTestData {
     const val BASE = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/"
     const val VOICES_1 = "https://github.com/cyber-cyper/qvoice/releases/download/voices-1/"
     const val VOICES_2 = "https://github.com/cyber-cyper/qvoice/releases/download/voices-2/"
+    const val VOICES_3 = "https://github.com/cyber-cyper/qvoice/releases/download/voices-3/"
 }

@@ -73,9 +73,9 @@ ChatGPT's per-slice backlog (25A–32B3A4W) is in commit `8027f6b`.
     `voices-2`, published by the owner 24 Dec 2026. **Slice 54: Tamil is
     in the library** (catalogue version 6); waiting for the owner's phone
     check. **Slice 55: English words**
-    are said by the Indian voices (R8). **Slice 56: Indian English** is
-    ready to pack (`voices-3`); once the owner has published it, slice 57
-    puts it in the library.
+    are said by the Indian voices (R8). **Slices 56–57: Indian English**
+    is in the library (catalogue version 7), from `voices-3`; waiting for
+    the owner's phone check.
     Later: one shared copy of the 54 MB vocoder, which saves 54 MB for
     every Indian language after the first, but needs all twelve packed and
     uploaded again.

@@ -271,6 +271,13 @@ this file. On the phone, in QVoice debug:
 
 Report only what went wrong, if anything.
 
+## Slice 57 — Indian English in the library — 2 minutes, on Wi-Fi
+
+Voices → language English → **Indian English (Indic Tiny)** → download, then
+play: `Your SBI account was credited with ₹1,50,000 on 24/12/2026 at 10:30 AM.`
+Both speakers say "one lakh fifty thousand rupees" and "twenty fourth
+December twenty twenty six".
+
 ## Slice 56 — Indian English into QVoice's release `voices-3` — about 10 minutes, mostly upload
 
 1. In the build's folder:

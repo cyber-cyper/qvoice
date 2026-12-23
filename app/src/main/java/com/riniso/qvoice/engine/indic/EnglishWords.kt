@@ -25,6 +25,10 @@ class EnglishWords(private val language: String, private val pronouncer: English
     /** [word] in the language's script; null when it can't be said (the word is then skipped, as before). */
     @Synchronized
     fun say(word: String): String? {
+        // "QVoice", "QTune": the letter's name, then the word.
+        if (word.length > 3 && word[0] in 'A'..'Z' && word[1] in 'A'..'Z' && word[2] in 'a'..'z' && word[3] in 'a'..'z') {
+            return listOfNotNull(letter(word[0]), say(word.substring(1))).joinToString(" ").ifEmpty { null }
+        }
         val key = word.lowercase()
         val known = cache.getOrPut(key) {
             val british = pronouncer.ipa(key, EnglishPronouncer.Accent.BRITISH)

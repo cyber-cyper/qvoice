@@ -12,9 +12,20 @@ owner build logs, limitations) are in commit `8027f6b` and on the branch
 
 ## 1.2.0 (versionCode 5), in progress
 
-Slices 37–56 below, with their versions set: 1.2.0, versionCode 5 (1.1.1,
+Slices 37–57 below, with their versions set: 1.2.0, versionCode 5 (1.1.1,
 the Kokoro hotfix, is 4). Not uploaded yet: the owner's phone checks come
 first.
+
+## Unreleased — slice 57, Indian English in the library (branch `l1-indic-languages`)
+
+Catalogue version 7.
+
+- **Indian English** (Indic Tiny), a female and a male voice, 86 MB, from
+  QVoice's release `voices-3` (published 24 Dec 2026; archive and every file
+  checked). Once downloaded, it is the automatic English voice on phones set
+  to English (India), unless the user has chosen another.
+- "QVoice", "QTune" and the like are said "cue Voice" by the Indian English
+  voice and by the Indian-language ones; before, "kvoice".
 
 ## Unreleased — slice 56, packing the Indian English voice (branch `l1-indic-languages`)
 

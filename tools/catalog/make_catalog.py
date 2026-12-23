@@ -36,7 +36,7 @@ SHARED_ESPEAK_ZIP = os.path.join(ROOT, "app", "src", "main", "assets", "bundled"
 BASE_URL = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/"
 
 # Bump whenever the catalogue content changes.
-CATALOG_VERSION = 2
+CATALOG_VERSION = 3
 
 # speedHint: how fast a voice runs relative to the built-in voice (Kitten nano
 # fp32 = 1.0), measured on a Galaxy M31 (Exynos 9611, 4 threads) in the
@@ -225,6 +225,35 @@ def piper(archive, key, name, gender, tag, recordings):
     }
 
 
+# ---------------------------------------------------------------------------
+# Piper voices in languages no other voice covers (roadmap L3, licence check of
+# 23 Dec 2026 in docs/CATALOGUE.md). Both trained from scratch, so no "lessac"
+# inheritance; the recordings' licences are CC BY 4.0 and CC BY-SA 3.0 ES,
+# commercial use allowed. Sample rate, speakers and ids come from each
+# archive's .onnx.json (checked when this was written).
+# ---------------------------------------------------------------------------
+def piper_voice(archive, name, tag, sample_rate, quality, speakers, default, license, summary, speed_hint):
+    return {
+        "archive": archive,
+        "manifest": {
+            "schema": 1, "id": archive, "family": "vits", "name": name, "version": 1,
+            "sampleRate": sample_rate, "languages": [tag], "quality": quality,
+            "files": {"model": archive.replace("vits-piper-", "") + ".onnx", "tokens": "tokens.txt"},
+            "espeakData": "shared",
+            "speakers": speakers,
+            "defaultSpeaker": default,
+            "license": license,
+        },
+        "summary": summary,
+        "speedHint": speed_hint,
+    }
+
+
+KAZAKH_LICENSE = {"name": "CC BY 4.0", "holder": "ISSAI, Nazarbayev University (KazakhTTS recordings) · voice: rhasspy/piper-voices",
+                  "url": "https://github.com/IS2AI/Kazakh_TTS"}
+
+# speedHint: sandbox RTF against Piper LJ medium (hint 1.8) on the same run:
+# issai high 0.415 vs 0.072 -> 0.31; x_low 0.048 -> 2.7 (docs/CATALOGUE.md).
 VOICES = [
     kokoro(),
     supertonic(),
@@ -233,6 +262,34 @@ VOICES = [
     piper("vits-piper-en_US-norman-medium", "norman", "Norman", "male", "en-US", "LibriVox"),
     piper("vits-piper-en_US-john-medium", "john", "John", "male", "en-US", "LibriVox"),
     piper("vits-piper-en_GB-cori-medium", "cori", "Cori", "female", "en-GB", "LibriVox"),
+    # Speaker ids from speaker_id_map: 0 KazakhTTS2_M2, 1 KazakhTTS_M1_Iseke,
+    # 2 KazakhTTS2_F3, 3 KazakhTTS_F1_Raya, 4 KazakhTTS2_F1, 5 KazakhTTS2_F2.
+    # Listed best round trip first (Raya leads, so she is the default).
+    piper_voice(
+        "vits-piper-kk_KZ-issai-high", "Kazakh (Piper)", "kk-KZ", 22050, "high",
+        [{"sid": 3, "key": "raya", "name": "Raya", "gender": "female"},
+         {"sid": 2, "key": "f3", "name": "F3", "gender": "female"},
+         {"sid": 4, "key": "f1", "name": "F1", "gender": "female"},
+         {"sid": 5, "key": "f2", "name": "F2", "gender": "female"},
+         {"sid": 1, "key": "iseke", "name": "Iseke", "gender": "male"},
+         {"sid": 0, "key": "m2", "name": "M2", "gender": "male"}],
+        "raya", KAZAKH_LICENSE,
+        "Six Kazakh voices, four female and two male, trained on the KazakhTTS recordings. Needs a recent phone.",
+        0.31),
+    piper_voice(
+        "vits-piper-kk_KZ-raya-x_low", "Raya, fast (Piper)", "kk-KZ", 16000, "low",
+        [{"sid": 0, "key": "raya", "name": "Raya", "gender": "female"}],
+        "raya", KAZAKH_LICENSE,
+        "One Kazakh voice, small and fast enough for any phone; plainer sound than the six-voice download.",
+        2.7),
+    piper_voice(
+        "vits-piper-ca_ES-upc_pau-x_low", "Pau (Piper)", "ca-ES", 16000, "low",
+        [{"sid": 0, "key": "pau", "name": "Pau", "gender": "male"}],
+        "pau",
+        {"name": "CC BY-SA 3.0 ES", "holder": "UPC TALP Research Center (FestCat recordings) · voice: rhasspy/piper-voices",
+         "url": "https://huggingface.co/rhasspy/piper-voices/blob/main/ca/ca_ES/upc_pau/x_low/MODEL_CARD"},
+        "A Catalan voice, small and fast enough for any phone; plain sound. Trained on the UPC FestCat recordings.",
+        2.7),
 ]
 
 

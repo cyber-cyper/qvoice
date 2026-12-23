@@ -271,6 +271,20 @@ this file. On the phone, in QVoice debug:
 
 Report only what went wrong, if anything.
 
+## Slice 41 — Kazakh, Catalan; Kokoro downloads (branch `l1-indic-languages`) — about 10 minutes, on Wi-Fi
+
+Build the commit given in the handover note with the block at the top of
+this file. In QVoice debug › Voices:
+
+1. **Kokoro** (350 MB): Download. It must install (before this slice it
+   failed at "checking" after the whole download). Then Delete it again if
+   you don't want it.
+2. **Raya, fast** and **Pau** (27 MB each): Download, then **Preview**: Raya
+   says the Kazakh greeting, Pau the Catalan one.
+3. Optional, 130 MB: **Kazakh** (six voices): Download, Preview two of them.
+
+Report only what went wrong, if anything.
+
 ## Slice 40 — ten more Indian voices (branch `l1-indic-languages`) — about 10 minutes
 
 1. **Build and install** with the block above, using the commit id from the

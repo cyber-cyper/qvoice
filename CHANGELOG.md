@@ -10,6 +10,25 @@ The detailed notes ChatGPT wrote for each of slices 25A–32B3A4W (test counts,
 owner build logs, limitations) are in commit `8027f6b` and on the branch
 `research/tamil-32B3A4W`, in this file and in `docs/TESTING.md`.
 
+## Unreleased — slice 41, Kazakh and Catalan voices; Kokoro downloads fixed (branch `l1-indic-languages`)
+
+Roadmap L3. On top of slice 40.
+
+- **Kokoro downloads work again.** sherpa-onnx re-uploaded the Kokoro archive
+  on 26 Oct 2026 (now 349,886,476 bytes), so the checksum QVoice pinned on
+  6 Oct no longer matched and every Kokoro download failed after the full
+  350 MB. The catalogue pins the current archive (same files, same installed
+  size). Also prepared alone for main as 1.1.1.
+- New in Voices: **Kazakh** (Piper, six voices: Raya, F1, F2, F3, Iseke, M2;
+  needs a recent phone), **Raya, fast** (one small Kazakh voice for any
+  phone) and **Pau** (Catalan, small and fast). Each checked for licence
+  (recordings CC BY 4.0 and CC BY-SA 3.0 ES, commercial use allowed),
+  intelligibility (Whisper round trip) and pitch (docs/CATALOGUE.md).
+- Greetings for Kazakh and Catalan in the voice preview and the phone's TTS
+  settings "Play".
+- The catalogue is version 3. The remote-catalogue tests now count versions
+  relative to the bundled catalogue, so adding voices doesn't break them.
+
 ## Unreleased — slice 40, ten more Indian voices for testing (branch `l1-indic-languages`)
 
 Roadmap L1 (D-068). On top of slices 37–39. Debug builds only, like Tamil.

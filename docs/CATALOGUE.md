@@ -147,6 +147,50 @@ audio under 40 ms — the choice for low-end phones.
 | Matcha | Needs a separate vocoder download; nothing it offers that the above don't |
 | Malayalam, Tamil | No clearly licensed voice exists; see BACKLOG.md |
 
+## Catalogue version 3 (slice 41, 23 December 2026)
+
+Three Piper voices that passed the licence check below, and Kokoro's pin
+renewed. Measured by make_catalog.py from the real archives; the seven
+earlier entries regenerate identically except Kokoro's download size and
+checksum.
+
+| Voice | Download / installed | Speakers | Language | Licence |
+|---|---|---|---|---|
+| Kazakh (Piper, `vits-piper-kk_KZ-issai-high`) | 129 MB / 128 MB | 6 (4 F, 2 M) | kk-KZ | recordings CC BY 4.0 (ISSAI KazakhTTS) |
+| Raya, fast (Piper, `vits-piper-kk_KZ-raya-x_low`) | 27 MB / 21 MB | 1 F | kk-KZ | recordings CC BY 4.0 (ISSAI KazakhTTS) |
+| Pau (Piper, `vits-piper-ca_ES-upc_pau-x_low`) | 27 MB / 21 MB | 1 M | ca-ES | recordings CC BY-SA 3.0 ES (UPC FestCat) |
+
+- **Licences:** all three trained from scratch (MODEL_CARD), so nothing
+  inherited from lessac. KazakhTTS: the IS2AI/Kazakh_TTS repository's
+  LICENSE.md is CC BY 4.0 (its text is the app's `licenses/CC-BY-4.0.txt`).
+  FestCat: CC BY-SA 3.0 ES per Col·lectivaT's corpus list, and its LREC 2008
+  paper says the recordings are free for research and commercial use. The
+  CC 3.0 and 4.0 licences accept the licence's URI travelling with a copy;
+  `licenses/CC-BY-SA-3.0-ES.txt` is that notice.
+- **Round trip** (sherpa-onnx 1.13.8, 2 threads; Whisper large-v3-turbo,
+  because Whisper-small can't transcribe Kazakh, its translations were noise
+  for every speaker): Catalan, 4 sentences: CER 0 on two; one wrong word
+  each on the others ("Tinc", "tren"), the rest is Whisper writing numbers
+  as digits. Kazakh, 6 speakers x 2 sentences: sherpa-onnx's Whisper drops
+  letters whose UTF-8 bytes split across tokens (ә, ү, ө, initial Қ, as
+  with Devanagari) and stops early (it transcribed 60-80 % of each
+  sentence). Over what it transcribed, with those letters removed from both
+  sides: CER 0-0.12 for all six speakers of the six-voice model, and 0.0-0.1
+  for Raya fast. Iseke fast was clearly worse (and Iseke is in the six-voice
+  model), so it was left out. A Kazakh listener remains the real check.
+- **Pitch** (median F0): issai M2 140 Hz, Iseke 105-114 Hz, F3, Raya and F1
+  about 210 Hz, F2 178 Hz; Pau 86-106 Hz; Raya fast 216-235 Hz. Labels match.
+- **Speed** (same run, sandbox RTF): Piper LJ medium 0.072, Kazakh six-voice
+  0.415 (about Kokoro's league: speedHint 0.31, "needs a recent phone"),
+  the two x_low voices 0.048 (speedHint 2.7).
+- **Kokoro's archive changed upstream.** GitHub serves
+  kokoro-multi-lang-v1_0.tar.bz2 as 349,886,476 bytes, last modified
+  26 Oct 2026; the pin from 6 Oct was 349,906,910 bytes, so the installer's
+  size check rejected every download since. The new archive is intact
+  (bzip2 test, 417 entries), has every file the manifest names, its
+  espeak-ng-data is byte-identical to the shared copy, and its installed size
+  is unchanged (383.2 MB): repacked, same content.
+
 ## Licence check of 23 December 2026 (roadmap L3)
 
 The MODEL_CARD inside each sherpa-onnx archive, for every Piper voice in a

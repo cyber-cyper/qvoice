@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "version": 2,
+ "version": 3,
  "voices": [
   {
    "manifest": {
@@ -575,8 +575,8 @@
    },
    "download": {
     "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-multi-lang-v1_0.tar.bz2",
-    "sha256": "c5f7e2d2caf082bc1d20fb70334a61d99d20b484500aad32e7cf84c128ea3298",
-    "size": 349906910,
+    "sha256": "60703707bc05ccd48d60e1eb723f38b07d6e474795a0b6a588d7220400e0f7a4",
+    "size": 349886476,
     "format": "tar.bz2",
     "root": "kokoro-multi-lang-v1_0"
    },
@@ -934,6 +934,165 @@
    "installedSize": 63537887,
    "summary": "Clear, fast voice that suits any phone. Public-domain recordings (LibriVox).",
    "speedHint": 1.8
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "vits-piper-kk_KZ-issai-high",
+    "family": "vits",
+    "name": "Kazakh (Piper)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "kk-KZ"
+    ],
+    "quality": "high",
+    "files": {
+     "model": "kk_KZ-issai-high.onnx",
+     "tokens": "tokens.txt"
+    },
+    "espeakData": "shared",
+    "speakers": [
+     {
+      "sid": 3,
+      "key": "raya",
+      "name": "Raya",
+      "gender": "female"
+     },
+     {
+      "sid": 2,
+      "key": "f3",
+      "name": "F3",
+      "gender": "female"
+     },
+     {
+      "sid": 4,
+      "key": "f1",
+      "name": "F1",
+      "gender": "female"
+     },
+     {
+      "sid": 5,
+      "key": "f2",
+      "name": "F2",
+      "gender": "female"
+     },
+     {
+      "sid": 1,
+      "key": "iseke",
+      "name": "Iseke",
+      "gender": "male"
+     },
+     {
+      "sid": 0,
+      "key": "m2",
+      "name": "M2",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "raya",
+    "license": {
+     "name": "CC BY 4.0",
+     "holder": "ISSAI, Nazarbayev University (KazakhTTS recordings) · voice: rhasspy/piper-voices",
+     "url": "https://github.com/IS2AI/Kazakh_TTS"
+    }
+   },
+   "download": {
+    "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-kk_KZ-issai-high.tar.bz2",
+    "sha256": "6c59955f7f5e3fc50b130ced59a430eb4ef62d69155af4ce836db0dde4a42682",
+    "size": 129278805,
+    "format": "tar.bz2",
+    "root": "vits-piper-kk_KZ-issai-high"
+   },
+   "installedSize": 127869743,
+   "summary": "Six Kazakh voices, four female and two male, trained on the KazakhTTS recordings. Needs a recent phone.",
+   "speedHint": 0.31
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "vits-piper-kk_KZ-raya-x_low",
+    "family": "vits",
+    "name": "Raya, fast (Piper)",
+    "version": 1,
+    "sampleRate": 16000,
+    "languages": [
+     "kk-KZ"
+    ],
+    "quality": "low",
+    "files": {
+     "model": "kk_KZ-raya-x_low.onnx",
+     "tokens": "tokens.txt"
+    },
+    "espeakData": "shared",
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "raya",
+      "name": "Raya",
+      "gender": "female"
+     }
+    ],
+    "defaultSpeaker": "raya",
+    "license": {
+     "name": "CC BY 4.0",
+     "holder": "ISSAI, Nazarbayev University (KazakhTTS recordings) · voice: rhasspy/piper-voices",
+     "url": "https://github.com/IS2AI/Kazakh_TTS"
+    }
+   },
+   "download": {
+    "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-kk_KZ-raya-x_low.tar.bz2",
+    "sha256": "fce067c8c078d96586fba3a429b1acbf7911a1248b04eebfebab2cf110966ce0",
+    "size": 26497880,
+    "format": "tar.bz2",
+    "root": "vits-piper-kk_KZ-raya-x_low"
+   },
+   "installedSize": 20583886,
+   "summary": "One Kazakh voice, small and fast enough for any phone; plainer sound than the six-voice download.",
+   "speedHint": 2.7
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "vits-piper-ca_ES-upc_pau-x_low",
+    "family": "vits",
+    "name": "Pau (Piper)",
+    "version": 1,
+    "sampleRate": 16000,
+    "languages": [
+     "ca-ES"
+    ],
+    "quality": "low",
+    "files": {
+     "model": "ca_ES-upc_pau-x_low.onnx",
+     "tokens": "tokens.txt"
+    },
+    "espeakData": "shared",
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "pau",
+      "name": "Pau",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "pau",
+    "license": {
+     "name": "CC BY-SA 3.0 ES",
+     "holder": "UPC TALP Research Center (FestCat recordings) · voice: rhasspy/piper-voices",
+     "url": "https://huggingface.co/rhasspy/piper-voices/blob/main/ca/ca_ES/upc_pau/x_low/MODEL_CARD"
+    }
+   },
+   "download": {
+    "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-ca_ES-upc_pau-x_low.tar.bz2",
+    "sha256": "9c06bc1c2fa9f132df02f413d5b3a93b37682edcb6d41be97b725775bf5e28ba",
+    "size": 26520095,
+    "format": "tar.bz2",
+    "root": "vits-piper-ca_ES-upc_pau-x_low"
+   },
+   "installedSize": 20583900,
+   "summary": "A Catalan voice, small and fast enough for any phone; plain sound. Trained on the UPC FestCat recordings.",
+   "speedHint": 2.7
   }
  ]
 }

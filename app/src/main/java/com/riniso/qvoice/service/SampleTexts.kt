@@ -32,10 +32,12 @@ object SampleTexts {
         // without the app name, which these voices would spell letter by letter.
         "ar" to "أهلاً وسهلاً، كيف يمكنني مساعدتك؟",
         "bg" to "Здравейте! Приятно ми е да се запознаем.",
+        "ca" to "Hola, és un plaer conèixer-te.",
         "cs" to "Dobrý den, těší mě.",
         "da" to "Hej, rart at møde dig.",
         "el" to "Γεια σας, χάρηκα για τη γνωριμία.",
         "et" to "Tere, meeldiv tutvuda.",
+        "kk" to "Сәлеметсіз бе! Сізбен танысқаныма қуаныштымын.",
         "fi" to "Hei, hauska tavata.",
         "hr" to "Dobar dan, drago mi je.",
         "hu" to "Jó napot, örülök, hogy megismerhetem.",

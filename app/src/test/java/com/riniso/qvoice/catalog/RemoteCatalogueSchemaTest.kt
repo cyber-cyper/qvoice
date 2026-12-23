@@ -22,7 +22,7 @@ class RemoteCatalogueSchemaTest {
     @Test fun bundledCatalogueIsValidCandidate() {
         val c = parse()
         assertEquals(2, c.version)
-        assertEquals(7, c.entries.size)
+        assertEquals(10, c.entries.size)
         assertEquals("openrail-m", c.entries[1].acceptance)
         assertEquals("af_heart", c.entries[0].manifest.defaultSpeakerKey)
         assertEquals(31, c.entries[1].manifest.languages.size)

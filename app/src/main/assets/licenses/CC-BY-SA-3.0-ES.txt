@@ -1,0 +1,15 @@
+Creative Commons Attribution-ShareAlike 3.0 Spain (CC BY-SA 3.0 ES)
+https://creativecommons.org/licenses/by-sa/3.0/es/
+Legal code (in Spanish): https://creativecommons.org/licenses/by-sa/3.0/es/legalcode.es
+
+The Catalan voice "Pau" (Piper, rhasspy/piper-voices, ca_ES upc_pau x_low)
+was trained from scratch on the UPC FestCat speech corpus, recorded by the
+TALP Research Center of the Universitat Politecnica de Catalunya (Bonafonte
+et al., "Corpus and Voices for Catalan Speech Synthesis", LREC 2008) and
+released under this licence. QVoice downloads the voice unchanged from the
+sherpa-onnx tts-models release and does not modify it.
+
+You may share and adapt the work, also commercially, if you credit the
+authors and indicate any changes, and distribute what you make from it under
+this same licence. This notice and the link above are what the licence asks
+to travel with a copy (section 4a); the full terms are at the link.

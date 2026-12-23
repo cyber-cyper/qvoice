@@ -75,6 +75,8 @@ validation: docs/CATALOGUE.md.
 | Kokoro v1.0 (Kokoro-82M) | hexgrad | Apache-2.0 |
 | Supertonic 3 | Supertone Inc. | Model: OpenRAIL-M (use restrictions in its Attachment A; users accept before downloading). Code: MIT |
 | Piper voices LJ, Kristin, Norman, John, Cori | Bryce Beattie (training); published in rhasspy/piper-voices | MIT. Recordings: LJ Speech and LibriVox, public domain |
+| Piper Kazakh (issai, 6 speakers) and Raya (fast) | rhasspy/piper-voices; recordings: ISSAI, Nazarbayev University (KazakhTTS) | Recordings CC BY 4.0 |
+| Piper Pau (Catalan) | rhasspy/piper-voices; recordings: UPC TALP Research Center (FestCat) | Recordings CC BY-SA 3.0 ES |
 
 Kokoro and the Piper voices phonemize with eSpeak NG and reuse QVoice's
 shared eSpeak NG data (GPL-3.0-or-later; each archive's copy was checked

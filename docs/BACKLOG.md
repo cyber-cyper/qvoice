@@ -55,7 +55,14 @@ ChatGPT's per-slice backlog (25A–32B3A4W) is in commit `8027f6b`.
    recordings).
 10. **L2** Public Indian voices labelled Preview (owner's gate: option A,
     one native listener per language, 5 sentences). Shared vocoder.
-11. **L3** Piper Kazakh, Catalan (Icelandic, Urdu if their sources check out).
+11. **L3** Piper voices for languages nothing else covers. **Built (slice 41):
+    Kazakh (issai, six voices; Raya fast) and Catalan (Pau); waiting for the
+    owner's phone check.** Icelandic and Urdu still need their sources
+    confirmed. Found on the way: the Kokoro archive changed upstream on
+    26 Oct 2026, breaking Kokoro downloads in 1.0.0 and 1.1.0; fixed here and
+    as 1.1.1 for main. Later (with L2's hosting): serve every catalogue
+    archive from QVoice's own release, so an upstream re-upload can't break
+    downloads again.
 12. **L4** Library language search for 45+ languages.
 13. **L5** (optional) eSpeak NG for everything else.
 

@@ -73,7 +73,8 @@ data class Catalog(val version: Int, val entries: List<CatalogEntry>) {
  * Licences a user has to accept before a voice is downloaded, because they
  * carry use restrictions that pass on to every user (OpenRAIL-M's
  * "use-based restrictions", Attachment A). Everything else in the catalogue
- * is Apache-2.0, MIT or public domain and needs no click-through.
+ * is Apache-2.0, MIT, Creative Commons attribution licences or public
+ * domain, and needs no click-through.
  */
 object Licences {
     const val OPENRAIL_M = "openrail-m"
@@ -92,6 +93,10 @@ object Licences {
         "Apache-2.0" -> "licenses/Apache-2.0.txt"
         "MIT" -> "licenses/MIT-piper-voices.txt"
         "OpenRAIL-M" -> "licenses/OpenRAIL-M.txt"
+        // Recordings licences of voices trained from scratch (CATALOGUE.md,
+        // L3); also the Indian voices' acoustic models (L2).
+        "CC BY 4.0" -> "licenses/CC-BY-4.0.txt"
+        "CC BY-SA 3.0 ES" -> "licenses/CC-BY-SA-3.0-ES.txt"
         else -> null
     }
 }

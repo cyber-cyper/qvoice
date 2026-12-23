@@ -44,7 +44,7 @@ VOICES_1_URL = "https://github.com/cyber-cyper/qvoice/releases/download/voices-1
 PACKS = os.path.join(ROOT, "tools", "packs")
 
 # Bump whenever the catalogue content changes.
-CATALOG_VERSION = 4
+CATALOG_VERSION = 5
 
 # speedHint: how fast a voice runs relative to the built-in voice (Kitten nano
 # fp32 = 1.0), measured on a Galaxy M31 (Exynos 9611, 4 threads) in the
@@ -299,6 +299,15 @@ def indic_tiny(code, name):
     }
 
 
+def talromur_license(voice):
+    """Talrómur 1's recordings are CC BY 4.0 on CLARIN-IS (handle 20.500.12537/104), and so are the
+    Piper models trained on them that Reykjavík University published there (/312); checked 23 Dec 2026.
+    The credit names who recorded it (Reykjavík University with RÚV, the national broadcaster)."""
+    return {"name": "CC BY 4.0",
+            "holder": "Reykjavík University and RÚV (Talrómur recordings) · voice: rhasspy/piper-voices",
+            "url": f"https://huggingface.co/rhasspy/piper-voices/blob/main/is/is_IS/{voice}/medium/MODEL_CARD"}
+
+
 KAZAKH_LICENSE = {"name": "CC BY 4.0", "holder": "ISSAI, Nazarbayev University (KazakhTTS recordings) · voice: rhasspy/piper-voices",
                   "url": "https://github.com/IS2AI/Kazakh_TTS"}
 
@@ -340,6 +349,21 @@ VOICES = [
          "url": "https://huggingface.co/rhasspy/piper-voices/blob/main/ca/ca_ES/upc_pau/x_low/MODEL_CARD"},
         "A Catalan voice, small and fast enough for any phone; plain sound. Trained on the UPC FestCat recordings.",
         2.7),
+    # Icelandic (slice 46): the best female and the best male of the four
+    # Talrómur voices in the ASR round trip (docs/CATALOGUE.md); Búi and Ugla
+    # were clearly weaker. Piper medium, so Piper medium's speed.
+    piper_voice(
+        "vits-piper-is_IS-salka-medium", "Salka (Piper)", "is-IS", 22050, "normal",
+        [{"sid": 0, "key": "salka", "name": "Salka", "gender": "female"}],
+        "salka", talromur_license("salka"),
+        "An Icelandic female voice, fast enough for any phone. Trained on the Talrómur recordings.",
+        1.8),
+    piper_voice(
+        "vits-piper-is_IS-steinn-medium", "Steinn (Piper)", "is-IS", 22050, "normal",
+        [{"sid": 0, "key": "steinn", "name": "Steinn", "gender": "male"}],
+        "steinn", talromur_license("steinn"),
+        "An Icelandic male voice, fast enough for any phone. Trained on the Talrómur recordings.",
+        1.8),
 ] + [indic_tiny(code, name) for code, name in INDIC_TINY_LANGUAGES]
 
 

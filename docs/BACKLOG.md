@@ -70,8 +70,11 @@ ChatGPT's per-slice backlog (25A–32B3A4W) is in commit `8027f6b`.
     which saves 54 MB for every Indian language after the first.
 11. **L3** Piper voices for languages nothing else covers. **Built (slice 41):
     Kazakh (issai, six voices; Raya fast) and Catalan (Pau); waiting for the
-    owner's phone check.** Icelandic and Urdu still need their sources
-    confirmed: **next, slice 46.** Found on the way: the Kokoro archive changed upstream on
+    owner's phone check.** **Slice 46 built: Icelandic (Salka, Steinn),
+    licence confirmed at CLARIN-IS; waiting for the owner's phone check.**
+    Urdu has no voice we may ship: Piper's Fasih is fine-tuned from Hindi
+    Rohan, itself from lessac (research-only recordings); Indic Tiny and
+    Supertonic don't cover Urdu. Watch for a new Urdu source. Found on the way: the Kokoro archive changed upstream on
     26 Oct 2026, breaking Kokoro downloads in 1.0.0 and 1.1.0; fixed here and
     as 1.1.1 for main. Later (with L2's hosting): serve every catalogue
     archive from QVoice's own release, so an upstream re-upload can't break

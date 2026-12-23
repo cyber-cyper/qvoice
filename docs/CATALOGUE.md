@@ -147,6 +147,39 @@ audio under 40 ms — the choice for low-end phones.
 | Matcha | Needs a separate vocoder download; nothing it offers that the above don't |
 | Malayalam, Tamil | No clearly licensed voice exists; see BACKLOG.md |
 
+## Catalogue version 5 (slice 46, 23 December 2026)
+
+Icelandic, the remainder of the L3 licence check. The 20 earlier entries
+regenerate byte-identical.
+
+| Voice | Download / installed | Speakers | Language | Licence |
+|---|---|---|---|---|
+| Salka (Piper, `vits-piper-is_IS-salka-medium`) | 67 MB / 63 MB | 1 F | is-IS | recordings CC BY 4.0 (Reykjavík University and RÚV, Talrómur) |
+| Steinn (Piper, `vits-piper-is_IS-steinn-medium`) | 67 MB / 63 MB | 1 M | is-IS | recordings CC BY 4.0 (Talrómur) |
+
+- **Licence:** the archives' MODEL_CARDs say "Trained from scratch" on
+  Talrómur (http://hdl.handle.net/20.500.12537/104), "License: See URL".
+  That CLARIN-IS record's licence is CC BY 4.0 (its description says
+  "public domain"; the licence field is the specific statement), and
+  Reykjavík University's own Piper models of the same four voices (/312)
+  are CC BY 4.0 as well. Commercial use allowed with credit; the app's
+  `licenses/CC-BY-4.0.txt` and the Licence dialog's credit line cover it.
+- **Round trip** (sherpa-onnx 1.13.8, 2 threads, Whisper large-v3-turbo,
+  8 everyday sentences per voice): sherpa-onnx's Whisper drops letters
+  whose UTF-8 bytes split across tokens (Í, æ, Þ, ð at times) and stops
+  early, as with Kazakh. Over what it transcribed: Salka 0-0.11 CER
+  (her only "errors" are dropped letters and one extra ending), Steinn
+  0-0.07 except two sentences (a misheard first word, a cut-off ending).
+  Búi and Ugla misread vowels and consonants in most sentences ("fyrum",
+  "lissa", "bröld"; "þörum", "kæfti", "syngdi") and speak noticeably
+  faster: left out. The greeting sample came back word for word from both
+  chosen voices.
+- **Pitch** (median F0): Salka 223-266 Hz, Steinn 117-142 Hz. Labels match.
+- **Speed:** sandbox RTF 0.06-0.11, the same as Piper LJ medium in the same
+  run (0.07-0.09): speedHint 1.8, like the other Piper medium voices.
+- **eSpeak NG data:** byte-identical to QVoice's shared copy (make_catalog.py),
+  which has Icelandic (`is_dict`).
+
 ## Catalogue version 4 (slice 45, 23 December 2026)
 
 The ten Indian voices (Indic Tiny TTS, roadmap L1/L2), from QVoice's own
@@ -238,7 +271,8 @@ inherits that voice's terms.
 | Result | Voices |
 |---|---|
 | **Pass** | kk_KZ iseke (x_low), issai (high, 6 speakers), raya (x_low): trained from scratch, IS2AI Kazakh TTS, CC BY 4.0 · ca_ES upc_pau (x_low): from scratch, UPC Festcat, CC BY-SA 3.0 ES |
-| **To confirm** | is_IS bui, salka, steinn, ugla: from scratch on Talrómur (licence "see URL": confirm at the CLARIN-IS record) · ur_PK fasih: card says MIT but not what it was fine-tuned from |
+| **Pass** (confirmed in slice 46) | is_IS bui, salka, steinn, ugla: from scratch on Talrómur 1, which CLARIN-IS lists as CC BY 4.0 (handle 20.500.12537/104); Reykjavík University's Piper models for these four voices are CC BY 4.0 too (/312) |
+| **Fails** (checked in slice 46) | ur_PK fasih: its card (inside the archive) says "Base model: Hindi (hi_IN) medium (Rohan) checkpoint", and Rohan is fine-tuned from lessac; ur_PK aegis_female is fine-tuned from Fasih |
 | **Fine-tuned from lessac** (research-only Blizzard 2013 data) | ca_ES upc_ona; cy_GB bu_tts, gwryw_gogleddol; es_AR daniela; fa_IR amir, and ganji, ganji_adabi (from amir); fa_IR reza_ibrahim; ka_GE natia; ml_IN arjun, meera; ne_NP chitwan, google; nl_BE nathalie; no_NO talesyntese; pt_PT tugao; sq_AL edon; sw_CD lanfrica |
 | **Fine-tuned through Amy** (Amy ← Ryan ← lessac; Ryan's data CC BY-NC-SA) | eu_ES antton, maider |
 | **Non-commercial** | ku_TR berfin_renas (CC BY-NC 4.0); lb_LU marylux, sr_RS serbski_institut (CC BY-NC-SA, and lessac); pt_PT miro, dii (CC BY-NC-SA 4.0) |

@@ -12,9 +12,24 @@ owner build logs, limitations) are in commit `8027f6b` and on the branch
 
 ## 1.2.0 (versionCode 5), in progress
 
-Slices 37–45 below, with their versions set: 1.2.0, versionCode 5 (1.1.1,
+Slices 37–46 below, with their versions set: 1.2.0, versionCode 5 (1.1.1,
 the Kokoro hotfix, is 4). Not uploaded yet: the owner's phone checks come
 first.
+
+## Unreleased — slice 46, Icelandic (branch `l1-indic-languages`)
+
+Roadmap L3: catalogue version 5.
+
+- **Icelandic:** Salka (female) and Steinn (male), Piper voices trained
+  from scratch on Reykjavík University's Talrómur recordings; 67 MB each,
+  fast enough for any phone. Licence checked at the source: CC BY 4.0 for
+  the recordings and for the Piper models trained on them (CLARIN-IS).
+  The other two Talrómur voices, Búi and Ugla, were clearly weaker in the
+  speech-recognition round trip and are left out.
+- Urdu stays out: its only Piper voice (Fasih) was fine-tuned from the
+  Hindi Rohan voice, itself fine-tuned from "lessac", whose recordings are
+  licensed for research only.
+- An Icelandic sample sentence for the Preview and Android's "Play" button.
 
 ## Unreleased — slice 45, ten Indian voices in the library (branch `l1-indic-languages`)
 

@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "version": 4,
+ "version": 5,
  "voices": [
   {
    "manifest": {
@@ -1093,6 +1093,92 @@
    "installedSize": 20583900,
    "summary": "A Catalan voice, small and fast enough for any phone; plain sound. Trained on the UPC FestCat recordings.",
    "speedHint": 2.7
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "vits-piper-is_IS-salka-medium",
+    "family": "vits",
+    "name": "Salka (Piper)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "is-IS"
+    ],
+    "quality": "normal",
+    "files": {
+     "model": "is_IS-salka-medium.onnx",
+     "tokens": "tokens.txt"
+    },
+    "espeakData": "shared",
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "salka",
+      "name": "Salka",
+      "gender": "female"
+     }
+    ],
+    "defaultSpeaker": "salka",
+    "license": {
+     "name": "CC BY 4.0",
+     "holder": "Reykjavík University and RÚV (Talrómur recordings) · voice: rhasspy/piper-voices",
+     "url": "https://huggingface.co/rhasspy/piper-voices/blob/main/is/is_IS/salka/medium/MODEL_CARD"
+    }
+   },
+   "download": {
+    "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-is_IS-salka-medium.tar.bz2",
+    "sha256": "493ad56f2d8a03ba9071c30b6d5aa59b96aba13955f7ae4387d426ee65fd60bd",
+    "size": 67359734,
+    "format": "tar.bz2",
+    "root": "vits-piper-is_IS-salka-medium"
+   },
+   "installedSize": 62857718,
+   "summary": "An Icelandic female voice, fast enough for any phone. Trained on the Talrómur recordings.",
+   "speedHint": 1.8
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "vits-piper-is_IS-steinn-medium",
+    "family": "vits",
+    "name": "Steinn (Piper)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "is-IS"
+    ],
+    "quality": "normal",
+    "files": {
+     "model": "is_IS-steinn-medium.onnx",
+     "tokens": "tokens.txt"
+    },
+    "espeakData": "shared",
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "steinn",
+      "name": "Steinn",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "steinn",
+    "license": {
+     "name": "CC BY 4.0",
+     "holder": "Reykjavík University and RÚV (Talrómur recordings) · voice: rhasspy/piper-voices",
+     "url": "https://huggingface.co/rhasspy/piper-voices/blob/main/is/is_IS/steinn/medium/MODEL_CARD"
+    }
+   },
+   "download": {
+    "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-is_IS-steinn-medium.tar.bz2",
+    "sha256": "22acffbaf4b919881ec463126eda7bf14f7dc8d4beb0cc84e161760702ada328",
+    "size": 67377681,
+    "format": "tar.bz2",
+    "root": "vits-piper-is_IS-steinn-medium"
+   },
+   "installedSize": 62857720,
+   "summary": "An Icelandic male voice, fast enough for any phone. Trained on the Talrómur recordings.",
+   "speedHint": 1.8
   },
   {
    "manifest": {

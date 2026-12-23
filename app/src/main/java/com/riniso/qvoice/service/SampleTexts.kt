@@ -41,6 +41,7 @@ object SampleTexts {
         "fi" to "Hei, hauska tavata.",
         "hr" to "Dobar dan, drago mi je.",
         "hu" to "Jó napot, örülök, hogy megismerhetem.",
+        "is" to "Halló! Gaman að kynnast þér.",
         "id" to "Halo, senang bertemu dengan Anda.",
         "ja" to "こんにちは、はじめまして。",
         "ko" to "안녕하세요, 만나서 반갑습니다.",

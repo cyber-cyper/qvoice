@@ -79,6 +79,7 @@ docs/CATALOGUE.md.
 | Piper voices LJ, Kristin, Norman, John, Cori | Bryce Beattie (training); published in rhasspy/piper-voices | MIT. Recordings: LJ Speech and LibriVox, public domain |
 | Piper Kazakh (issai, 6 speakers) and Raya (fast) | rhasspy/piper-voices; recordings: ISSAI, Nazarbayev University (KazakhTTS) | Recordings CC BY 4.0 |
 | Piper Pau (Catalan) | rhasspy/piper-voices; recordings: UPC TALP Research Center (FestCat) | Recordings CC BY-SA 3.0 ES |
+| Piper Salka and Steinn (Icelandic) | rhasspy/piper-voices; recordings: Reykjavík University and RÚV (Talrómur) | Recordings CC BY 4.0 |
 | Indic Tiny TTS: Hindi, Bengali, Marathi, Telugu, Gujarati, Kannada, Odia, Malayalam, Punjabi, Assamese (unchanged) | Sulabh Katiyar (models); recordings: AI4Bharat Rasa, and IISc SPIRE Lab's SYSPIN corpus for the Marathi male and Kannada female voices; vocoder: Vocos (charactr) | Models and recordings CC BY 4.0; vocoder MIT |
 
 Kokoro and the Piper voices phonemize with eSpeak NG and reuse QVoice's

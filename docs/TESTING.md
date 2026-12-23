@@ -271,6 +271,13 @@ this file. On the phone, in QVoice debug:
 
 Report only what went wrong, if anything.
 
+## Slice 46 — Icelandic (branch `l1-indic-languages`) — 2 minutes, on Wi-Fi
+
+In QVoice debug › Voices, language button › **Icelandic**: Download
+**Salka** (67 MB), then **Preview**: she says "Halló! Gaman að kynnast
+þér." Steinn is the male voice; no need to try both. Report only what went
+wrong, if anything.
+
 ## Slice 45 — Indian voices from the library (branch `l1-indic-languages`) — about 5 minutes, on Wi-Fi
 
 Build the commit given in the handover note with the block at the top of

@@ -15,10 +15,11 @@
 
   Run from the QVoice project folder:
     powershell -ExecutionPolicy Bypass -File tools\packs\Build-IndicTinyArchives.ps1
-  Options: -Languages hi,bn (default: all eleven), -Out <folder> (default:
+  Options: -Languages hi,bn (default: all twelve), -Out <folder> (default:
   Downloads\qvoice-voices-1), -Cache <folder>.
   Tamil (release voices-2, slice 53):
     ... Build-IndicTinyArchives.ps1 -Languages ta -Out $env:USERPROFILE\Downloads\qvoice-voices-2
+  Indian English (release voices-3, slice 56): the same with -Languages en and qvoice-voices-3.
   Uses Windows' own tar.exe (Windows 10 1803 and later), which writes bzip2.
   (ASCII only on purpose: Windows PowerShell 5.1 reads a script without a
   byte-order mark in the system code page.)

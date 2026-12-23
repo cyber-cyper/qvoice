@@ -12,9 +12,20 @@ owner build logs, limitations) are in commit `8027f6b` and on the branch
 
 ## 1.2.0 (versionCode 5), in progress
 
-Slices 37–55 below, with their versions set: 1.2.0, versionCode 5 (1.1.1,
+Slices 37–56 below, with their versions set: 1.2.0, versionCode 5 (1.1.1,
 the Kokoro hotfix, is 4). Not uploaded yet: the owner's phone checks come
 first.
+
+## Unreleased — slice 56, packing the Indian English voice (branch `l1-indic-languages`)
+
+An English voice with an Indian accent, from the same family as the Indian
+languages: female and male, about 86 MB. This slice has its text rules and
+its packing; it joins the library once the owner has published `voices-3`.
+
+- `EnglishText` reads figures the Indian way ("₹1,50,000", "12 crore"),
+  dates day first, initials by letter, phone numbers and codes by digit.
+- `Build-IndicTinyArchives.ps1 -Languages en` packs it; notes for the
+  release in `tools/packs/RELEASE-voices-3.md`.
 
 ## Unreleased — slice 55, English words in the Indian voices (branch `l1-indic-languages`)
 

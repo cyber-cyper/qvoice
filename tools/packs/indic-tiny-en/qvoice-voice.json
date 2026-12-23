@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "indic-tiny-en",
+  "family": "indic_tiny",
+  "name": "Indian English (Indic Tiny)",
+  "version": 1,
+  "sampleRate": 24000,
+  "languages": [
+    "en-IN"
+  ],
+  "quality": "normal",
+  "espeakData": "none",
+  "files": {
+    "model": "flow_decoder.onnx",
+    "vocoder": "vocoder.onnx",
+    "extra": {
+      "text_encoder": "text_encoder.onnx",
+      "config": "indic-tiny.json"
+    }
+  },
+  "speakers": [
+    {
+      "sid": 0,
+      "key": "female",
+      "name": "Female",
+      "gender": "female"
+    },
+    {
+      "sid": 1,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+    }
+  ],
+  "defaultSpeaker": "female",
+  "license": {
+    "name": "CC BY 4.0",
+    "holder": "Sulabh Katiyar (Indic Tiny TTS model) · recordings: IISc LIMMITS/SYSPIN · vocoder: Vocos (MIT)",
+    "url": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-english"
+  },
+  "source": {
+    "url": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-english/tree/c2b1dd7607a2198483a7373a4d861e6663cc1c7c"
+  }
+}

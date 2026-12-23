@@ -16,7 +16,7 @@ import java.util.Random
 /**
  * An Indic Tiny voice (D-063): three ONNX graphs run with ONNX Runtime's Java
  * API (D-062), the pipeline in [IndicTinySynthesis], text through
- * [IndicText]. Loaded and released by EngineHost like every other model, so
+ * [IndicText] (or [EnglishText] for Indian English). Loaded and released by EngineHost like every other model, so
  * the engine lock, the memory budget and the thread setting apply unchanged.
  *
  * Differences from the research adapter it comes from, on purpose:
@@ -37,6 +37,8 @@ class IndicTinyModel private constructor(
     private val rules: IndicText.Rules?,
     /** Says the English words in the text (D-071); null: they are skipped. */
     private val english: EnglishWords?,
+    /** The Indian English voice: its text goes through [EnglishText] (D-072). */
+    private val latin: Boolean,
     override val sampleRate: Int,
     override val numSpeakers: Int,
     override val threads: Int,
@@ -59,7 +61,7 @@ class IndicTinyModel private constructor(
         else TextChunker.groupWithRanges(text, TextChunker.STREAMING_MAX_CHARS)
         var first = true
         for (chunk in chunks) {
-            val prepared = IndicText.prepare(chunk.text, config, rules, english)
+            val prepared = if (latin) EnglishText.prepare(chunk.text, config.alphabet) else IndicText.prepare(chunk.text, config, rules, english)
             for (piece in IndicText.pieces(prepared, MAX_PIECE_CHARS)) {
                 val pcm = IndicTinySynthesis.synthesize(piece, sid, speed, config, this, random)
                 if (pcm.isEmpty()) continue
@@ -180,7 +182,7 @@ class IndicTinyModel private constructor(
                     }
                     val rules = IndicText.rulesFor(m.languages.firstOrNull(), config.alphabet)
                     val english = EnglishWords.create(m.languages.firstOrNull(), pronouncer)
-                    return IndicTinyModel(env, opened[0], opened[1], opened[2], config, rules, english, m.sampleRate, m.speakers.size.coerceAtLeast(1), threads)
+                    return IndicTinyModel(env, opened[0], opened[1], opened[2], config, rules, english, m.languages.firstOrNull()?.startsWith("en") == true, m.sampleRate, m.speakers.size.coerceAtLeast(1), threads)
                 }
             } catch (t: Throwable) {
                 opened.forEach { runCatching { it.close() } }

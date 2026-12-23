@@ -16,8 +16,8 @@ $IndicTinyPackFiles = [ordered]@{
     'onnx/vocoder.onnx'      = 'vocoder.onnx'
     'LICENSE.md'             = 'LICENSE.md'
 }
-# Tamil last: it joined in slice 53 (QVoice's release voices-2), the others are in voices-1.
-$IndicTinyLanguages = 'hi', 'bn', 'mr', 'te', 'gu', 'kn', 'or', 'ml', 'pa', 'as', 'ta'
+# Tamil joined in slice 53 (QVoice's release voices-2), Indian English in slice 56 (voices-3); the others are in voices-1.
+$IndicTinyLanguages = 'hi', 'bn', 'mr', 'te', 'gu', 'kn', 'or', 'ml', 'pa', 'as', 'ta', 'en'
 
 function Get-Sha256([string]$path) { (Get-FileHash -Algorithm SHA256 -LiteralPath $path).Hash.ToLowerInvariant() }
 

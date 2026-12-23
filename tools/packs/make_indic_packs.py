@@ -21,12 +21,12 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PACKS = os.path.join(ROOT, "tools", "packs")
 
-# code -> (repo suffix, English name). Order: by speakers in India.
+# code -> (repo suffix, English name). Order: by speakers in India, English last (slice 56).
 LANGUAGES = {
     "hi": ("hindi", "Hindi"), "bn": ("bengali", "Bengali"), "mr": ("marathi", "Marathi"),
     "te": ("telugu", "Telugu"), "gu": ("gujarati", "Gujarati"), "kn": ("kannada", "Kannada"),
     "or": ("odia", "Odia"), "ml": ("malayalam", "Malayalam"), "pa": ("punjabi", "Punjabi"),
-    "as": ("assamese", "Assamese"),
+    "as": ("assamese", "Assamese"), "en": ("english", "Indian English"),
 }
 FILES = ("onnx/text_encoder.onnx", "onnx/flow_decoder.onnx", "onnx/vocoder.onnx", "LICENSE.md")
 SOURCES = {"lim": "IISc LIMMITS/SYSPIN (CC BY 4.0)", "rasa": "AI4Bharat Rasa (CC BY 4.0)"}

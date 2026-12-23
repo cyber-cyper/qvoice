@@ -72,12 +72,13 @@ ChatGPT's per-slice backlog (25A–32B3A4W) is in commit `8027f6b`.
     Tamil packs like the others (`-Languages ta`), into its own release
     `voices-2`, published by the owner 24 Dec 2026. **Slice 54: Tamil is
     in the library** (catalogue version 6); waiting for the owner's phone
-    check. **Next, slice 55:** English words said by the Indian voices, in
-    their own script (owner's choice, 24 Dec 2026). Then,
-    per language, its native listener's yes adds it to
-    `VoiceRelease.INDIC_TINY_RELEASED` (one line each), and a Play upload.
-    Later: one shared copy of the 54 MB vocoder (a `voices-2` release),
-    which saves 54 MB for every Indian language after the first.
+    check. **Slice 55: English words**
+    are said by the Indian voices (R8). **Slice 56: Indian English** is
+    ready to pack (`voices-3`); once the owner has published it, slice 57
+    puts it in the library.
+    Later: one shared copy of the 54 MB vocoder, which saves 54 MB for
+    every Indian language after the first, but needs all twelve packed and
+    uploaded again.
 11. **L3** Piper voices for languages nothing else covers. **Built (slice 41):
     Kazakh (issai, six voices; Raya fast) and Catalan (Pau); waiting for the
     owner's phone check.** **Slice 46 built: Icelandic (Salka, Steinn),

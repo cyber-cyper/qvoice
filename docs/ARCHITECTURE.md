@@ -1029,6 +1029,17 @@ no word list to license, works for every word.
 - **If eSpeak NG can't start**, English is skipped as before; a request
   never fails over it.
 
+**D-072 The Indian English voice reads letters, with its own text rules
+(slice 56).** The publisher's twelfth model speaks Indian English from plain
+Latin characters, so it needs neither eSpeak NG nor `IndicText`. It learned
+from text with every figure and initial written out; `EnglishText` does the
+same, following the publisher's `textnorm/en.py` (MIT): "S B I", but
+"doubleyou", "you", "why", "cue" for the four letters its listeners
+misheard. `EnglishTextTest` compares with that code's output. Different on
+purpose: plain large numbers in lakh and crore, ranges with "to", "minus",
+and phone numbers digit by digit. The model, its engine and its packing are
+the other eleven's; only `IndicTinyModel` picks the text rules, by language.
+
 ## What was taken from each reference app, and what was left behind
 
 | App | Taken | Left behind (and why) |

@@ -271,6 +271,16 @@ this file. On the phone, in QVoice debug:
 
 Report only what went wrong, if anything.
 
+## Slice 56 — Indian English into QVoice's release `voices-3` — about 10 minutes, mostly upload
+
+1. In the build's folder:
+   `powershell -ExecutionPolicy Bypass -File tools\packs\Build-IndicTinyArchives.ps1 -Languages en -Out $env:USERPROFILE\Downloads\qvoice-voices-3`
+2. GitHub → Releases → Draft a new release: tag `voices-3` ("Create new
+   tag on publish", target `main`), title "Voices: Indian English (Indic
+   Tiny), set 3", description from `tools\packs\RELEASE-voices-3.md` (below
+   its first line), release label None.
+3. Attach `indic-tiny-en.tar.bz2` and `SHA256SUMS.txt`, then Publish.
+
 ## Slice 55 — English words in the Indian voices — about 5 minutes
 
 With an Indian voice installed (Hindi or Tamil is enough), paste into the

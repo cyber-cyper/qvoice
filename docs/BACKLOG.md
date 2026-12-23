@@ -62,8 +62,10 @@ ChatGPT's per-slice backlog (25A–32B3A4W) is in commit `8027f6b`.
     **Slice 44 built:** the app accepts that release, the per-language switch
     (`VoiceRelease`) and the Preview line. **Slice 45 built:** catalogue
     version 4 lists the ten voices (debug builds), measured from the
-    published archives, and the Licence dialog shows each voice's credit;
-    waiting for the owner's phone check (`TESTING.md`, "Slice 45"). Then,
+    published archives, and the Licence dialog shows each voice's credit.
+    **Owner's check, 24 Dec 2026 (build 75824e1, main profile):** Marathi
+    downloaded from `voices-1`, installed, and both speakers played the
+    greeting. Still to report: the Licence dialog's credit line. Then,
     per language, its native listener's yes adds it to
     `VoiceRelease.INDIC_TINY_RELEASED` (one line each), and a Play upload.
     Later: one shared copy of the 54 MB vocoder (a `voices-2` release),

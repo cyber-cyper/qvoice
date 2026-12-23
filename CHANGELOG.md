@@ -12,9 +12,22 @@ owner build logs, limitations) are in commit `8027f6b` and on the branch
 
 ## 1.2.0 (versionCode 5), in progress
 
-Slices 37–46 below, with their versions set: 1.2.0, versionCode 5 (1.1.1,
+Slices 37–47 below, with their versions set: 1.2.0, versionCode 5 (1.1.1,
 the Kokoro hotfix, is 4). Not uploaded yet: the owner's phone checks come
 first.
+
+## Unreleased — slice 47, eSpeak NG's synthesizer inside QVoice (branch `l1-indic-languages`)
+
+Roadmap L5, first part (D-070; owner's choice, 23 Dec 2026). Groundwork for
+"Basic" voices in about 90 more languages; nothing new to hear yet.
+
+- QVoice now builds its own small native library, `libqvoice-espeak.so`,
+  from eSpeak NG's source (vendored unchanged; the same version as the
+  eSpeak NG data the app already carries). It adds about 0.5 MB per ABI.
+- Debug builds show a check line under the version on the About screen:
+  whether the library loads, reads its data and speaks on this phone.
+- The first build on a machine installs Android's NDK and CMake (Gradle
+  does it; about 1 GB, once).
 
 ## Unreleased — slice 46, Icelandic (branch `l1-indic-languages`)
 

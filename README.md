@@ -63,7 +63,10 @@ with a clear message if a file is missing, truncated or obsolete.
 ## Build
 
 Requirements: Android Studio Panda 4 or newer (AGP 9.2 support), JDK 17+,
-Android SDK 36, and Gradle **9.4.1**. Only the wrapper's properties file is
+Android SDK 36, and Gradle **9.4.1**. The NDK (28.2.13676358) and CMake
+(3.22.1) build the eSpeak NG library for the Basic voices
+(`app/src/main/cpp`); Gradle installs both into the SDK on the first build
+if they are missing (about 1 GB, once). Only the wrapper's properties file is
 included (`gradle/wrapper/gradle-wrapper.properties`, pinned to 9.4.1): Android
 Studio reads it — without it Studio creates one with an older Gradle that
 AGP 9.2 rejects. Command-line builds use the standalone Gradle below.

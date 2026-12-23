@@ -22,6 +22,7 @@ import com.riniso.qvoice.engine.SherpaModelLoader
 import com.riniso.qvoice.engine.SpeedBook
 import com.riniso.qvoice.engine.SpeedEstimate
 import com.riniso.qvoice.engine.ThreadPolicy
+import com.riniso.qvoice.engine.espeak.Espeak
 import com.riniso.qvoice.reader.FileMemoryStore
 import com.riniso.qvoice.reader.NowPlaying
 import com.riniso.qvoice.reader.ReadAloud
@@ -79,6 +80,15 @@ class AppGraph(context: Context) {
     private val assets = ApkAssets(appContext.assets)
 
     val bundledVoices = BundledVoices(assets, paths)
+
+    /**
+     * eSpeak NG's own synthesizer, for the Basic voices (roadmap L5, D-070).
+     * It reads the same unpacked eSpeak NG data as the Piper and Kokoro voices.
+     */
+    val espeak = Espeak {
+        bundledVoices.ensureInstalled()
+        paths.sharedDir
+    }
 
     // Indic Tiny voices (Tamil, roadmap R4) are listed only in debug builds
     // until the listening test against Google's Tamil voice passes (R6, D-063).

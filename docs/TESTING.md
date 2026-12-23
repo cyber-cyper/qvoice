@@ -271,6 +271,18 @@ this file. On the phone, in QVoice debug:
 
 Report only what went wrong, if anything.
 
+## Slice 47 — eSpeak NG's library (branch `l1-indic-languages`) — 2 minutes, plus a one-time download
+
+1. Build with the block at the top of this file. The first time, Gradle also
+   installs the NDK and CMake into `C:\Users\Public\sdk` (about 1 GB, a few
+   minutes; later builds skip it). If the build stops with a licence
+   message instead, run this once, then the block again:
+   `& "C:\Users\Public\sdk\cmdline-tools\latest\bin\sdkmanager.bat" --sdk_root=C:\Users\Public\sdk --licenses`
+   (type `y` for each).
+2. QVoice debug › About: under the version, a line like
+   "eSpeak NG 1.52.0.1 · 133 voices · test 1.9 s". Send it back, or the
+   "not working" line if that is what it says.
+
 ## Slice 46 — Icelandic (branch `l1-indic-languages`) — 2 minutes, on Wi-Fi
 
 In QVoice debug › Voices, language button › **Icelandic**: Download

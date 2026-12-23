@@ -33,6 +33,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -46,7 +47,10 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.riniso.qvoice.BuildConfig
+import com.riniso.qvoice.QVoiceApp
 import com.riniso.qvoice.R
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * One third-party component shown on the About screen. GPL-3.0 and the
@@ -204,8 +208,23 @@ private fun AboutHeader() {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (BuildConfig.DEBUG) EspeakCheckLine()
         }
     }
+}
+
+/**
+ * Debug builds only (slice 47): whether QVoice's own eSpeak NG library
+ * loads, reads its data and speaks on this phone, before the Basic voices
+ * that need it are wired in (roadmap L5). Not translated: testers only.
+ */
+@Composable
+private fun EspeakCheckLine() {
+    val app = LocalContext.current.applicationContext as QVoiceApp
+    val line by produceState("eSpeak NG: checking…") {
+        value = withContext(Dispatchers.IO) { app.graph.espeak.selfCheck() }
+    }
+    Text(line, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable

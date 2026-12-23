@@ -14,6 +14,7 @@ with each full licence text (bundled under `app/src/main/assets/licenses/`).
 | sherpa-onnx 1.13.8 (Xiaomi Corporation and the k2-fsa contributors) | Speech runtime (Kotlin API + JNI) | Apache-2.0 | `app/libs/sherpa-onnx-1.13.8.aar` |
 | eSpeak NG (Jonathan Duddington, Reece H. Dunn and contributors) | Turns text into phonemes; compiled into `libsherpa-onnx-jni.so` | **GPL-3.0-or-later** | inside the AAR |
 | eSpeak NG data | Pronunciation dictionaries and rules | **GPL-3.0-or-later** | `assets/bundled/espeak-ng-data.zip` |
+| eSpeak NG synthesizer (same commit as above), with ucd-tools (Reece H. Dunn) | Speaks the Basic voices; QVoice's own build, `libqvoice-espeak.so` | **GPL-3.0-or-later** | source vendored unchanged in `app/src/main/cpp/espeak-ng/` (README there), JNI glue `app/src/main/cpp/qvoice_espeak.c` |
 | piper-phonemize (Michael Hansen) | Phoneme-to-token glue; compiled into the JNI library | MIT | inside the AAR |
 | ONNX Runtime (Microsoft Corporation) | Neural network inference | MIT | `libonnxruntime.so` inside the AAR; its Java API (`app/libs/onnxruntime-java-1.28.2.jar`) and `libonnxruntime4j_jni.so` from the 1.28.2 Android build at https://github.com/csukuangfj/onnxruntime-libs/releases/tag/v1.28.2 |
 | Indian number words (Sulabh Katiyar's Indic Tiny TTS text normaliser; tables from AI4Bharat indic_numtowords 1.1.0) | How Tamil and the other Indian voices read numbers; ported to Kotlin | MIT | `engine/indic/TamilRules.kt`, `IndicNumbers.kt`, `IndicNumberTables.kt`; notice in `assets/licenses/MIT-indic-numbers.txt` |

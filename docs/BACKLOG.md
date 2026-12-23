@@ -82,7 +82,13 @@ ChatGPT's per-slice backlog (25A–32B3A4W) is in commit `8027f6b`.
 12. **L4** Library language search for 45+ languages. **Built (slice 42):
     the language picker (Suggested = the phone's languages, native names,
     search, pack counts); waiting for the owner's phone check.**
-13. **L5** (optional) eSpeak NG for everything else.
+13. **L5** eSpeak NG Basic voices for everything else (owner's choice,
+    23 Dec 2026). **Slice 47 built:** QVoice's own eSpeak NG library
+    (D-070), with a debug check line on About; waiting for the owner's build
+    and that line. **Next, slice 48:** the Basic voices in the engine and
+    in Android's voice list, one per language that no other voice covers in
+    that build. **Then slice 49:** the library's "Basic voices" section,
+    sample sentences for the new languages, Help text.
 
 ## Later
 

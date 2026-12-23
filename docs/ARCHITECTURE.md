@@ -941,6 +941,42 @@ checking them. The strict remote-catalogue schema (D-060, frozen) accepts
 the family and QVoice's `voices-N` release URLs, so the bundled catalogue
 still parses under it once the Indian entries are in.
 
+**D-070 eSpeak NG's own synthesizer for the Basic voices (slice 47,
+roadmap L5; owner's choice, 23 Dec 2026).** About 90 languages have no
+neural voice QVoice may ship (Urdu, Persian, Swahili, Nepali, Amharic,
+Thai…), but eSpeak NG speaks them all, robotically, from data QVoice
+already carries for phonemes (`assets/bundled/espeak-ng-data.zip`, 133
+voices). sherpa-onnx's library contains eSpeak NG but only for phonemes and
+exports none of it (checked with `nm -D`), so QVoice builds the synthesizer
+itself: `libqvoice-espeak.so` from `app/src/main/cpp`, by Gradle's CMake
+step for each ABI, NDK pinned to AGP 9.2's default (28.2, 16 KB pages).
+- **Same eSpeak NG as the data:** the csukuangfj/espeak-ng commit sherpa-onnx
+  1.13.8 builds, vendored unchanged in `app/src/main/cpp/espeak-ng/`
+  (`tools/native/vendor_espeak_ng.py --check` compares it with the pinned
+  archive). Vendored, not downloaded by CMake: the download's temporary
+  extraction path on Windows passed 260 characters inside the owner's build
+  folder, builds would need the network, and the GPL source is simply here.
+  Built with QVoice's own short CMake list (upstream's also sets up
+  packaging, tests and data compiling): synchronous only, no MBROLA,
+  libsonic, pcaudio or SpeechPlayer.
+- **JNI kept tiny** (`qvoice_espeak.c`): init with the data folder (with
+  `espeakINITIALIZE_DONT_EXIT`, else eSpeak NG calls `exit()` on bad data),
+  list voices, choose a voice, set a parameter, speak UTF-8 bytes into one
+  `short[]` per chunk, cancel. Bytes rather than a `jstring`, because JNI's
+  modified UTF-8 breaks characters outside the BMP. Only the `Java_…`
+  symbols are exported, so its eSpeak NG can't clash with sherpa-onnx's copy.
+  Everything else is Kotlin (`engine/espeak/`): `Espeak` starts the library
+  once and serializes every call (eSpeak NG keeps global state), and
+  `EspeakVoices` reads the voice list, keeping eSpeak NG's own order of
+  language tags (the first is the voice's language).
+- **Checked in the sandbox** with a host build of the same CMake (gcc, JDK
+  JNI headers): 133 voices; Swahili, Urdu, Persian, Malay, Nepali and
+  Icelandic come back from Whisper close to the text (robotic, as
+  expected); Thai poorly, Amharic and Armenian not at all (Whisper may not
+  follow eSpeak NG's voice there; native listeners decide).
+- **Next (slices 48–49):** the Basic voices themselves, offered only for
+  languages no other voice covers in that build.
+
 ## What was taken from each reference app, and what was left behind
 
 | App | Taken | Left behind (and why) |

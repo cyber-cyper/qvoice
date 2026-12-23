@@ -71,6 +71,11 @@ if (badBinaries.isNotEmpty() || obsoleteBinaries.isNotEmpty()) {
 android {
     namespace = "com.riniso.qvoice"
     compileSdk = 36
+    // For libqvoice-espeak.so (app/src/main/cpp, the Basic voices, D-070):
+    // AGP 9.2's own default NDK, pinned so every machine builds the same code
+    // (and, from r28 on, 16 KB-aligned, which Play requires). The plugin
+    // installs this NDK and CMake on the first build if they are missing.
+    ndkVersion = "28.2.13676358"
 
     defaultConfig {
         applicationId = "com.riniso.qvoice"
@@ -108,7 +113,7 @@ android {
         debug {
             // Which development slice a test build is ("1.1.0-slice33");
             // release builds show the versionName alone.
-            versionNameSuffix = "-slice46"
+            versionNameSuffix = "-slice47"
             // Voice families still on trial (Indic Tiny Tamil, roadmap R4-R6):
             // listed in debug builds only (D-063).
             buildConfigField("boolean", "EXPERIMENTAL_VOICES", "true")
@@ -173,6 +178,13 @@ android {
 
     testOptions {
         unitTests.isReturnDefaultValues = true
+    }
+
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.22.1"
+        }
     }
 }
 

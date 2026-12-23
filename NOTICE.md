@@ -67,8 +67,9 @@ the shared data set.
 ## Voices users can download
 
 These are not in the APK: the voice library downloads them when a user
-asks, from the sherpa-onnx `tts-models` release on GitHub, or, for the
-Indian voices, from QVoice's own releases `voices-1`, `voices-2` and `voices-3` (each archive carries the
+asks, from QVoice's own releases on GitHub: `voices-4` (unchanged copies of
+sherpa-onnx's `tts-models` archives) and, for the Indian voices, `voices-1`,
+`voices-2` and `voices-3` (each archive carries the
 publisher's LICENSE.md). The library shows each one's credit line and
 licence (texts in `app/src/main/assets/licenses/`). Details and validation:
 docs/CATALOGUE.md.

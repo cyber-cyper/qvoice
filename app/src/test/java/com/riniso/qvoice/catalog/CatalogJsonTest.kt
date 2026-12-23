@@ -43,7 +43,7 @@ class CatalogJsonTest {
         for (e in catalog.entries) {
             val m = e.manifest
             assertTrue("${e.id}: bundled voices are not downloadable", e.id !in bundledIds)
-            // Indian voices come from QVoice's own releases (D-069; Tamil from its second, English from its third), the rest from sherpa-onnx's.
+            // Indian voices come from QVoice's own releases (D-069; Tamil from its second, English from its third), the rest from the copies in its fourth (D-073).
             val base = when {
                 e.id == "indic-tiny-ta" -> CatalogJsonTestData.VOICES_2
                 e.id == "indic-tiny-en" -> CatalogJsonTestData.VOICES_3
@@ -249,7 +249,7 @@ class CatalogJsonTest {
 }
 
 private object CatalogJsonTestData {
-    const val BASE = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/"
+    const val BASE = "https://github.com/cyber-cyper/qvoice/releases/download/voices-4/"
     const val VOICES_1 = "https://github.com/cyber-cyper/qvoice/releases/download/voices-1/"
     const val VOICES_2 = "https://github.com/cyber-cyper/qvoice/releases/download/voices-2/"
     const val VOICES_3 = "https://github.com/cyber-cyper/qvoice/releases/download/voices-3/"

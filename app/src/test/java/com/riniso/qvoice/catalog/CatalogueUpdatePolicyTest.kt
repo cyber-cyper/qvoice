@@ -103,6 +103,8 @@ class CatalogueUpdatePolicyTest {
     }
     @Test fun protectsInstalledVersionAndProvenance() {
         assertEquals(Result.NEW_VERSION, evaluate(catalogue(3), installed = listOf(installed())))
+        // D-073: the same archive installed from its old address is no conflict.
+        assertEquals(Result.NEW_VERSION, evaluate(catalogue(3), installed = listOf(installed().copy(sourceUrl = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/x.tar.bz2"))))
         rejects(Reason.INSTALLED_CONFLICT, catalogue(3), installed = listOf(installed().copy(version = 2)))
         rejects(Reason.INSTALLED_CONFLICT, catalogue(3), installed = listOf(installed().copy(sourceSha256 = null)))
         rejects(Reason.INSTALLED_CONFLICT, catalogue(3), installed = listOf(installed().copy(sampleRate = 22050)))

@@ -22,8 +22,8 @@ internal class UnauthenticatedCatalogue internal constructor(internal val catalo
  * No active production caller in 31B2. Only reviewed download families and origin are
  * permitted. Expanding them requires an explicit client policy change. */
 internal object RemoteCatalogueSchema {
-    private const val DOWNLOAD_BASE = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/"
-    /** QVoice's own voice releases (D-069): voices-1, voices-2, ... never changed in place. */
+    /** QVoice's own voice releases (D-069): voices-1, voices-2, ... never changed in place.
+     * The only origin since every archive is in them (D-073). */
     private val OWN_DOWNLOAD = Regex("https://github\\.com/cyber-cyper/qvoice/releases/download/voices-[1-9][0-9]{0,3}/")
     private val INDIC = setOf("text_encoder", "config")
     private val ID = Regex("[A-Za-z0-9][A-Za-z0-9_.-]{0,119}")
@@ -51,7 +51,7 @@ internal object RemoteCatalogueSchema {
         d.fields(setOf("url", "sha256", "size", "format", "root"))
         val url = d.str("url", 512)
         val base = url.removeSuffix("${m.id}.tar.bz2")
-        if (base == url || (base != DOWNLOAD_BASE && !OWN_DOWNLOAD.matches(base))) invalid("download origin/path")
+        if (base == url || !OWN_DOWNLOAD.matches(base)) invalid("download origin/path")
         val hash = d.str("sha256", 64)
         if (!SHA.matches(hash) || hash.all { it == '0' }) invalid("download digest")
         val size = d.long("size", 1, 2L * 1024 * 1024 * 1024)

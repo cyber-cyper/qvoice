@@ -271,6 +271,12 @@ this file. On the phone, in QVoice debug:
 
 Report only what went wrong, if anything.
 
+## Slice 58 — downloads from QVoice's own release — 1 minute, on Wi-Fi
+
+After `voices-4` is published: Voices → delete a Piper voice if one is
+installed, download **Raya, fast (Piper)** (26 MB, Kazakh) and play it.
+All 12 share the same address, so one is enough.
+
 ## Slice 57 — Indian English in the library — 2 minutes, on Wi-Fi
 
 Voices → language English → **Indian English (Indic Tiny)** → download, then

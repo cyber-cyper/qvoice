@@ -1040,6 +1040,16 @@ purpose: plain large numbers in lakh and crore, ranges with "to", "minus",
 and phone numbers digit by digit. The model, its engine and its packing are
 the other eleven's; only `IndicTinyModel` picks the text rules, by language.
 
+**D-073 Every voice download comes from QVoice's own releases (slice 58).**
+On 26 October 2026 sherpa-onnx replaced its Kokoro archive under the same
+name, and every Kokoro download in 1.0.0 and 1.1.0 failed its checksum. The
+12 archives still taken from there are now copied unchanged into `voices-4`
+by a workflow the owner starts (`.github/workflows/voice-archives.yml`: each
+file checked against the catalogue, a draft for the owner to publish).
+Published releases never change (D-069). `RemoteCatalogueSchema` accepts no
+other origin, and `CatalogueUpdatePolicy` knows an installed voice by its
+archive's hash, so voices installed from the old address stay as they are.
+
 ## What was taken from each reference app, and what was left behind
 
 | App | Taken | Left behind (and why) |

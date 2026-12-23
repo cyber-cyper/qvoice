@@ -12,9 +12,16 @@ owner build logs, limitations) are in commit `8027f6b` and on the branch
 
 ## 1.2.0 (versionCode 5), in progress
 
-Slices 37–57 below, with their versions set: 1.2.0, versionCode 5 (1.1.1,
+Slices 37–58 below, with their versions set: 1.2.0, versionCode 5 (1.1.1,
 the Kokoro hotfix, is 4). Not uploaded yet: the owner's phone checks come
 first.
+
+## Unreleased — slice 58, all voice downloads from QVoice's own releases (branch `l1-indic-languages`)
+
+Catalogue version 8. Kokoro, Supertonic and the Piper voices download from
+QVoice's release `voices-4` instead of sherpa-onnx's, so a file changed
+there can't break them again (D-073). Same files; installed voices are
+untouched and get no update offer.
 
 ## Unreleased — slice 57, Indian English in the library (branch `l1-indic-languages`)
 

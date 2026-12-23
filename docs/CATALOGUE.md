@@ -81,7 +81,9 @@ ARCHITECTURE.md D-033). The sandbox is roughly 4x faster than the M31.
 | John (Piper, `vits-piper-en_US-john-medium`) | 67 MB / 63 MB | 1 M | en-US | MIT; LibriVox, public domain |
 | Cori (Piper, `vits-piper-en_GB-cori-medium`) | 67 MB / 64 MB | 1 F | en-GB | MIT; LibriVox, public domain |
 
-All archives come from the sherpa-onnx `tts-models` release on GitHub.
+All archives come from the sherpa-onnx `tts-models` release on GitHub; since
+catalogue version 8 the app downloads unchanged copies from QVoice's
+`voices-4`.
 
 ### Kokoro v1.0 (fp32)
 
@@ -146,6 +148,13 @@ audio under 40 ms — the choice for low-end phones.
 | Pocket TTS, ZipVoice | Need reference audio (voice cloning): a later slice with consent checks |
 | Matcha | Needs a separate vocoder download; nothing it offers that the above don't |
 | Malayalam, Tamil | No clearly licensed voice exists; see BACKLOG.md |
+
+## Catalogue version 8 (slice 58, 24 December 2026)
+
+Kokoro, Supertonic and the ten Piper downloads now come from
+https://github.com/cyber-cyper/qvoice/releases/tag/voices-4 (D-073). Only
+their addresses changed: same files, sizes and checksums, checked against
+GitHub's own digest of each asset.
 
 ## Catalogue version 7 (slice 57, 24 December 2026)
 
@@ -307,9 +316,9 @@ languages come from Indic Tiny instead (roadmap L1, D-063, D-068).
 
 ## Updating the catalogue
 
-1. Download the archives into one folder (the names on the `tts-models`
-   release page, plus the ten `indic-tiny-*.tar.bz2` from QVoice's
-   `voices-1`, `voices-2` and `voices-3` releases).
+1. Download the archives into one folder (QVoice's releases `voices-1` to
+   `voices-4`). A new voice first needs a new release of our own: copy
+   `.github/workflows/voice-archives.yml` with its files and the next number.
 2. Edit `VOICES` in `tools/catalog/make_catalog.py`; bump `CATALOG_VERSION`
    (and a voice's manifest `version` when its files change — installed
    copies then offer an update).

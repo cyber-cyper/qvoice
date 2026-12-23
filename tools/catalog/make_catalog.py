@@ -7,10 +7,10 @@ comes from the real archive, never from typing: run
 
     python tools/catalog/make_catalog.py --archives DIR
 
-where DIR holds the downloaded .tar.bz2 files named as on
-https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models and, for the
-Indian voices, https://github.com/cyber-cyper/qvoice/releases/tag/voices-1
-voices-2 (Tamil) and voices-3 (Indian English), QVoice's own releases (D-069). For every voice the script also checks,
+where DIR holds the downloaded .tar.bz2 files of QVoice's own releases (D-069):
+https://github.com/cyber-cyper/qvoice/releases/tag/voices-4 (unchanged copies of
+sherpa-onnx's tts-models archives, D-073) and, for the Indian voices, https://github.com/cyber-cyper/qvoice/releases/tag/voices-1
+voices-2 (Tamil) and voices-3 (Indian English). For every voice the script also checks,
 inside the archive:
 
   * every file the manifest names exists (what the app checks after install);
@@ -37,8 +37,11 @@ import zipfile
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "app", "src", "main", "assets", "catalog.json")
 SHARED_ESPEAK_ZIP = os.path.join(ROOT, "app", "src", "main", "assets", "bundled", "espeak-ng-data.zip")
-BASE_URL = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/"
-# QVoice's own voice release (D-069). Its assets are never replaced: a changed
+# Kokoro, Supertonic and Piper: unchanged copies of sherpa-onnx's tts-models
+# archives (D-073). A new voice from there first needs a release of ours: the
+# app must never download a file someone else can change.
+BASE_URL = "https://github.com/cyber-cyper/qvoice/releases/download/voices-4/"
+# The Indian voices (D-069). Its assets are never replaced: a changed
 # voice goes into voices-2, with a new manifest version.
 VOICES_1_URL = "https://github.com/cyber-cyper/qvoice/releases/download/voices-1/"
 VOICES_2_URL = "https://github.com/cyber-cyper/qvoice/releases/download/voices-2/"  # Tamil (slice 54)
@@ -46,7 +49,7 @@ VOICES_3_URL = "https://github.com/cyber-cyper/qvoice/releases/download/voices-3
 PACKS = os.path.join(ROOT, "tools", "packs")
 
 # Bump whenever the catalogue content changes.
-CATALOG_VERSION = 7
+CATALOG_VERSION = 8
 
 # speedHint: how fast a voice runs relative to the built-in voice (Kitten nano
 # fp32 = 1.0), measured on a Galaxy M31 (Exynos 9611, 4 threads) in the

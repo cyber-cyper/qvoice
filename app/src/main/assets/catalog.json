@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "version": 7,
+ "version": 8,
  "voices": [
   {
    "manifest": {
@@ -574,7 +574,7 @@
     }
    },
    "download": {
-    "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-multi-lang-v1_0.tar.bz2",
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-4/kokoro-multi-lang-v1_0.tar.bz2",
     "sha256": "60703707bc05ccd48d60e1eb723f38b07d6e474795a0b6a588d7220400e0f7a4",
     "size": 349886476,
     "format": "tar.bz2",
@@ -709,7 +709,7 @@
     }
    },
    "download": {
-    "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2",
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-4/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2",
     "sha256": "82fa96f91c4ef8abaae3a14a3f4153facf88bed821d1f7331cec2700f432c427",
     "size": 128774318,
     "format": "tar.bz2",
@@ -753,7 +753,7 @@
     }
    },
    "download": {
-    "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-ljspeech-medium.tar.bz2",
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-4/vits-piper-en_US-ljspeech-medium.tar.bz2",
     "sha256": "3dfb4b759d8be032a4903a9538d128b0fda2a06ab1de6cbc2d93a97e2dd83dba",
     "size": 67169893,
     "format": "tar.bz2",
@@ -796,7 +796,7 @@
     }
    },
    "download": {
-    "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-kristin-medium.tar.bz2",
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-4/vits-piper-en_US-kristin-medium.tar.bz2",
     "sha256": "c2206f572df2956c50b1ae3367eebce3853c663e890cba8048cd62b1e4dbe6c7",
     "size": 67259230,
     "format": "tar.bz2",
@@ -839,7 +839,7 @@
     }
    },
    "download": {
-    "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-norman-medium.tar.bz2",
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-4/vits-piper-en_US-norman-medium.tar.bz2",
     "sha256": "1f32065d480abe9abc7c7f91442125d0b34c1cc065d1e600466cac408eabf3b8",
     "size": 67203672,
     "format": "tar.bz2",
@@ -882,7 +882,7 @@
     }
    },
    "download": {
-    "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-john-medium.tar.bz2",
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-4/vits-piper-en_US-john-medium.tar.bz2",
     "sha256": "d90362cfa48e429d3096f644785184446145b6e38216f2eaf4c0601b8aad5a36",
     "size": 67249181,
     "format": "tar.bz2",
@@ -925,7 +925,7 @@
     }
    },
    "download": {
-    "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_GB-cori-medium.tar.bz2",
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-4/vits-piper-en_GB-cori-medium.tar.bz2",
     "sha256": "49c9a5361bbdd95d7ca9687c4de11e5908481f65e7c7c368960df79949fdac2b",
     "size": 67257412,
     "format": "tar.bz2",
@@ -998,7 +998,7 @@
     }
    },
    "download": {
-    "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-kk_KZ-issai-high.tar.bz2",
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-4/vits-piper-kk_KZ-issai-high.tar.bz2",
     "sha256": "6c59955f7f5e3fc50b130ced59a430eb4ef62d69155af4ce836db0dde4a42682",
     "size": 129278805,
     "format": "tar.bz2",
@@ -1041,7 +1041,7 @@
     }
    },
    "download": {
-    "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-kk_KZ-raya-x_low.tar.bz2",
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-4/vits-piper-kk_KZ-raya-x_low.tar.bz2",
     "sha256": "fce067c8c078d96586fba3a429b1acbf7911a1248b04eebfebab2cf110966ce0",
     "size": 26497880,
     "format": "tar.bz2",
@@ -1084,7 +1084,7 @@
     }
    },
    "download": {
-    "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-ca_ES-upc_pau-x_low.tar.bz2",
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-4/vits-piper-ca_ES-upc_pau-x_low.tar.bz2",
     "sha256": "9c06bc1c2fa9f132df02f413d5b3a93b37682edcb6d41be97b725775bf5e28ba",
     "size": 26520095,
     "format": "tar.bz2",
@@ -1127,7 +1127,7 @@
     }
    },
    "download": {
-    "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-is_IS-salka-medium.tar.bz2",
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-4/vits-piper-is_IS-salka-medium.tar.bz2",
     "sha256": "493ad56f2d8a03ba9071c30b6d5aa59b96aba13955f7ae4387d426ee65fd60bd",
     "size": 67359734,
     "format": "tar.bz2",
@@ -1170,7 +1170,7 @@
     }
    },
    "download": {
-    "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-is_IS-steinn-medium.tar.bz2",
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-4/vits-piper-is_IS-steinn-medium.tar.bz2",
     "sha256": "22acffbaf4b919881ec463126eda7bf14f7dc8d4beb0cc84e161760702ada328",
     "size": 67377681,
     "format": "tar.bz2",

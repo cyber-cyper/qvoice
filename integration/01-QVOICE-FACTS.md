@@ -1,5 +1,10 @@
 # QVoice: the facts an app can rely on
 
+> **From QVoice 1.2.0 (not on Play yet, December 2026):** eleven Indian
+> languages, Tamil among them, Indian English, and Basic voices. What is
+> marked "1.2.0" below holds only once the user has that version; ask the
+> engine (`isLanguageAvailable`), never the version number.
+
 Source: the QVoice repository (github.com/cyber-cyper/qvoice) at version
 1.0.1 (versionCode 2). On Google Play:
 https://play.google.com/store/apps/details?id=com.riniso.qvoice
@@ -24,11 +29,14 @@ https://play.google.com/store/apps/details?id=com.riniso.qvoice
 | `vits-piper-en_US-ljspeech-medium` / `-kristin-` / `-norman-` / `-john-`, `vits-piper-en_GB-cori-medium` | en-US, en-GB | one each (lj, kristin, cori female; norman, john male) | fast (about 1.8× real time) | ~64 MB each |
 | `kokoro-multi-lang-v1_0` | en-US, en-GB, es, fr-FR, hi-IN, it-IT, pt-BR, zh-CN | 48 | slow (~0.2× on a Galaxy M31: starts late) | ~380 MB |
 | `sherpa-onnx-supertonic-3-tts-int8-2026-05-11` | 31 languages incl. en, hi-IN, es, fr, de, ar, ja, ko, ru, … | 10 (f1–f5, m1–m5) | medium (~0.45×) | ~145 MB |
+| `indic-tiny-<language>` (1.2.0): ta, hi, bn, mr, te, gu, kn, or, ml, pa, as, and `en` for Indian English | one each, region IN | 2 each: `#female`, `#male` | about 1.6× real time expected; first sound only after a whole sentence or clause | ~86 MB each |
+| `espeak-basic-<language>` (1.2.0) | some 70 languages no other QVoice voice speaks | 1, robotic | instant | nothing to download, but the user adds each one |
 
 Only the built-in voice is there for sure. All others are optional
-downloads, made by the user in QVoice. **No Tamil, Malayalam, Telugu,
-Kannada, Bengali or Marathi voice exists**; those are left to Google's
-engine (a decision taken in October 2026).
+downloads, made by the user in QVoice. Before 1.2.0 there is **no Tamil,
+Malayalam, Telugu, Kannada, Bengali or Marathi voice**; from 1.2.0 there is
+one the user can download. Until they do, those languages answer
+`LANG_NOT_SUPPORTED` and stay on Google's engine.
 
 ## How the engine answers
 
@@ -44,12 +52,13 @@ engine (a decision taken in October 2026).
 - **Gender:** each voice whose gender is known carries the feature
   `qvoice.gender.female` or `qvoice.gender.male` in `Voice.getFeatures()`.
 - **Latency:** `Voice.getLatency()` is `LATENCY_NORMAL` for the built-in
-  and Piper voices, and `LATENCY_HIGH` for Kokoro and Supertonic. Use it to
-  pick fast voices for alarms.
+  and Piper voices, and `LATENCY_HIGH` for Kokoro, Supertonic and the Indian
+  voices; `LATENCY_VERY_LOW` for Basic ones. Use it to pick fast voices for
+  alarms.
 - **Network:** every voice reports `isNetworkConnectionRequired() == false`.
 - **`isLanguageAvailable(locale)`:** returns `LANG_NOT_SUPPORTED` when no
-  installed voice speaks the language (e.g. `ta-IN`). In that case use
-  another engine.
+  installed voice speaks the language (e.g. `ta-IN` without the Tamil
+  voice). In that case use another engine.
 - **Default voice per language:** the user's choice in QVoice, otherwise the
   best voice that keeps up on that phone. `setLanguage(locale)` picks it;
   calling `setLanguage` again picks up a default the user changed meanwhile.
@@ -59,14 +68,14 @@ engine (a decision taken in October 2026).
   (RinisoSpeech does this).
 - **Rendering to a file:** `synthesizeToFile` works like any engine (the
   framework writes the WAV). Sample rates differ by voice: 24,000 Hz
-  (built-in, Kokoro), 22,050 Hz (Piper), 44,100 Hz (Supertonic). Read the
+  (built-in, Kokoro, Indian), 22,050 Hz (Piper, Basic), 44,100 Hz (Supertonic). Read the
   rate from the WAV header and never assume one.
 - **Rate and pitch:** speech rates up to 6× are supported, with pitch.
-- **Progress within a request:** QVoice reports `onStart` and `onDone`, but
-  no `onRangeStart` yet. Google's engine reports words. Apps that follow
-  the voice should speak sentence by sentence, which gives exact progress
-  with every engine. QVoice reporting its chunks as ranges is planned
-  (roadmap Q1).
+- **Progress within a request:** QVoice reports `onStart` and `onDone`, and
+  since 1.1.0 `onRangeStart` for each piece it generates (a sentence or a
+  clause, not single words as Google's engine does; positions are in the
+  app's own text). Apps that need exact progress with every engine should
+  still speak sentence by sentence.
 - **Audio attributes, focus and ducking:** handled by Android's TTS framework
   for every engine, as the app sets them with `setAudioAttributes`.
 - **Standard intents:**
@@ -81,8 +90,11 @@ engine (a decision taken in October 2026).
 
 ## What QVoice does not do (yet)
 
-- No Indian-language voices other than Hindi (Kokoro and Supertonic, which
-  are slow on mid-range phones).
+- Before 1.2.0: no Indian-language voices other than Hindi (Kokoro and
+  Supertonic, which are slow on mid-range phones). The 1.2.0 ones carry a
+  Preview label: native speakers haven't checked them all yet.
+- The Indian voices say English words inside their own text (1.2.0), so
+  "Meeting at office" inside a Tamil sentence can stay in one request.
 - No custom speech API beyond Android's TextToSpeech. Since Slice 27,
   **"Open the library for language X"** honours `ACTION_INSTALL_TTS_DATA`
   plus `com.riniso.qvoice.extra.LANGUAGE` (BCP-47). The display filter covers

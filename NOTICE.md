@@ -14,8 +14,10 @@ with each full licence text (bundled under `app/src/main/assets/licenses/`).
 | sherpa-onnx 1.13.8 (Xiaomi Corporation and the k2-fsa contributors) | Speech runtime (Kotlin API + JNI) | Apache-2.0 | `app/libs/sherpa-onnx-1.13.8.aar` |
 | eSpeak NG (Jonathan Duddington, Reece H. Dunn and contributors) | Turns text into phonemes; compiled into `libsherpa-onnx-jni.so` | **GPL-3.0-or-later** | inside the AAR |
 | eSpeak NG data | Pronunciation dictionaries and rules | **GPL-3.0-or-later** | `assets/bundled/espeak-ng-data.zip` |
+| eSpeak NG synthesizer (same commit as above), with ucd-tools (Reece H. Dunn) | Speaks the Basic voices; QVoice's own build, `libqvoice-espeak.so` | **GPL-3.0-or-later** | source vendored unchanged in `app/src/main/cpp/espeak-ng/` (README there), JNI glue `app/src/main/cpp/qvoice_espeak.c` |
 | piper-phonemize (Michael Hansen) | Phoneme-to-token glue; compiled into the JNI library | MIT | inside the AAR |
 | ONNX Runtime (Microsoft Corporation) | Neural network inference | MIT | `libonnxruntime.so` inside the AAR; its Java API (`app/libs/onnxruntime-java-1.28.2.jar`) and `libonnxruntime4j_jni.so` from the 1.28.2 Android build at https://github.com/csukuangfj/onnxruntime-libs/releases/tag/v1.28.2 |
+| Indian number words (Sulabh Katiyar's Indic Tiny TTS text normaliser; tables from AI4Bharat indic_numtowords 1.1.0) | How Tamil and the other Indian voices read numbers; ported to Kotlin | MIT | `engine/indic/TamilRules.kt`, `IndicNumbers.kt`, `IndicNumberTables.kt`; notice in `assets/licenses/MIT-indic-numbers.txt` |
 | KittenTTS nano 0.8, fp32 (KittenML) | The built-in English voice | Apache-2.0 | `assets/bundled/kitten-nano-en/` (with its LICENSE) |
 | Sonic (Bill Cox) | Time-stretch and pitch for fast speech; vendored with small changes noted at the top of the file | Apache-2.0 | `engine/sonic/Sonic.java` |
 | AndroidX, Jetpack Compose, Kotlin (Google LLC, JetBrains s.r.o.) | App framework | Apache-2.0 | Gradle dependencies |
@@ -64,16 +66,23 @@ the shared data set.
 
 ## Voices users can download
 
-These are not in the APK: the voice library downloads them from the
-sherpa-onnx `tts-models` release on GitHub when a user asks, and shows each
-one's licence (texts in `app/src/main/assets/licenses/`). Details and
-validation: docs/CATALOGUE.md.
+These are not in the APK: the voice library downloads them when a user
+asks, from QVoice's own releases on GitHub: `voices-4` (unchanged copies of
+sherpa-onnx's `tts-models` archives) and, for the Indian voices, `voices-1`,
+`voices-2` and `voices-3` (each archive carries the
+publisher's LICENSE.md). The library shows each one's credit line and
+licence (texts in `app/src/main/assets/licenses/`). Details and validation:
+docs/CATALOGUE.md.
 
 | Voice | Rights holder | Licence |
 |---|---|---|
 | Kokoro v1.0 (Kokoro-82M) | hexgrad | Apache-2.0 |
 | Supertonic 3 | Supertone Inc. | Model: OpenRAIL-M (use restrictions in its Attachment A; users accept before downloading). Code: MIT |
 | Piper voices LJ, Kristin, Norman, John, Cori | Bryce Beattie (training); published in rhasspy/piper-voices | MIT. Recordings: LJ Speech and LibriVox, public domain |
+| Piper Kazakh (issai, 6 speakers) and Raya (fast) | rhasspy/piper-voices; recordings: ISSAI, Nazarbayev University (KazakhTTS) | Recordings CC BY 4.0 |
+| Piper Pau (Catalan) | rhasspy/piper-voices; recordings: UPC TALP Research Center (FestCat) | Recordings CC BY-SA 3.0 ES |
+| Piper Salka and Steinn (Icelandic) | rhasspy/piper-voices; recordings: Reykjavík University and RÚV (Talrómur) | Recordings CC BY 4.0 |
+| Indic Tiny TTS: Hindi, Bengali, Marathi, Telugu, Gujarati, Kannada, Odia, Malayalam, Punjabi, Assamese, Tamil, Indian English (unchanged) | Sulabh Katiyar (models); recordings: AI4Bharat Rasa, and IISc SPIRE Lab's SYSPIN corpus for the Marathi male, Kannada female and both Indian English voices; vocoder: Vocos (charactr) | Models and recordings CC BY 4.0; vocoder MIT |
 
 Kokoro and the Piper voices phonemize with eSpeak NG and reuse QVoice's
 shared eSpeak NG data (GPL-3.0-or-later; each archive's copy was checked

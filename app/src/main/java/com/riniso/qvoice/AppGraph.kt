@@ -5,6 +5,7 @@ import android.content.Context
 import android.os.SystemClock
 import android.util.Log
 import android.view.accessibility.AccessibilityManager
+import com.riniso.qvoice.catalog.BasicCatalogue
 import com.riniso.qvoice.catalog.Catalog
 import com.riniso.qvoice.catalog.CatalogJson
 import com.riniso.qvoice.catalog.AuthenticatedCatalogueCache
@@ -22,25 +23,32 @@ import com.riniso.qvoice.engine.SherpaModelLoader
 import com.riniso.qvoice.engine.SpeedBook
 import com.riniso.qvoice.engine.SpeedEstimate
 import com.riniso.qvoice.engine.ThreadPolicy
+import com.riniso.qvoice.engine.espeak.Espeak
 import com.riniso.qvoice.reader.FileMemoryStore
 import com.riniso.qvoice.reader.NowPlaying
 import com.riniso.qvoice.reader.ReadAloud
+import com.riniso.qvoice.reader.AacFileEncoder
+import com.riniso.qvoice.reader.AudioExport
 import com.riniso.qvoice.reader.ReadAloudService
 import com.riniso.qvoice.reader.ReaderLanguage
 import com.riniso.qvoice.reader.ReaderMemory
 import com.riniso.qvoice.reader.ReaderStartup
 import com.riniso.qvoice.reader.SystemPlaybackGuard
+import com.riniso.qvoice.reader.TtsFileRenderer
 import com.riniso.qvoice.reader.TtsSpeaker
 import com.riniso.qvoice.service.ExposedVoice
 import com.riniso.qvoice.service.SpeechStats
 import com.riniso.qvoice.service.VoiceSelector
 import com.riniso.qvoice.service.exposeVoices
+import com.riniso.qvoice.settings.PronunciationStore
 import com.riniso.qvoice.settings.QVoiceSettings
 import com.riniso.qvoice.voices.ApkAssets
 import com.riniso.qvoice.voices.ArchiveInstaller
+import com.riniso.qvoice.voices.BasicVoiceInstaller
 import com.riniso.qvoice.voices.BundledVoice
 import com.riniso.qvoice.voices.BundledVoices
 import com.riniso.qvoice.voices.QVoicePaths
+import com.riniso.qvoice.voices.VoiceRelease
 import com.riniso.qvoice.voices.VoiceStore
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
@@ -65,13 +73,27 @@ class AppGraph(context: Context) {
 
     val settings = QVoiceSettings(appContext)
 
+    /** The user's pronunciation corrections (D-066); a tiny file, read on first use. */
+    val pronunciations: PronunciationStore by lazy {
+        PronunciationStore(File(File(appContext.noBackupFilesDir, "pronunciation"), "corrections.json"))
+    }
+
     /** The APK's assets: the built-in voice is read from there, the eSpeak NG data copied from there. */
     private val assets = ApkAssets(appContext.assets)
 
     val bundledVoices = BundledVoices(assets, paths)
 
-    // Indic Tiny voices (Tamil, roadmap R4) are listed only in debug builds
-    // until the listening test against Google's Tamil voice passes (R6, D-063).
+    /**
+     * eSpeak NG's own synthesizer, for the Basic voices (roadmap L5, D-070).
+     * It reads the same unpacked eSpeak NG data as the Piper and Kokoro voices.
+     */
+    val espeak = Espeak {
+        bundledVoices.ensureInstalled()
+        paths.sharedDir
+    }
+
+    // Debug builds also list a pack put on the phone by hand before its
+    // language is released (VoiceRelease; all twelve are, since slice 57).
     val voiceStore = VoiceStore(paths, bundledVoices, experimentalFamilies = BuildConfig.EXPERIMENTAL_VOICES)
 
     /** The processor layout, read on first use (the start-up thread logs it). */
@@ -84,7 +106,7 @@ class AppGraph(context: Context) {
     fun engineThreads(): Int = settings.engineThreads.takeIf { it > 0 } ?: autoThreads
 
     val engineHost = EngineHost(
-        loader = FamilyModelLoader(SherpaModelLoader(paths.espeakDataDir, assets) { engineThreads() }) { engineThreads() },
+        loader = FamilyModelLoader(SherpaModelLoader(paths.espeakDataDir, assets) { engineThreads() }, espeak) { engineThreads() },
         maxBytes = EngineHost.budgetFor(totalRamBytes(appContext)),
         sizeOf = { voice -> ModelFootprint.estimate(voice, assets) },
     )
@@ -122,7 +144,13 @@ class AppGraph(context: Context) {
      */
     val catalog: Catalog by lazy {
         try {
-            appContext.assets.open(CatalogJson.ASSET).bufferedReader().use { CatalogJson.parse(it.readText()) }
+            val all = appContext.assets.open(CatalogJson.ASSET).bufferedReader().use { CatalogJson.parse(it.readText()) }
+            // Voices this build doesn't offer yet (Indian languages before their
+            // Preview check, in release builds) aren't downloadable either.
+            val listed = all.entries.filter { VoiceRelease.isListed(it.manifest, BuildConfig.EXPERIMENTAL_VOICES) }
+            // Then a Basic voice for every eSpeak NG language none of those,
+            // nor the built-in voice, speaks (D-070); added, not downloaded.
+            all.copy(entries = listed + BasicCatalogue.entries(listed, bundledVoices.declared.map { it.manifest }))
         } catch (e: Exception) {
             Log.e(TAG, "Voice catalogue unreadable", e)
             Catalog.EMPTY
@@ -133,6 +161,22 @@ class AppGraph(context: Context) {
     private val mainScope = MainScope()
     private val readerStartup = ReaderStartup()
     val readerReady = readerStartup.ready
+
+    /**
+     * "Save as audio" in the reader (D-067): app-wide like [readAloud], so an
+     * export carries on through a rotation or the reader closing. Temporary
+     * files in the cache (not backed up), deleted after each export.
+     */
+    val audioExport: AudioExport by lazy {
+        AudioExport(
+            renderer = TtsFileRenderer(appContext),
+            encoderFactory = { rate, file -> AacFileEncoder(rate, file) },
+            workDir = File(appContext.cacheDir, "export"),
+            scope = mainScope,
+            clock = SystemClock::elapsedRealtime,
+            log = { message, error -> Log.w(TAG, message, error) },
+        )
+    }
 
     /**
      * Read aloud (the reader screen, "Read aloud" in text selections, Share):
@@ -224,6 +268,7 @@ class AppGraph(context: Context) {
             downloads = SystemDownloads(appContext),
             prefs = SharedPrefsLibraryPrefs(appContext),
             installer = ArchiveInstaller(paths, prepareSharedData = { bundledVoices.ensureInstalled() }),
+            basicInstaller = BasicVoiceInstaller(paths),
             engine = engineHost,
             paths = paths,
             scheduleInstall = { voiceId, downloadId -> InstallJobService.schedule(appContext, voiceId, downloadId) },

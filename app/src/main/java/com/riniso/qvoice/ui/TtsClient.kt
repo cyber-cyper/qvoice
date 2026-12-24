@@ -88,6 +88,22 @@ class TtsClient(context: Context, private val events: Events) {
         return if (tts.speak(text, TextToSpeech.QUEUE_FLUSH, Bundle(), id) == TextToSpeech.SUCCESS) id else null
     }
 
+    /**
+     * Says [text] in [languageTag]'s default QVoice voice (null: the phone's
+     * language, else English): the Pronunciation screen's "Listen" (D-066).
+     * Goes through the engine like any app, so saved corrections apply.
+     */
+    fun speakIn(text: String, languageTag: String?): String? {
+        if (!isReady) return null
+        // Set every time: the language of the last "Listen" would otherwise stay.
+        val locale = languageTag?.let(java.util.Locale::forLanguageTag) ?: java.util.Locale.getDefault()
+        if (tts.setLanguage(locale) < TextToSpeech.LANG_AVAILABLE && languageTag == null) tts.setLanguage(java.util.Locale.ENGLISH)
+        tts.setSpeechRate(1f)
+        tts.setPitch(1f)
+        val id = "qv-${counter.incrementAndGet()}"
+        return if (tts.speak(text, TextToSpeech.QUEUE_FLUSH, Bundle(), id) == TextToSpeech.SUCCESS) id else null
+    }
+
     /** Preview only: never silently use the previous voice after a failed selection. */
     internal fun speakPreview(choice: PreviewChoice, id: String, packageName: String): Boolean {
         if (!isReady) return false

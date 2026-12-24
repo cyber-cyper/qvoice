@@ -43,7 +43,14 @@ class CatalogJsonTest {
         for (e in catalog.entries) {
             val m = e.manifest
             assertTrue("${e.id}: bundled voices are not downloadable", e.id !in bundledIds)
-            assertTrue("${e.id}: url", e.download.url == CatalogJsonTestData.BASE + e.id + ".tar.bz2")
+            // Indian voices come from QVoice's own releases (D-069; Tamil from its second, English from its third), the rest from the copies in its fourth (D-073).
+            val base = when {
+                e.id == "indic-tiny-ta" -> CatalogJsonTestData.VOICES_2
+                e.id == "indic-tiny-en" -> CatalogJsonTestData.VOICES_3
+                m.family == VoiceFamily.INDIC_TINY -> CatalogJsonTestData.VOICES_1
+                else -> CatalogJsonTestData.BASE
+            }
+            assertTrue("${e.id}: url", e.download.url == base + e.id + ".tar.bz2")
             assertEquals("${e.id}: archive folder is the voice id", e.id, e.download.root)
             assertTrue("${e.id}: installed size", e.installedSize > e.download.size / 2)
             assertNotNull("${e.id}: licence text", Licences.textAssetFor(m.license.name))
@@ -54,7 +61,7 @@ class CatalogJsonTest {
             for (s in m.speakers) {
                 for (tag in m.languagesOf(s)) assertTrue("${e.id}#${s.key}: $tag not a model language", tag in m.languages)
             }
-            if (m.family == VoiceFamily.SUPERTONIC) {
+            if (m.family == VoiceFamily.SUPERTONIC || m.family == VoiceFamily.INDIC_TINY) {
                 assertEquals(EspeakData.NONE, m.espeakData)
             } else {
                 // Every espeak-based archive was checked byte-identical to the shared copy.
@@ -113,7 +120,7 @@ class CatalogJsonTest {
         // Hindi: Supertonic (HIGH) over Kokoro's C-grade Hindi voices, both tagged hi-IN.
         assertEquals("sherpa-onnx-supertonic-3-tts-int8-2026-05-11#f1@hi-IN", selector.defaultFor("hin", "IND")?.name)
         assertEquals("sherpa-onnx-supertonic-3-tts-int8-2026-05-11#f1@ko-KR", selector.defaultFor("kor", "KOR")?.name)
-        assertEquals(VoiceSelector.Availability.NOT_SUPPORTED, selector.availability("tam", "IND"))
+        assertEquals("indic-tiny-ta#female", selector.defaultFor("tam", "IND")?.name)
 
         // Only the bundled voice plus one Piper voice: the download wins a tie.
         val piper = downloaded.single { it.id == "vits-piper-en_US-kristin-medium" }
@@ -125,7 +132,9 @@ class CatalogJsonTest {
 
     /**
      * Relative speeds from the Galaxy M31 logs (built-in voice = 1.0): Piper
-     * much faster, Kokoro much slower, Supertonic estimated in between.
+     * medium and x_low much faster, Kokoro much slower, Supertonic estimated
+     * in between. Piper "high" (Kazakh, slice 41) is a larger model: measured
+     * about 5.8x slower than Piper medium, so slower than the built-in voice.
      */
     @Test
     fun everyVoiceHasAPlausibleSpeedHint() {
@@ -133,8 +142,14 @@ class CatalogJsonTest {
             val hint = e.speedHint
             assertNotNull("${e.id}: speedHint", hint)
             when (e.manifest.family) {
-                VoiceFamily.VITS -> assertTrue("${e.id}: Piper medium is faster than the built-in voice", hint!! > 1.2f)
+                VoiceFamily.VITS -> if (e.id.endsWith("-high")) {
+                    assertTrue("${e.id}: Piper high is slower than the built-in voice", hint!! in 0.1f..1f)
+                } else {
+                    assertTrue("${e.id}: Piper medium and x_low are faster than the built-in voice", hint!! > 1.2f)
+                }
                 VoiceFamily.KOKORO -> assertTrue("${e.id}: Kokoro is far slower", hint!! < 0.5f)
+                // Sandbox, Hindi against Piper LJ medium: 1.5-1.8 (make_catalog.py).
+                VoiceFamily.INDIC_TINY -> assertTrue("${e.id}: Indic Tiny about Piper medium's speed", hint!! in 1.2f..2.2f)
                 else -> assertTrue("${e.id}: ${hint}", hint!! in 0.05f..5f)
             }
         }
@@ -149,14 +164,22 @@ class CatalogJsonTest {
         val speedOf = { id: String ->
             SpeedEstimate.of(id, BundledVoices.KITTEN_NANO_EN.id, { measured[it] }, { catalog.find(it)?.speedHint })?.factor
         }
-        val selector = VoiceSelector({ exposeVoices(listOf(kitten) + downloaded) }, object : VoiceDefaults {
+        fun selectorOf(voices: List<InstalledVoice>) = VoiceSelector({ exposeVoices(listOf(kitten) + voices) }, object : VoiceDefaults {
             override fun defaultVoiceFor(languageKey: String): String? = null
         }, speedOf)
+        val selector = selectorOf(downloaded)
         // English: a fast Piper voice, not Kokoro (0.26x there).
         assertEquals(VoiceFamily.VITS, selector.defaultFor("eng", "USA")?.voice?.manifest?.family)
         assertEquals("vits-piper-en_GB-cori-medium#cori", selector.defaultFor("eng", "GBR")?.name)
-        // Hindi has only slow voices on that phone: the better one still speaks.
-        assertEquals("sherpa-onnx-supertonic-3-tts-int8-2026-05-11#f1@hi-IN", selector.defaultFor("hin", "IND")?.name)
+        // An Indian phone gets the Indian accent once that voice is downloaded; others don't.
+        assertEquals("indic-tiny-en#female", selector.defaultFor("eng", "IND")?.name)
+        // Hindi: the Indian voice keeps up there (hint 1.6 -> 2.4x), Supertonic
+        // (0.45 -> 0.7x) and Kokoro's Hindi don't, so speed beats Supertonic's
+        // higher quality label (slice 45).
+        assertEquals("indic-tiny-hi#female", selector.defaultFor("hin", "IND")?.name)
+        // Without it Hindi has only slow voices on that phone: the better one still speaks.
+        val withoutIndian = selectorOf(downloaded.filter { it.manifest.family != VoiceFamily.INDIC_TINY })
+        assertEquals("sherpa-onnx-supertonic-3-tts-int8-2026-05-11#f1@hi-IN", withoutIndian.defaultFor("hin", "IND")?.name)
     }
 
     @Test
@@ -164,6 +187,28 @@ class CatalogJsonTest {
         val languages = catalog.entries.flatMap { it.manifest.languages }.map { TtsLocales.parseTag(it)!!.first }.toSet()
         val missing = languages - SampleTexts.languages
         assertTrue("no sample sentence for $missing", missing.isEmpty())
+    }
+
+    /**
+     * The twelve Indian voices (slices 45, 54 and 57, D-069): each catalogue manifest is the
+     * pack's own tools/packs/indic-tiny-<code>/qvoice-voice.json (the file the
+     * debug installer pushes), so a downloaded voice and a pushed one are the
+     * same voice. Credits name the model's author and the recordings, as
+     * CC BY 4.0 asks.
+     */
+    @Test
+    fun indianVoicesAreTheirPacksFromQVoicesOwnRelease() {
+        val indian = catalog.entries.filter { it.manifest.family == VoiceFamily.INDIC_TINY }
+        assertEquals(listOf("hi", "bn", "mr", "te", "gu", "kn", "or", "ml", "pa", "as", "ta", "en"), indian.map { it.id.removePrefix("indic-tiny-") })
+        for (e in indian) {
+            val code = e.id.removePrefix("indic-tiny-")
+            val pack = VoiceManifestJson.parse(File("../tools/packs/indic-tiny-$code/qvoice-voice.json").readText())
+            assertEquals(e.id, pack.copy(sourceUrl = null), e.manifest)
+            assertEquals(listOf("$code-IN"), e.manifest.languages)
+            assertEquals("CC BY 4.0", e.manifest.license.name)
+            assertTrue(e.id, e.manifest.license.holder.startsWith("Sulabh Katiyar") && "recordings:" in e.manifest.license.holder)
+            assertEquals(e.id, e.manifest.id, e.download.root)
+        }
     }
 
     @Test
@@ -204,5 +249,8 @@ class CatalogJsonTest {
 }
 
 private object CatalogJsonTestData {
-    const val BASE = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/"
+    const val BASE = "https://github.com/cyber-cyper/qvoice/releases/download/voices-4/"
+    const val VOICES_1 = "https://github.com/cyber-cyper/qvoice/releases/download/voices-1/"
+    const val VOICES_2 = "https://github.com/cyber-cyper/qvoice/releases/download/voices-2/"
+    const val VOICES_3 = "https://github.com/cyber-cyper/qvoice/releases/download/voices-3/"
 }

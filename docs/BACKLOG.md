@@ -31,13 +31,97 @@ ChatGPT's per-slice backlog (25A–32B3A4W) is in commit `8027f6b`.
    (`TESTING.md`, "Slice 36").
 4. **R7** Public Tamil: the pack in QVoice's GitHub release, a catalogue
    entry, attribution, a Play upload.
-5. **R8** Mixed Tamil–English in one request.
-6. **R9** The user's pronunciation dictionary, for every voice and app.
-7. **R10** Malayalam, then Telugu (same family, new packs).
+5. **R8** English words inside Indian-language text. **Built (slice 55,
+   D-071), all eleven languages; waiting for the owner's phone check.**
+6. **R9** The user's pronunciation dictionary, for every voice and app:
+   **built (slices 37–38, branch `r9-pronunciation`): the engine applies
+   corrections, and the Pronunciation screen adds, previews and deletes them;
+   waiting for the owner's phone check** (`TESTING.md`, "Slice 38"). Later:
+   import/export of the list, if users ask.
+7. **R10** Replaced by L1–L5 (`ROADMAP.md`, "Languages first", owner 23 Dec 2026).
+8. **R11** "Save as audio" in the reader: **built (slice 39, branch
+   `r11-save-audio`, on top of R9); waiting for the owner's phone check**
+   (`TESTING.md`, "Slice 39"). Later, if asked: an export that carries on
+   with the app in the background (needs a foreground-service type that Play
+   reviews), and "Save as audio" from the share sheet without opening the
+   reader.
+9. **L1** Indic Tiny for 10 more Indian languages. **Built (slice 40,
+   branch `l1-indic-languages`): the ten packs, their install script, and
+   numbers read with the publisher's own reader (D-068); waiting for the
+   owner's phone check** (`TESTING.md`, "Slice 40"). Indian English (the
+   collection's twelfth model) needs an English text frontend: later. Still
+   to add per language with native help: clock words, parts of the day,
+   letter names for capitals, common loanwords. SYSPIN's terms were
+   read before L2: CC BY 4.0, open to organisations (see L2).
+10. **L2** Public Indian voices labelled Preview (owner's gate: option A,
+    one native listener per language, 5 sentences). Shared vocoder.
+    Licences clear: SYSPIN (the Marathi male and Kannada female voices) is
+    CC BY 4.0 and open to any individual or organisation (IISc's SYSPIN
+    page, checked 23 Dec 2026), like Rasa. Hosting: QVoice's own release `voices-1` (owner's choice,
+    D-069). **Slice 43: the owner built the ten archives and published
+    `voices-1` (23 Dec 2026)**; all 11 files checked against the pins.
+    **Slice 44 built:** the app accepts that release, the per-language switch
+    (`VoiceRelease`) and the Preview line. **Slice 45 built:** catalogue
+    version 4 lists the ten voices (debug builds), measured from the
+    published archives, and the Licence dialog shows each voice's credit.
+    **Owner's check, 24 Dec 2026 (build 75824e1, main profile):** Marathi
+    downloaded from `voices-1`, installed, and both speakers played the
+    greeting. Still to report: the Licence dialog's credit line.
+    **Slice 52: all released (owner, 24 Dec 2026)**, Tamil included, no
+    listener checks first; the Preview line stays. **Slice 53 built:**
+    Tamil packs like the others (`-Languages ta`), into its own release
+    `voices-2`, published by the owner 24 Dec 2026. **Slice 54: Tamil is
+    in the library** (catalogue version 6); waiting for the owner's phone
+    check. **Slice 55: English words**
+    are said by the Indian voices (R8). **Slices 56–57: Indian English**
+    is in the library (catalogue version 7), from `voices-3`; waiting for
+    the owner's phone check.
+    Later: one shared copy of the 54 MB vocoder, which saves 54 MB for
+    every Indian language after the first, but needs all twelve packed and
+    uploaded again.
+11. **L3** Piper voices for languages nothing else covers. **Built (slice 41):
+    Kazakh (issai, six voices; Raya fast) and Catalan (Pau); waiting for the
+    owner's phone check.** **Slice 46 built: Icelandic (Salka, Steinn),
+    licence confirmed at CLARIN-IS; waiting for the owner's phone check.**
+    Urdu has no voice we may ship: Piper's Fasih is fine-tuned from Hindi
+    Rohan, itself from lessac (research-only recordings); Indic Tiny and
+    Supertonic don't cover Urdu. Watch for a new Urdu source. Found on the way: the Kokoro archive changed upstream on
+    26 Oct 2026, breaking Kokoro downloads in 1.0.0 and 1.1.0; fixed here and
+    as 1.1.1 for main. **Slice 59:**
+    code review of everything since 1.1.0, fixes in, and 1.1.1 merged into
+    this branch. **Slice 62:** the
+    shrunk build speaks on an emulator (workflow "Device check").
+    1.1.1 is on Play and in
+    main (24 Dec 2026). **Next:** the owner listens to Tamil and Hindi, then the merge to main and the
+    signed 1.2.0 bundle. **Slice 58 built:** all
+    downloads come from QVoice's own releases (D-073); `voices-4` published
+    24 Dec 2026, all downloads checked.
+12. **L4** Library language search for 45+ languages. **Built (slice 42):
+    the language picker (Suggested = the phone's languages, native names,
+    search, pack counts); waiting for the owner's phone check.**
+13. **L5** eSpeak NG Basic voices for everything else (owner's choice,
+    23 Dec 2026). **Slice 47 built:** QVoice's own eSpeak NG library
+    (D-070), with a debug check line on About; waiting for the owner's build
+    and that line. **Slice 48 built:** the Basic voices, opt-in per
+    language (owner's choice, 23 Dec 2026), for every language no other
+    voice of the build covers; waiting for the owner's phone check
+    (`TESTING.md`, "Slice 48"). **Slice 49 built:** the library's line
+    about Basic voices, and Help. L5 is complete in code. Later, with
+    native listeners: drop a Basic voice that turns out unintelligible
+    (Thai and Amharic were weak in the sandbox round trip).
+14. **Slice 50 built:** a download that Android's download service itself
+    fails (seen in a second, dual-app profile) says so instead of "check
+    your connection", and every failure logs its reason. Later, only if
+    users report it: a fallback downloader of QVoice's own for profiles
+    where DownloadManager can't work.
+15. **1.2.0 release prep** (after the owner's phone checks of slices
+    38–49): the Play listing and release notes (Indian voices in Preview,
+    Kazakh, Catalan, Icelandic, Basic voices for about 75 languages,
+    pronunciation, Save as audio), then merge the stack into main and the
+    signed bundle (`store/RELEASE.md`).
 
 ## Later
 
-- "Save as audio" in the reader (`synthesizeToFile` already exists).
 - Listening to a voice before downloading it (needs samples we may
   redistribute).
 - Per-app voices (Marmalade-style).
@@ -47,9 +131,8 @@ ChatGPT's per-slice backlog (25A–32B3A4W) is in commit `8027f6b`.
 ## Sister apps
 
 - **LifeCue stays on RinisoSpeech 1.1.0.** The 1.1.2 candidate
-  (`integration/26C-PILOT.md`) runs one request at a time with no watchdog
-  after a start, so a stuck engine could silence an alarm. It needs a
-  watchdog and a phone test before any app uses it (review A-C3).
+  (`integration/26C-PILOT.md`) has its watchdog since slice 61 (review
+  A-C3); it needs a phone test in one app before the others take it.
 - **QTune: Tamil Wisdom** picks up QVoice Tamil by itself after R7
   (Automatic).
 

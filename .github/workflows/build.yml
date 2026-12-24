@@ -55,6 +55,11 @@ jobs:
       - name: Static checks
         run: python3 tools/check_project.py
 
+      # The sister apps' speech client: outside the app, so Gradle doesn't
+      # compile it. The runner image has kotlinc.
+      - name: RinisoSpeech tests
+        run: bash integration/verification/26C/run.sh
+
       # No Gradle wrapper in the repository (Android Studio reads the
       # version from gradle/wrapper/gradle-wrapper.properties); this installs
       # the same Gradle and caches its downloads between runs.
@@ -70,8 +75,10 @@ jobs:
       # rule crashes only release builds), resource shrinking and lint's
       # release checks. Unsigned and never distributed; the source URL is the
       # real one from gradle.properties.
+      # releaseCheck is the same build, installable next to the Play version,
+      # for checks on the owner's phone.
       - name: Release build check (R8, lint)
-        run: gradle assembleRelease
+        run: gradle assembleRelease assembleReleaseCheck
 
       # A gate like the others since its first run came back without errors
       # (slice 20). Warnings don't fail it; errors do.

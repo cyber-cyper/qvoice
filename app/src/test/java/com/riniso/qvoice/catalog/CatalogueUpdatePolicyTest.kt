@@ -21,9 +21,16 @@ class CatalogueUpdatePolicyTest {
     }
     private val asset = listOf(File("src/main/assets/catalog.json"), File("app/src/main/assets/catalog.json")).first { it.isFile }.readText()
     private val entries = RemoteCatalogueSchema.parseUntrusted(asset.toByteArray()).catalogue.entries
+    /**
+     * The version numbers in these cases were written when the bundled
+     * catalogue was version 2; [shift] keeps them relative to whatever the
+     * bundled version is now (1 = below it, 3 = the next one), so adding a
+     * voice and bumping the catalogue doesn't break the policy tests.
+     */
+    private val shift = RemoteCatalogueSchema.parseUntrusted(asset.toByteArray()).catalogue.version - 2
     private val packs = Regex("(?ms)^  \\{\\n.*?^  \\}").findAll(asset.replace("\r\n", "\n")).map { it.value }.toList()
     private fun catalogue(version: Int, items: List<String> = packs) =
-        "{\"schema\":1,\"version\":$version,\"voices\":[${items.joinToString(",") }]}"
+        "{\"schema\":1,\"version\":${version + shift},\"voices\":[${items.joinToString(",") }]}"
     private fun change(index: Int, transform: (String) -> String) = packs.mapIndexed { i, p -> if (i == index) transform(p) else p }
     private fun bump(pack: String) = pack.replaceFirst("\"version\": 1", "\"version\": 2")
     private fun auth(text: String): AuthenticatedCatalogue {
@@ -47,7 +54,7 @@ class CatalogueUpdatePolicyTest {
     @Test fun rejectsBelowBundledFloor() { rejects(Reason.CATALOGUE_ROLLBACK, catalogue(1)) }
     @Test fun rejectsSameVersionEvenWhenOnlyFormattingChanged() { rejects(Reason.VERSION_CONFLICT, asset + "\n") }
     @Test fun acceptsHigherCatalogueWithUnchangedEntries() {
-        assertEquals(7, packs.size); assertEquals(Result.NEW_VERSION, evaluate(catalogue(3)))
+        assertEquals(entries.size, packs.size); assertEquals(Result.NEW_VERSION, evaluate(catalogue(3)))
     }
     @Test fun acceptsAdditionAndReordering() {
         val added = packs[2].replace(entries[2].id, "vits-piper-en_US-new-medium")
@@ -96,6 +103,8 @@ class CatalogueUpdatePolicyTest {
     }
     @Test fun protectsInstalledVersionAndProvenance() {
         assertEquals(Result.NEW_VERSION, evaluate(catalogue(3), installed = listOf(installed())))
+        // D-073: the same archive installed from its old address is no conflict.
+        assertEquals(Result.NEW_VERSION, evaluate(catalogue(3), installed = listOf(installed().copy(sourceUrl = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/x.tar.bz2"))))
         rejects(Reason.INSTALLED_CONFLICT, catalogue(3), installed = listOf(installed().copy(version = 2)))
         rejects(Reason.INSTALLED_CONFLICT, catalogue(3), installed = listOf(installed().copy(sourceSha256 = null)))
         rejects(Reason.INSTALLED_CONFLICT, catalogue(3), installed = listOf(installed().copy(sampleRate = 22050)))

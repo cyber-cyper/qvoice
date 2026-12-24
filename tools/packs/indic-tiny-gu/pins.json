@@ -1,0 +1,17 @@
+{
+  "repo": "sulabhkatiyar/indic-tiny-tts-gujarati",
+  "revision": "95992eb98bdf0c1c173752f26783410747a9e724",
+  "files": {
+    "onnx/text_encoder.onnx": "275820514eace183d8028a8a726cd69c8c3fe2eeec9ba8bbc71cc03162b5bc63",
+    "onnx/flow_decoder.onnx": "4bd15fafdc493974198a6cfa9e9797da3b6c7b00ff12536ae8a1283e2aa58f19",
+    "onnx/vocoder.onnx": "44d36238a761750447038895ab194e2378f6f4ba2c2d089a4766fa52810ef353",
+    "LICENSE.md": "342dbf8d9f9c7ee98c381d43f0391a08c380ae254e13e65d931fb1897a6252ec"
+  },
+  "voices": {
+    "female": "gu_F",
+    "male": "gu_M"
+  },
+  "sources": [
+    "AI4Bharat Rasa (CC BY 4.0)"
+  ]
+}

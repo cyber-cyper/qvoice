@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "indic-tiny-te",
+  "family": "indic_tiny",
+  "name": "Telugu (Indic Tiny)",
+  "version": 1,
+  "sampleRate": 24000,
+  "languages": [
+    "te-IN"
+  ],
+  "quality": "normal",
+  "espeakData": "none",
+  "files": {
+    "model": "flow_decoder.onnx",
+    "vocoder": "vocoder.onnx",
+    "extra": {
+      "text_encoder": "text_encoder.onnx",
+      "config": "indic-tiny.json"
+    }
+  },
+  "speakers": [
+    {
+      "sid": 0,
+      "key": "female",
+      "name": "Female",
+      "gender": "female"
+    },
+    {
+      "sid": 1,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+    }
+  ],
+  "defaultSpeaker": "female",
+  "license": {
+    "name": "CC BY 4.0",
+    "holder": "Sulabh Katiyar (Indic Tiny TTS model) · recordings: AI4Bharat Rasa · vocoder: Vocos (MIT)",
+    "url": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-telugu"
+  },
+  "source": {
+    "url": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-telugu/tree/135ea08dcf0ecae4c6df164598e9cc1d3091fbc4"
+  }
+}

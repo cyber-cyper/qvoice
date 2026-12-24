@@ -63,7 +63,7 @@ Only if something on the phone misbehaves, the log (paste both outputs):
 
 ```powershell
 $adb = "C:\Users\Public\sdk\platform-tools\adb.exe"
-& $adb logcat -d -s QVoice:I QVoice.Tts:I
+& $adb logcat -d -s QVoice:I QVoice.Tts:I QVoice.Library:W
 & $adb logcat -d -b crash
 ```
 
@@ -244,6 +244,271 @@ pack script, slice 34).
 sentences than Google, and not more mispronunciations. Ties are fine to
 discuss; a clear loss means Tamil stays with Google and the effort moves to
 English voices and the R8–R9 features.
+
+## Slice 38 — pronunciation corrections (branch `r9-pronunciation`) — about 5 minutes
+
+Build commit given in the handover note with the block at the top of this
+file. On the phone, with QVoice as the default engine:
+
+1. Home → "Fix how a word is said" → Open Pronunciation.
+2. Word as written: `Riniso`. Say it as: `Rin is so`. Tap Listen: QVoice
+   says "Rin is so". Tap Save: it appears under "Your corrections".
+3. In Home's "Try it" card, type `Riniso makes apps.` and play it: you hear
+   the correction. Then the same in another app that speaks (TalkBack, or
+   a reader app set to the system voice).
+4. Tap the play icon beside the saved entry: same sound. Tap the bin: it
+   goes, and step 3 says the word the old way again.
+
+Report only what went wrong, if anything.
+
+## Slice 39 — "Save as audio" (branch `r11-save-audio`) — about 5 minutes
+
+Build the commit given in the handover note with the block at the top of
+this file. On the phone, in QVoice debug:
+
+1. Open the reader, paste two or three paragraphs of English (a news
+   article will do) and tap Play for a moment, then ⋮ → **Save as audio**.
+2. The "Save to" screen offers the text's first words as the name, ending in
+   `.m4a`. Pick Downloads and tap Save. The progress dialog counts the
+   paragraphs; reading pauses.
+3. "Audio saved" appears. Tap **Share** and send it to yourself in WhatsApp
+   (or any chat app): it plays there, at the reader's speed, with a short
+   pause between paragraphs.
+4. Start another save of the same text and tap **Cancel** partway through:
+   the dialog goes, and no half-made file is left in Downloads.
+
+Report only what went wrong, if anything.
+
+## Slices 38–62 — what still needs the phone, in `releaseCheck`
+
+The "Device check" workflow (slice 62) covers the rest in the shrunk build:
+downloading, installing and speaking, Pronunciation, Save as audio and the
+licence credit. Left for a person: how Tamil and Hindi **sound**, English
+words included.
+
+- Hindi: `कल doctor के साथ meeting है। SBI का OTP किसी को मत बताइए।`
+- Tamil: `நாளை office-ல் project report கொடுக்க வேண்டும். ₹500 கோடி.`
+
+## Slice 60 — the checks below, in the release build
+
+`gradle test assembleReleaseCheck`, then
+`adb install -r app\build\outputs\apk\releaseCheck\app-releaseCheck.apk`.
+It replaces "QVoice debug" and keeps its voices. About must show
+"1.2.0-slice60-release". Then do the open checks of slices 38–59 in it: what
+works here works in the Play build.
+
+## Slice 59 — fixes from the review — 2 minutes
+
+1. Hindi voice: `सरकार ने ₹1.5 लाख करोड़ और ₹500 करोड़ दिए। बैठक 10:30 PM पर है।`
+   — "…एक दशमलव पाँच लाख…", never "पैसे"; "PM" is heard.
+2. Reader → ⋮ → Save as audio, a long text, Cancel, then save again: the
+   second file plays from the start, and the first one is gone.
+
+## Slice 58 — downloads from QVoice's own release — 1 minute, on Wi-Fi
+
+After `voices-4` is published: Voices → delete a Piper voice if one is
+installed, download **Raya, fast (Piper)** (26 MB, Kazakh) and play it.
+All 12 share the same address, so one is enough.
+
+## Slice 57 — Indian English in the library — 2 minutes, on Wi-Fi
+
+Voices → language English → **Indian English (Indic Tiny)** → download, then
+play: `Your SBI account was credited with ₹1,50,000 on 24/12/2026 at 10:30 AM.`
+Both speakers say "one lakh fifty thousand rupees" and "twenty fourth
+December twenty twenty six".
+
+## Slice 56 — Indian English into QVoice's release `voices-3` — about 10 minutes, mostly upload
+
+1. In the build's folder:
+   `powershell -ExecutionPolicy Bypass -File tools\packs\Build-IndicTinyArchives.ps1 -Languages en -Out $env:USERPROFILE\Downloads\qvoice-voices-3`
+2. GitHub → Releases → Draft a new release: tag `voices-3` ("Create new
+   tag on publish", target `main`), title "Voices: Indian English (Indic
+   Tiny), set 3", description from `tools\packs\RELEASE-voices-3.md` (below
+   its first line), release label None.
+3. Attach `indic-tiny-en.tar.bz2` and `SHA256SUMS.txt`, then Publish.
+
+## Slice 55 — English words in the Indian voices — about 5 minutes
+
+With an Indian voice installed (Hindi or Tamil is enough), paste into the
+app's text box and play:
+
+1. Hindi: `कल doctor के साथ meeting है। मेरा mobile number update कर दीजिए।`
+2. Hindi: `SBI का OTP किसी को मत बताइए। ISRO ने video भेजा।` — SBI and OTP
+   letter by letter, ISRO as a word.
+3. Tamil: `நாளை office-ல் project report கொடுக்க வேண்டும்.`
+
+Every English word is heard, in the same voice. Note any that sounds wrong:
+each is a one-line fix.
+
+## Slice 54 — Tamil in the library (branch `l1-indic-languages`) — 2 minutes, on Wi-Fi
+
+QVoice debug (main profile) › Voices › language button › **Tamil**: if an
+older "Indic Tiny Tamil (trial)" is there, Delete it. Download **Tamil
+(Indic Tiny)**, 86 MB, then Preview both speakers.
+
+## Slice 53 — Tamil into QVoice's release `voices-2` — about 10 minutes, mostly upload
+
+1. Build the archive (the block in the handover note): it downloads the
+   commit, then the three Tamil model files (about 91 MB, unless cached),
+   checks them and ends with a green "Done: 1 archives".
+2. Open https://github.com/cyber-cyper/qvoice/releases/new
+   - **Tag:** type `voices-2`, "Create new tag: voices-2 on publish", target `main`.
+   - **Title:** `Voices: Tamil (Indic Tiny), set 2`
+   - **Description:** paste `tools\packs\RELEASE-voices-2.md` (everything below its first line).
+   - **Attach** (the area at the bottom, not the description box):
+     `indic-tiny-ta.tar.bz2` and `SHA256SUMS.txt` from `Downloads\qvoice-voices-2`.
+   - **Release label: None**, then **Publish release**.
+3. Tell me it's published. I check the files, then add Tamil to the library.
+
+## Slice 52 — Indian voices in release builds (branch `l1-indic-languages`)
+
+Nothing changes in QVoice debug, which listed them already. The release
+build (the Play bundle) now lists the Indian voices too: check that when
+you test the 1.2.0 bundle.
+
+## Slice 51 — Basic voice cards (branch `l1-indic-languages`) — 10 seconds
+
+Voices › Urdu: the "Urdu (Basic)" card has no "Expected to be fast…" line.
+
+## Slice 50 — when Android's download service fails (branch `l1-indic-languages`)
+
+Nothing to do on purpose: use QVoice debug from the phone's **main**
+profile (the icon without a dual-app badge), where downloads work. The
+message only appears where Android's download service itself fails.
+
+## Slice 49 — finding the Basic voices (branch `l1-indic-languages`) — 1 minute
+
+In QVoice debug › Voices, scroll to the end of the full list: a line says
+how many more languages have a Basic voice. Help › "QVoice doesn't read my
+language" mentions them. Nothing else to check.
+
+## Slice 48 — Basic voices (branch `l1-indic-languages`) — 3 minutes
+
+In QVoice debug › Voices:
+
+1. The full list looks as before: no Basic voices in it.
+2. Language button › **Urdu**: one card, "Urdu (Basic)", "Nothing to
+   download". Tap **Add**: at once it moves to "On this phone". **Preview**:
+   a robotic voice says the Urdu greeting.
+3. Optional, the real check: phone's Text-to-speech settings, preferred
+   engine **QVoice (debug)**, Language › Urdu › Play. Set the engine back
+   afterwards.
+4. **Delete** "Urdu (Basic)" again: the card goes back to **Add**.
+
+Report only what went wrong, if anything.
+
+## Slice 47 — eSpeak NG's library (branch `l1-indic-languages`) — 2 minutes, plus a one-time download
+
+1. Build with the block at the top of this file. The first time, Gradle also
+   installs the NDK and CMake into `C:\Users\Public\sdk` (about 1 GB, a few
+   minutes; later builds skip it). If the build stops with a licence
+   message instead, run this once, then the block again:
+   `& "C:\Users\Public\sdk\cmdline-tools\latest\bin\sdkmanager.bat" --sdk_root=C:\Users\Public\sdk --licenses`
+   (type `y` for each).
+2. QVoice debug › About: under the version, a line like
+   "eSpeak NG 1.52.0.1 · 133 voices · test 1.9 s". Send it back, or the
+   "not working" line if that is what it says.
+
+## Slice 46 — Icelandic (branch `l1-indic-languages`) — 2 minutes, on Wi-Fi
+
+In QVoice debug › Voices, language button › **Icelandic**: Download
+**Salka** (67 MB), then **Preview**: she says "Halló! Gaman að kynnast
+þér." Steinn is the male voice; no need to try both. Report only what went
+wrong, if anything.
+
+## Slice 45 — Indian voices from the library (branch `l1-indic-languages`) — about 5 minutes, on Wi-Fi
+
+Build the commit given in the handover note with the block at the top of
+this file. In QVoice debug › Voices:
+
+1. Language button › **Marathi** (or any Indian language you didn't install
+   with slice 40's script). **Download** "Marathi (Indic Tiny)", 86 MB. It
+   must end under "On this phone"; **Preview installed speakers**: Female
+   and Male each say the greeting. This is the first install from QVoice's
+   own release `voices-1`.
+2. On that card, **Licence: CC BY 4.0**: the dialog starts with "Credit:
+   Sulabh Katiyar (Indic Tiny TTS model) · recordings: …" and the Hugging
+   Face link, then the licence text.
+
+Expected, not a fault: voices you pushed with slice 40's script keep their
+old name ("Indic Tiny Hindi (trial)") until you Delete them and Download
+them here. Report only what went wrong, if anything.
+
+## Slice 44 — the Preview line (branch `l1-indic-languages`) — 1 minute
+
+With an Indian voice installed in QVoice debug (slice 40's script): Voices ›
+its card says "Preview: native speakers are still checking this voice…".
+Nothing else changes in debug; release builds don't list Indian voices yet.
+
+## Slice 43 — the Indian voices into QVoice's release `voices-1` — about 20 minutes, mostly upload
+
+On the PC, from the folder the build block left you in (it needs about 1 GB
+free in Downloads):
+
+1. `powershell -NoProfile -ExecutionPolicy Bypass -File tools\packs\Build-IndicTinyArchives.ps1`
+   It downloads whatever isn't cached yet (all ten languages: about 430 MB
+   the first time), then ends with a green "Done: 10 archives".
+2. Open https://github.com/cyber-cyper/qvoice/releases/new
+   - **Choose a tag:** type `voices-1`, then "Create new tag: voices-1 on
+     publish". Target: `main`.
+   - **Release title:** `Voices: Indian languages (Indic Tiny), set 1`
+   - **Description:** paste `tools\packs\RELEASE-voices-1.md` (everything
+     below its first line).
+   - **Attach:** drag in all ten `.tar.bz2` files and `SHA256SUMS.txt` from
+     `Downloads\qvoice-voices-1`.
+   - Untick **Set as the latest release**, then **Publish release**.
+3. Tell me it's published. Nothing else to send: I download the archives
+   from the release and check them against SHA256SUMS.txt and the pins.
+
+## Slice 42 — the language picker (branch `l1-indic-languages`) — 2 minutes
+
+In QVoice debug › Voices, tap the language button ("All languages"):
+**Suggested** lists your phone's languages first; each row shows the
+language in its own script and in English, with a pack count. Type `hindi`,
+then `हिन्दी`: Hindi either way. Pick it: the list shows only Hindi voices.
+Report only what went wrong, if anything.
+
+## Slice 41 — Kazakh, Catalan; Kokoro downloads (branch `l1-indic-languages`) — about 10 minutes, on Wi-Fi
+
+Build the commit given in the handover note with the block at the top of
+this file. In QVoice debug › Voices:
+
+1. **Kokoro** (350 MB): Download. It must install (before this slice it
+   failed at "checking" after the whole download). Then Delete it again if
+   you don't want it.
+2. **Raya, fast** and **Pau** (27 MB each): Download, then **Preview**: Raya
+   says the Kazakh greeting, Pau the Catalan one.
+3. Optional, 130 MB: **Kazakh** (six voices): Download, Preview two of them.
+
+Report only what went wrong, if anything.
+
+## Slice 40 — ten more Indian voices (branch `l1-indic-languages`) — about 10 minutes
+
+1. **Build and install** with the block above, using the commit id from the
+   note.
+2. **Put two or three voices on the phone** (phone connected, same folder).
+   Pick the languages you or your listeners speak; each takes about 91 MB on
+   the phone and the first one downloads about 91 MB:
+
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -File tools\packs\Install-IndicTiny.ps1 -Languages hi,bn,te
+   ```
+
+   Codes: hi Hindi, bn Bengali, mr Marathi, te Telugu, gu Gujarati, kn
+   Kannada, or Odia, ml Malayalam, pa Punjabi, as Assamese. Each ends with a
+   green "installed and checked".
+3. **On the phone,** for each voice you installed:
+   - a. QVoice debug › **Voices**: "Indic Tiny <language> (trial)" is under
+     "On this phone". **Preview installed speakers**: Female and Male each
+     say the greeting.
+   - b. Phone's Text-to-speech settings, preferred engine **QVoice
+     Text-to-Speech (debug)** › Language › that language › Play. Then in a
+     notes app, write a sentence with a number and an amount in that
+     language (e.g. Hindi `मेरे पास 25 किताबें हैं और ₹500 बचे हैं।`),
+     select it › **Read aloud**: the numbers are said as words. Set the
+     engine back afterwards.
+4. **Send back:** pass or fail for each language, and whether a speaker of it
+   understood it (that's the Preview check, option A).
 
 ## Automated checks
 
@@ -522,7 +787,7 @@ About 15 minutes. Same phone as before; Kristin should still be installed
 8. **Paste the log:**
 
    ```powershell
-   & $adb logcat -d -s QVoice:I QVoice.Tts:I
+   & $adb logcat -d -s QVoice:I QVoice.Tts:I QVoice.Library:W
    & $adb logcat -d -b crash
    ```
 
@@ -582,7 +847,7 @@ About 5 minutes, same phone. Nothing to download.
 5. **Log:**
 
    ```powershell
-   & $adb logcat -d -s QVoice:I QVoice.Tts:I
+   & $adb logcat -d -s QVoice:I QVoice.Tts:I QVoice.Library:W
    & $adb logcat -d -b crash
    ```
 
@@ -609,7 +874,7 @@ phone).
    1.67x), pitch 1.00x"):
 
    ```powershell
-   & $adb logcat -d -s QVoice:I QVoice.Tts:I
+   & $adb logcat -d -s QVoice:I QVoice.Tts:I QVoice.Library:W
    & $adb logcat -d -b crash
    ```
 
@@ -632,7 +897,7 @@ About 3 minutes after installing (build and install as for the slice before;
 5. Log:
 
    ```powershell
-   & $adb logcat -d -s QVoice:I QVoice.Tts:I
+   & $adb logcat -d -s QVoice:I QVoice.Tts:I QVoice.Library:W
    & $adb logcat -d -b crash
    ```
 
@@ -661,7 +926,7 @@ most of an article in Chrome → Read aloud).
 6. Log:
 
    ```powershell
-   & $adb logcat -d -s QVoice:I QVoice.Tts:I
+   & $adb logcat -d -s QVoice:I QVoice.Tts:I QVoice.Library:W
    & $adb logcat -d -b crash
    ```
 

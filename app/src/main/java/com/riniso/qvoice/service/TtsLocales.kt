@@ -23,8 +23,8 @@ object TtsLocales {
     fun toIso2Language(code: String?): String? {
         val c = code?.trim()?.lowercase(Locale.ROOT)?.substringBefore('-')?.substringBefore('_')
             ?.takeIf { it.isNotEmpty() } ?: return null
-        if (c.length == 2) return if (c.all { it in 'a'..'z' }) c else null
-        LANG_3_TO_2[c]?.let { return it }
+        if (c.length == 2) return if (c.all { it in 'a'..'z' }) LEGACY_2[c] ?: c else null
+        LANG_3_TO_2[c]?.let { return LEGACY_2[it] ?: it }
         if (c.length == 3 && c.all { it in 'a'..'z' }) {
             // Unknown alpha-3: ask Locale, which knows the full ISO-639 list.
             // Cached: the framework asks the same question on every request.
@@ -33,13 +33,23 @@ object TtsLocales {
                     runCatching { it.isO3Language }.getOrNull() == c
                 }?.language
                 // Languages with no 2-letter code stay alpha-3 (BCP-47 allows it).
-                if (!fromLocale.isNullOrEmpty() && fromLocale.length == 2) fromLocale else c
+                if (!fromLocale.isNullOrEmpty() && fromLocale.length == 2) LEGACY_2[fromLocale] ?: fromLocale else c
             }
         }
         return null
     }
 
     private val unknownAlpha3Cache = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    /**
+     * Codes Android's java.util.Locale still produces or apps still send:
+     * Locale("he").language is "iw" on Android, and the same for Indonesian
+     * ("in") and Yiddish ("ji"). Without this, a Hebrew voice tagged "he"
+     * (a Basic voice, D-070) would never match a request. Plain "no" is
+     * Norwegian; QVoice's Norwegian is Bokmål ("nb"), what "no" means in
+     * practice.
+     */
+    private val LEGACY_2 = mapOf("iw" to "he", "in" to "id", "ji" to "yi", "no" to "nb")
 
     /** Normalises "IN", "IND", "in" to "IN". Null when absent or unrecognisable. */
     fun toIso2Region(code: String?): String? {

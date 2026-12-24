@@ -1,0 +1,17 @@
+{
+  "repo": "sulabhkatiyar/indic-tiny-tts-tamil",
+  "revision": "17681b67fe591d4594a9d2da2efe116ce49575fd",
+  "files": {
+    "onnx/text_encoder.onnx": "913df02b6f584c6725ee74c955d7c55544ae5aab62bf66e3f8eb422612f41b67",
+    "onnx/flow_decoder.onnx": "0cd773b1069dae3a79b9925026a9529a2bb2c4277f219ff76d469a7fcab1eabe",
+    "onnx/vocoder.onnx": "44d36238a761750447038895ab194e2378f6f4ba2c2d089a4766fa52810ef353",
+    "LICENSE.md": "d8b85c00b405fd7108f1efa5ae27388a2fd59a23851ced0ea36a7f7b83b73f4e"
+  },
+  "voices": {
+    "female": "ta_F",
+    "male": "ta_M"
+  },
+  "sources": [
+    "AI4Bharat Rasa (CC BY 4.0)"
+  ]
+}

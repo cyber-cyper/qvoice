@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "indic-tiny-mr",
+  "family": "indic_tiny",
+  "name": "Marathi (Indic Tiny)",
+  "version": 1,
+  "sampleRate": 24000,
+  "languages": [
+    "mr-IN"
+  ],
+  "quality": "normal",
+  "espeakData": "none",
+  "files": {
+    "model": "flow_decoder.onnx",
+    "vocoder": "vocoder.onnx",
+    "extra": {
+      "text_encoder": "text_encoder.onnx",
+      "config": "indic-tiny.json"
+    }
+  },
+  "speakers": [
+    {
+      "sid": 0,
+      "key": "female",
+      "name": "Female",
+      "gender": "female"
+    },
+    {
+      "sid": 1,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+    }
+  ],
+  "defaultSpeaker": "female",
+  "license": {
+    "name": "CC BY 4.0",
+    "holder": "Sulabh Katiyar (Indic Tiny TTS model) · recordings: AI4Bharat Rasa and IISc LIMMITS/SYSPIN · vocoder: Vocos (MIT)",
+    "url": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-marathi"
+  },
+  "source": {
+    "url": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-marathi/tree/350f922dbd6b0b6d4f54cbc26e804ce7f24bca6d"
+  }
+}

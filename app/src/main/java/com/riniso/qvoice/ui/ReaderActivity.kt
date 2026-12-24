@@ -123,6 +123,7 @@ class ReaderActivity : ComponentActivity() {
                         graph.settings.readerTextScale = scale
                         textScale.value = scale
                     },
+                    export = graph.audioExport,
                 )
             }
         }

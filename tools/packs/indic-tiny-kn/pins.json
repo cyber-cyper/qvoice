@@ -1,0 +1,18 @@
+{
+  "repo": "sulabhkatiyar/indic-tiny-tts-kannada",
+  "revision": "94eeabb26d06168ea4c9a0e5fe0b0cefa7a65bfa",
+  "files": {
+    "onnx/text_encoder.onnx": "e730135421376088175852c081a6288ee70520fa7a162917cca7a5cd5573c668",
+    "onnx/flow_decoder.onnx": "0d9d29de65f443c07e3f415537651145ed827c440a81bed8ce6c207570fb522c",
+    "onnx/vocoder.onnx": "44d36238a761750447038895ab194e2378f6f4ba2c2d089a4766fa52810ef353",
+    "LICENSE.md": "29a3ebcf4186c82289f4407552738ad5cbfa36ae3bab9aff4bb1e49e85f57e5a"
+  },
+  "voices": {
+    "female": "kn_lim_F",
+    "male": "kn_M"
+  },
+  "sources": [
+    "AI4Bharat Rasa (CC BY 4.0)",
+    "IISc LIMMITS/SYSPIN (CC BY 4.0)"
+  ]
+}

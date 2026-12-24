@@ -15,6 +15,8 @@ internal object VoiceDiscovery {
         val installed: Boolean,
         val downloadBytes: Long?,
         val speed: Float?,
+        /** A Basic voice (eSpeak NG, D-070), added rather than downloaded. */
+        val basic: Boolean = false,
     )
     const val MAX_QUERY = 200
 
@@ -24,6 +26,48 @@ internal object VoiceDiscovery {
     fun languages(entries: List<Entry>, locale: Locale): List<String> = entries
         .flatMap { it.languages }.mapNotNull { TtsLocales.parseTag(it)?.first }
         .distinct().sortedWith(compareBy<String> { languageLabel(it, locale).lowercase(locale) }.thenBy { it })
+
+    /**
+     * One row of the language picker (roadmap L4): the language's name in
+     * itself ("हिन्दी"), in the phone's language ("Hindi") and how many
+     * voice packs speak it.
+     */
+    data class LanguageOption(val code: String, val native: String, val local: String, val packs: Int)
+
+    /** The picker's two groups, as Android's own language settings show them. */
+    data class LanguageOptions(val suggested: List<LanguageOption>, val others: List<LanguageOption>) {
+        val isEmpty: Boolean get() = suggested.isEmpty() && others.isEmpty()
+    }
+
+    /**
+     * The picker for 45+ languages: the phone's own languages first, in the
+     * order the user put them in Settings ([phoneLanguages], any tag form),
+     * then the rest alphabetically by their name in [locale]. [query]
+     * matches the code or the name in itself, in [locale] or in English, so
+     * "Hindi", "हिन्दी" and "hi" all find Hindi.
+     */
+    fun languageOptions(entries: List<Entry>, locale: Locale, phoneLanguages: List<String>, query: String = ""): LanguageOptions {
+        val packs = HashMap<String, Int>()
+        for (entry in entries) {
+            entry.languages.mapNotNull { TtsLocales.parseTag(it)?.first }.distinct().forEach { packs.merge(it, 1, Int::plus) }
+        }
+        val q = query.take(MAX_QUERY).trim().lowercase(Locale.ROOT)
+        val options = languages(entries, locale).map { code ->
+            val language = TtsLocales.localeFor(code)
+            LanguageOption(
+                code = code,
+                native = language.getDisplayLanguage(language).ifBlank { code }.replaceFirstChar { it.titlecase(language) },
+                local = languageLabel(code, locale).replaceFirstChar { it.titlecase(locale) },
+                packs = packs[code] ?: 0,
+            )
+        }.filter { o ->
+            q.isEmpty() || o.code == q || listOf(o.native, o.local, TtsLocales.localeFor(o.code).getDisplayLanguage(Locale.ENGLISH))
+                .any { it.lowercase(Locale.ROOT).contains(q) }
+        }
+        val phone = phoneLanguages.mapNotNull { TtsLocales.parseTag(it)?.first }.distinct()
+        val suggested = phone.mapNotNull { code -> options.firstOrNull { it.code == code } }
+        return LanguageOptions(suggested, options.filter { it !in suggested })
+    }
 
     fun searchIndex(entry: Entry, locale: Locale): String = buildList {
         add(entry.name)
@@ -48,7 +92,12 @@ internal object VoiceDiscovery {
         fastOnly: Boolean, sort: Sort, locale: Locale, fastAt: Float,
     ): List<Entry> {
         val terms = query.take(MAX_QUERY).trim().lowercase(Locale.ROOT).split(Regex("\\s+")).filter { it.isNotEmpty() }
+        // The unfiltered list leaves out Basic voices not yet added: some 70
+        // robotic voices would bury the real ones. Picking a language or
+        // searching shows them (slice 48), as does "On this phone" once added.
+        val browsing = language == null && terms.isEmpty()
         val matches = entries.filter { entry ->
+            !(browsing && entry.basic && !entry.installed) &&
             VoiceLibraryLanguage.matches(language, entry.languages) &&
                 (status == Status.ALL || entry.installed == (status == Status.INSTALLED)) &&
                 (!fastOnly || entry.speed?.let { it.isFinite() && it >= fastAt } == true) &&

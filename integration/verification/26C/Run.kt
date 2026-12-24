@@ -108,5 +108,32 @@ fun main(){
     test("empty file completion is error without overwriting target") {
         val dir=java.nio.file.Files.createTempDirectory("rs-test").toFile();try{val target=java.io.File(dir,"out.wav");target.writeText("old");val s=RinisoSpeech(Context());val cb=Result();s.speak(RinisoSpeech.Request("a","a",Locale.US,file=target,callback=cb));finish(qv());qv().files.single().writeText("");done(qv());check(cb.errors==1&&target.readText()=="old")}finally{dir.deleteRecursively()}
     }
-    println("29/29 lifecycle and queue tests passed")
+    // ---- the watchdog (slice 61) ----
+    fun start(t:Tts){t.listener!!.onStart(t.sent.last().second);Clock.advance(0)}
+    test("QVoice silent after accepting goes to the system engine, and rests") {
+        val s=RinisoSpeech(Context());val a=Result();val b=Result();s.speak(request("a",a));s.speak(request("b",b));val q=qv();finish(q);Clock.advance(59_999);check(a.fallback.isEmpty());Clock.advance(1);check(a.fallback==listOf(FallbackReason.QVOICE_STALLED)&&q.closed==1);finish(sys());done(sys());check(a.done==1);check(b.fallback==listOf(FallbackReason.QVOICE_STALLED)&&countQv()==1);done(sys());check(b.done==1)
+        Clock.advance(60_000);s.speak(request("c"));finish(qv());check(countQv()==2&&qv().sent.single().first=="c")
+    }
+    test("QVoice stuck in the middle is repeated on the system engine; late callbacks are ignored") {
+        val s=RinisoSpeech(Context());val a=Result();s.speak(request("abcd",a));val q=qv();finish(q);start(q);Clock.advance(60_000+4*300-1);check(a.fallback.isEmpty());Clock.advance(1);check(a.fallback==listOf(FallbackReason.QVOICE_STALLED));done(q);check(a.done==0);finish(sys());check(sys().sent.single().first=="abcd");done(sys());check(a.done==1&&a.errors==0)
+    }
+    test("a long, slow text that keeps reporting is left alone") {
+        val s=RinisoSpeech(Context());val a=Result();val text="x".repeat(1000);s.speak(RinisoSpeech.Request("a",text,Locale.US,rate=0.5f,callback=a));finish(qv());start(qv());Clock.advance(600_000);check(a.fallback.isEmpty());qv().listener!!.onRangeStart(qv().sent.last().second,900,1000,0);Clock.advance(110_000);check(a.fallback.isEmpty());done(qv());check(a.done==1);Clock.advance(10_000_000);check(a.fallback.isEmpty()&&a.errors==0)
+    }
+    test("digits and Chinese get more time than letters") {
+        val s=RinisoSpeech(Context());val a=Result();s.speak(request("123456789你",a));finish(qv());start(qv());Clock.advance(60_000+40*300-1);check(a.fallback.isEmpty());Clock.advance(1);check(a.fallback.size==1)
+    }
+    test("a stuck system engine ends with an error and the queue moves on") {
+        val s=RinisoSpeech(Context());val a=Result();s.speak(request("a",a,true));s.speak(request("b",system=true));val old=sys();finish(old);Clock.advance(60_000);check(a.errors==1&&old.closed==1&&countSys()==2);finish(sys());check(sys().sent.single().first=="b")
+    }
+    test("a file render counts its text from the beginning and cleans up when stuck") {
+        val dir=java.nio.file.Files.createTempDirectory("rs-test").toFile();try{val target=java.io.File(dir,"out.wav");val s=RinisoSpeech(Context());val a=Result();s.speak(RinisoSpeech.Request("a","x".repeat(100),Locale.US,file=target,callback=a));finish(qv());Clock.advance(89_999);check(a.fallback.isEmpty());Clock.advance(1);check(a.fallback.size==1&&dir.list()!!.isEmpty());finish(sys());done(sys());check(a.done==1&&target.exists())}finally{dir.deleteRecursively()}
+    }
+    test("stop, shutdown and completion leave no watchdog behind") {
+        val s=RinisoSpeech(Context());val a=Result();s.speak(request("a",a));finish(qv());s.stop();check(Clock.queue.isEmpty());s.speak(request("b",a));done(qv());check(Clock.queue.isEmpty());s.speak(request("c",a));s.shutdown();check(Clock.queue.isEmpty()&&a.fallback.isEmpty()&&a.errors==0)
+    }
+    test("an alarm still speaks when QVoice can't even be stopped") {
+        val s=RinisoSpeech(Context());val a=Result();s.speak(RinisoSpeech.Request("a","a",Locale.US,startTimeoutMs=100,callback=a));val q=qv();finish(q);q.stopResult=Tts.ERROR;Clock.advance(100);check(q.closed==1&&a.fallback==listOf(FallbackReason.QVOICE_NO_SOUND_IN_TIME));finish(sys());done(sys());check(a.done==1&&a.errors==0)
+    }
+    println("37/37 lifecycle, queue and watchdog tests passed")
 }

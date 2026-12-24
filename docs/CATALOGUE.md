@@ -81,7 +81,9 @@ ARCHITECTURE.md D-033). The sandbox is roughly 4x faster than the M31.
 | John (Piper, `vits-piper-en_US-john-medium`) | 67 MB / 63 MB | 1 M | en-US | MIT; LibriVox, public domain |
 | Cori (Piper, `vits-piper-en_GB-cori-medium`) | 67 MB / 64 MB | 1 F | en-GB | MIT; LibriVox, public domain |
 
-All archives come from the sherpa-onnx `tts-models` release on GitHub.
+All archives come from the sherpa-onnx `tts-models` release on GitHub; since
+catalogue version 8 the app downloads unchanged copies from QVoice's
+`voices-4`.
 
 ### Kokoro v1.0 (fp32)
 
@@ -147,10 +149,176 @@ audio under 40 ms — the choice for low-end phones.
 | Matcha | Needs a separate vocoder download; nothing it offers that the above don't |
 | Malayalam, Tamil | No clearly licensed voice exists; see BACKLOG.md |
 
+## Catalogue version 8 (slice 58, 24 December 2026)
+
+Kokoro, Supertonic and the ten Piper downloads now come from
+https://github.com/cyber-cyper/qvoice/releases/tag/voices-4 (D-073). Only
+their addresses changed: same files, sizes and checksums, checked against
+GitHub's own digest of each asset.
+
+## Catalogue version 7 (slice 57, 24 December 2026)
+
+Indian English (Indic Tiny, `indic-tiny-en`), 86 MB / 91 MB, two speakers,
+from https://github.com/cyber-cyper/qvoice/releases/tag/voices-3; the archive
+was downloaded back and matches SHA256SUMS.txt and
+`tools/packs/indic-tiny-en/pins.json`. Same licence, architecture and
+speedHint as the Indian languages (sandbox RTF 0.077). ASR round trip, nine
+sentences per voice, text from `EnglishText`: amounts, dates, times, codes
+and phone numbers all right in both voices; "ISRO" misheard in both, and
+"Alarm!" lost or misheard as a first word. The publisher's
+licence file says speaker consent for voice models isn't documented by the
+recordings' source (IISc LIMMITS/SYSPIN, CC BY 4.0). The 23 earlier entries
+are unchanged.
+
+## Catalogue version 6 (slice 54, 24 December 2026)
+
+Tamil (Indic Tiny, `indic-tiny-ta`), 86 MB / 91 MB, two speakers, from
+https://github.com/cyber-cyper/qvoice/releases/tag/voices-2. Same licence,
+credits, architecture and speedHint as the ten of version 4; the archive
+was downloaded back and matches SHA256SUMS.txt and
+`tools/packs/indic-tiny-ta/pins.json`. Released by the owner's decision,
+without the blind test against Google (roadmap R6). The 22 earlier entries
+are unchanged.
+
+## Catalogue version 5 (slice 46, 23 December 2026)
+
+Icelandic, the remainder of the L3 licence check. The 20 earlier entries
+regenerate byte-identical.
+
+| Voice | Download / installed | Speakers | Language | Licence |
+|---|---|---|---|---|
+| Salka (Piper, `vits-piper-is_IS-salka-medium`) | 67 MB / 63 MB | 1 F | is-IS | recordings CC BY 4.0 (Reykjavík University and RÚV, Talrómur) |
+| Steinn (Piper, `vits-piper-is_IS-steinn-medium`) | 67 MB / 63 MB | 1 M | is-IS | recordings CC BY 4.0 (Talrómur) |
+
+- **Licence:** the archives' MODEL_CARDs say "Trained from scratch" on
+  Talrómur (http://hdl.handle.net/20.500.12537/104), "License: See URL".
+  That CLARIN-IS record's licence is CC BY 4.0 (its description says
+  "public domain"; the licence field is the specific statement), and
+  Reykjavík University's own Piper models of the same four voices (/312)
+  are CC BY 4.0 as well. Commercial use allowed with credit; the app's
+  `licenses/CC-BY-4.0.txt` and the Licence dialog's credit line cover it.
+- **Round trip** (sherpa-onnx 1.13.8, 2 threads, Whisper large-v3-turbo,
+  8 everyday sentences per voice): sherpa-onnx's Whisper drops letters
+  whose UTF-8 bytes split across tokens (Í, æ, Þ, ð at times) and stops
+  early, as with Kazakh. Over what it transcribed: Salka 0-0.11 CER
+  (her only "errors" are dropped letters and one extra ending), Steinn
+  0-0.07 except two sentences (a misheard first word, a cut-off ending).
+  Búi and Ugla misread vowels and consonants in most sentences ("fyrum",
+  "lissa", "bröld"; "þörum", "kæfti", "syngdi") and speak noticeably
+  faster: left out. The greeting sample came back word for word from both
+  chosen voices.
+- **Pitch** (median F0): Salka 223-266 Hz, Steinn 117-142 Hz. Labels match.
+- **Speed:** sandbox RTF 0.06-0.11, the same as Piper LJ medium in the same
+  run (0.07-0.09): speedHint 1.8, like the other Piper medium voices.
+- **eSpeak NG data:** byte-identical to QVoice's shared copy (make_catalog.py),
+  which has Icelandic (`is_dict`).
+
+## Catalogue version 4 (slice 45, 23 December 2026)
+
+The ten Indian voices (Indic Tiny TTS, roadmap L1/L2), from QVoice's own
+release https://github.com/cyber-cyper/qvoice/releases/tag/voices-1
+(published by the owner on 23 Dec 2026; D-069). The ten earlier entries
+regenerate byte-identical.
+
+| Voices | Download / installed | Speakers | Languages | Licence |
+|---|---|---|---|---|
+| Hindi, Bengali, Marathi, Telugu, Gujarati, Kannada, Odia, Malayalam, Punjabi, Assamese (Indic Tiny), `indic-tiny-<code>` | 86 MB / 91 MB each | 2 (F, M) each | `<code>-IN` | CC BY 4.0 (model: Sulabh Katiyar; recordings: AI4Bharat Rasa, and IISc SYSPIN for the Marathi male and Kannada female voices); vocoder MIT (Vocos) |
+
+- **Files:** all 11 release assets were downloaded back from GitHub, before
+  and after publishing. Each archive matches SHA256SUMS.txt; each holds one
+  folder `indic-tiny-<code>` with exactly LICENSE.md, the three ONNX files
+  (each matching the publisher's SHA-256 in `tools/packs/indic-tiny-<code>/pins.json`)
+  and `indic-tiny.json`, which make_catalog.py checks byte-identical to the
+  one in `tools/packs/`. Public download: github.com redirects to
+  release-assets.githubusercontent.com, as for sherpa-onnx's voices.
+- **Manifest:** each pack's own `qvoice-voice.json` (the file the debug
+  installer pushes) minus `source`; licence name "CC BY 4.0" so the app
+  shows its text, credit line in `holder`. Names now lead with the language,
+  "Hindi (Indic Tiny)".
+- **Speed** (sandbox, 2 threads, the publisher's ONNX Runtime pipeline, its
+  8 Hindi test sentences per voice, against sherpa-onnx Piper LJ medium on
+  the same English-length sentences, alternating runs): Indic Tiny RTF
+  0.081-0.087, LJ 0.068-0.086, so 1.5-1.8x LJ's hint of 1.8 per pair.
+  speedHint 1.6 for all ten (one architecture and one vocoder,
+  make_indic_packs.py asserts both). The publisher measures 7x real time on
+  one x86 thread; the phone replaces the hint with its own measurement after
+  the first sentence.
+- **Sound:** not re-checked here; the engine was checked on the M31 for
+  Tamil (slice 34) and Hindi, Bengali and Telugu were installed and checked
+  by the owner (slice 40). Each language's real check is its native
+  listener (Preview gate, D-063).
+- **Tamil** isn't in this release or catalogue: it waits for its blind test
+  against Google's voice (roadmap R6/R7).
+
+## Catalogue version 3 (slice 41, 23 December 2026)
+
+Three Piper voices that passed the licence check below, and Kokoro's pin
+renewed. Measured by make_catalog.py from the real archives; the seven
+earlier entries regenerate identically except Kokoro's download size and
+checksum.
+
+| Voice | Download / installed | Speakers | Language | Licence |
+|---|---|---|---|---|
+| Kazakh (Piper, `vits-piper-kk_KZ-issai-high`) | 129 MB / 128 MB | 6 (4 F, 2 M) | kk-KZ | recordings CC BY 4.0 (ISSAI KazakhTTS) |
+| Raya, fast (Piper, `vits-piper-kk_KZ-raya-x_low`) | 27 MB / 21 MB | 1 F | kk-KZ | recordings CC BY 4.0 (ISSAI KazakhTTS) |
+| Pau (Piper, `vits-piper-ca_ES-upc_pau-x_low`) | 27 MB / 21 MB | 1 M | ca-ES | recordings CC BY-SA 3.0 ES (UPC FestCat) |
+
+- **Licences:** all three trained from scratch (MODEL_CARD), so nothing
+  inherited from lessac. KazakhTTS: the IS2AI/Kazakh_TTS repository's
+  LICENSE.md is CC BY 4.0 (its text is the app's `licenses/CC-BY-4.0.txt`).
+  FestCat: CC BY-SA 3.0 ES per Col·lectivaT's corpus list, and its LREC 2008
+  paper says the recordings are free for research and commercial use. The
+  CC 3.0 and 4.0 licences accept the licence's URI travelling with a copy;
+  `licenses/CC-BY-SA-3.0-ES.txt` is that notice.
+- **Round trip** (sherpa-onnx 1.13.8, 2 threads; Whisper large-v3-turbo,
+  because Whisper-small can't transcribe Kazakh, its translations were noise
+  for every speaker): Catalan, 4 sentences: CER 0 on two; one wrong word
+  each on the others ("Tinc", "tren"), the rest is Whisper writing numbers
+  as digits. Kazakh, 6 speakers x 2 sentences: sherpa-onnx's Whisper drops
+  letters whose UTF-8 bytes split across tokens (ә, ү, ө, initial Қ, as
+  with Devanagari) and stops early (it transcribed 60-80 % of each
+  sentence). Over what it transcribed, with those letters removed from both
+  sides: CER 0-0.12 for all six speakers of the six-voice model, and 0.0-0.1
+  for Raya fast. Iseke fast was clearly worse (and Iseke is in the six-voice
+  model), so it was left out. A Kazakh listener remains the real check.
+- **Pitch** (median F0): issai M2 140 Hz, Iseke 105-114 Hz, F3, Raya and F1
+  about 210 Hz, F2 178 Hz; Pau 86-106 Hz; Raya fast 216-235 Hz. Labels match.
+- **Speed** (same run, sandbox RTF): Piper LJ medium 0.072, Kazakh six-voice
+  0.415 (about Kokoro's league: speedHint 0.31, "needs a recent phone"),
+  the two x_low voices 0.048 (speedHint 2.7).
+- **Kokoro's archive changed upstream.** GitHub serves
+  kokoro-multi-lang-v1_0.tar.bz2 as 349,886,476 bytes, last modified
+  26 Oct 2026; the pin from 6 Oct was 349,906,910 bytes, so the installer's
+  size check rejected every download since. The new archive is intact
+  (bzip2 test, 417 entries), has every file the manifest names, its
+  espeak-ng-data is byte-identical to the shared copy, and its installed size
+  is unchanged (383.2 MB): repacked, same content.
+
+## Licence check of 23 December 2026 (roadmap L3)
+
+The MODEL_CARD inside each sherpa-onnx archive, for every Piper voice in a
+language QVoice lacked (37 voices). Rule as above: weights and recordings
+must allow commercial redistribution, and a voice fine-tuned from another
+inherits that voice's terms.
+
+| Result | Voices |
+|---|---|
+| **Pass** | kk_KZ iseke (x_low), issai (high, 6 speakers), raya (x_low): trained from scratch, IS2AI Kazakh TTS, CC BY 4.0 · ca_ES upc_pau (x_low): from scratch, UPC Festcat, CC BY-SA 3.0 ES |
+| **Pass** (confirmed in slice 46) | is_IS bui, salka, steinn, ugla: from scratch on Talrómur 1, which CLARIN-IS lists as CC BY 4.0 (handle 20.500.12537/104); Reykjavík University's Piper models for these four voices are CC BY 4.0 too (/312) |
+| **Fails** (checked in slice 46) | ur_PK fasih: its card (inside the archive) says "Base model: Hindi (hi_IN) medium (Rohan) checkpoint", and Rohan is fine-tuned from lessac; ur_PK aegis_female is fine-tuned from Fasih |
+| **Fine-tuned from lessac** (research-only Blizzard 2013 data) | ca_ES upc_ona; cy_GB bu_tts, gwryw_gogleddol; es_AR daniela; fa_IR amir, and ganji, ganji_adabi (from amir); fa_IR reza_ibrahim; ka_GE natia; ml_IN arjun, meera; ne_NP chitwan, google; nl_BE nathalie; no_NO talesyntese; pt_PT tugao; sq_AL edon; sw_CD lanfrica |
+| **Fine-tuned through Amy** (Amy ← Ryan ← lessac; Ryan's data CC BY-NC-SA) | eu_ES antton, maider |
+| **Non-commercial** | ku_TR berfin_renas (CC BY-NC 4.0); lb_LU marylux, sr_RS serbski_institut (CC BY-NC-SA, and lessac); pt_PT miro, dii (CC BY-NC-SA 4.0) |
+| **Unclear base** | es_MX ald (from es_ES davefx), es_MX claude (Spanish is covered by Supertonic and Kokoro anyway), fa_IR gyro (dataset "https://github.com/gyroing", licence "See URL", "finetuned from Persian TTS Male vits dataset": no licence to check. Corrected in slice 46: Persian is **not** covered by Supertonic, so it has no QVoice voice yet) |
+
+Meta's MMS voices (1,100+ languages) are CC BY-NC 4.0: left out. The Indian
+languages come from Indic Tiny instead (roadmap L1, D-063, D-068).
+
 ## Updating the catalogue
 
-1. Download the archives into one folder (the names on the `tts-models`
-   release page).
+1. Download the archives into one folder (QVoice's releases `voices-1` to
+   `voices-4`). A new voice first needs a new release of our own: copy
+   `.github/workflows/voice-archives.yml` with its files and the next number.
 2. Edit `VOICES` in `tools/catalog/make_catalog.py`; bump `CATALOG_VERSION`
    (and a voice's manifest `version` when its files change — installed
    copies then offer an update).

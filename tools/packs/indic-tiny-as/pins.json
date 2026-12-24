@@ -1,0 +1,17 @@
+{
+  "repo": "sulabhkatiyar/indic-tiny-tts-assamese",
+  "revision": "4cdae62e0adf90d01f64751dd5cb98265613ac94",
+  "files": {
+    "onnx/text_encoder.onnx": "b8d19c5176fbb6ddde28914c5c3fafaeef5a390b30677bd779a966a72d8f668d",
+    "onnx/flow_decoder.onnx": "fbf92804c9bd55ce282c2bef6da79a8ba0818e8902d7ad32cad6bf79078a3802",
+    "onnx/vocoder.onnx": "44d36238a761750447038895ab194e2378f6f4ba2c2d089a4766fa52810ef353",
+    "LICENSE.md": "ceca2969bc832e8d72fba12057f75f7b403b9970e5c32d0bf5ce2b08ca59a34d"
+  },
+  "voices": {
+    "female": "as_F",
+    "male": "as_M"
+  },
+  "sources": [
+    "AI4Bharat Rasa (CC BY 4.0)"
+  ]
+}

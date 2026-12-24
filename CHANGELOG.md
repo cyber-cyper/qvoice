@@ -10,6 +10,406 @@ The detailed notes ChatGPT wrote for each of slices 25A–32B3A4W (test counts,
 owner build logs, limitations) are in commit `8027f6b` and on the branch
 `research/tamil-32B3A4W`, in this file and in `docs/TESTING.md`.
 
+## 1.2.0 (versionCode 5), in progress
+
+Slices 37–62 below, with their versions set: 1.2.0, versionCode 5 (1.1.1,
+the Kokoro hotfix, is 4). Not uploaded yet: the owner's phone checks come
+first.
+
+## Unreleased — slice 62, the release-type build speaks on an emulator (branch `l1-indic-languages`)
+
+A new GitHub workflow, "Device check", installs `releaseCheck` on an Android
+14 emulator, adds voices through the library screen (downloaded from
+QVoice's own releases), and has another app speak with them. The app itself
+is unchanged.
+
+- **First full run, 24 Dec 2026, all passed:** Tamil, Hindi and Indian
+  English (Indic Tiny), Raya (Piper, from `voices-4`), Urdu (Basic) and the
+  built-in voice, in the build R8 shrinks, no crash.
+- A speech recogniser wrote down the English and the Hindi correctly;
+  its Tamil and Kazakh were cut short, and it can't judge how a voice sounds.
+- The same run also types a pronunciation correction and hears it from
+  another app, saves a text as audio right after cancelling one (one whole
+  file, nothing left of the first), and reads the credit line in an Indian
+  voice's licence dialog. All passed, 24 Dec 2026.
+- `voices-4` is published (owner, 24 Dec 2026); all 24 downloads of the
+  catalogue were fetched from their public addresses and match.
+
+## Unreleased — slice 61, RinisoSpeech 1.1.2 gets a watchdog (branch `l1-indic-languages`)
+
+Nothing in QVoice itself changed; this is the speech client the sister apps
+copy (`integration/`).
+
+- An engine that accepts a text and then stops answering no longer holds up
+  everything behind it: after a minute (plus the time the text could need)
+  the phone's own engine speaks it (`QVOICE_STALLED`).
+- An alarm is spoken by the phone's engine even when QVoice can't be stopped;
+  before, it ended with an error, silently.
+- The facts for app chats know 1.2.0's Indian, Indian English and Basic
+  voices. The client's tests (37) now run on every push.
+
+## Unreleased — slice 60, a release build for the phone (branch `l1-indic-languages`)
+
+- New build type `releaseCheck`: what Play gets (R8, no debug code), but
+  installable over "QVoice debug" with its voices kept. The Indian and Basic
+  voices had never run in a shrunk build on a phone. About shows
+  "1.2.0-slice60-release". The app itself is unchanged.
+
+## Unreleased — slice 59, fixes from the review before 1.2.0 (branch `l1-indic-languages`)
+
+All code since 1.1.0 was read again. Fixed:
+
+- **Amounts in Indian-language text:** "₹1.5 लाख" was read "one rupee fifty
+  paise lakh"; it and "₹500 கோடி" now say the scale, then the rupees.
+- "10:30 PM" lost its PM in the ten languages without clock words; it is
+  spelled now. "5 km" and the like say the unit in full. A mobile number
+  written "98765 43210" is read digit by digit.
+- **Save as audio:** cancelling while the file was being copied left it
+  behind; starting again right after a cancel could lose the new export's
+  files; Kokoro on an older phone at slow speed could run out of time and
+  fail.
+- **Pronunciation → Listen** for "All languages" used the language of the
+  previous Listen; now the phone's.
+- An English word stayed silent until the voice was reloaded if eSpeak NG's
+  data couldn't be unpacked the first time (storage full).
+
+Also checked: every text pattern compiles in ICU, the regular-expression
+engine Android uses (the unit tests run on Java's).
+
+## Unreleased — slice 58, all voice downloads from QVoice's own releases (branch `l1-indic-languages`)
+
+Catalogue version 8. Kokoro, Supertonic and the Piper voices download from
+QVoice's release `voices-4` instead of sherpa-onnx's, so a file changed
+there can't break them again (D-073). Same files; installed voices are
+untouched and get no update offer.
+
+## Unreleased — slice 57, Indian English in the library (branch `l1-indic-languages`)
+
+Catalogue version 7.
+
+- **Indian English** (Indic Tiny), a female and a male voice, 86 MB, from
+  QVoice's release `voices-3` (published 24 Dec 2026; archive and every file
+  checked). Once downloaded, it is the automatic English voice on phones set
+  to English (India), unless the user has chosen another.
+- "QVoice", "QTune" and the like are said "cue Voice" by the Indian English
+  voice and by the Indian-language ones; before, "kvoice".
+
+## Unreleased — slice 56, packing the Indian English voice (branch `l1-indic-languages`)
+
+An English voice with an Indian accent, from the same family as the Indian
+languages: female and male, about 86 MB. This slice has its text rules and
+its packing; it joins the library once the owner has published `voices-3`.
+
+- `EnglishText` reads figures the Indian way ("₹1,50,000", "12 crore"),
+  dates day first, initials by letter, phone numbers and codes by digit.
+- `Build-IndicTinyArchives.ps1 -Languages en` packs it; notes for the
+  release in `tools/packs/RELEASE-voices-3.md`.
+
+## Unreleased — slice 55, English words in the Indian voices (branch `l1-indic-languages`)
+
+Roadmap R8, the way the owner chose on 24 Dec 2026: the same voice, not an
+English one.
+
+- All eleven Indian languages now **say English words** inside their text,
+  which were skipped before (except Tamil's short list). eSpeak NG gives the
+  pronunciation, `EnglishInScript` writes it in the language's script the
+  way India says it ("doctor" → "डॉक्टर"), and the voice reads that.
+- Capitals: "SBI", "OTP", "UPSC" letter by letter in every language;
+  "NASA", "SIM", "NEWS" as words. Tamil keeps its own list and letter names.
+- Limit: Hindi or Tamil typed in Latin letters ("namaste") is read by
+  English rules, so it is a guess.
+- Checked by round trip (voice → Whisper) in Hindi, Tamil, Telugu, Kannada,
+  Malayalam and Bengali; Tamil's p sounds like b in "password" and "police",
+  as Tamil script has one letter for both.
+
+## Unreleased — slice 54, Tamil in the library (branch `l1-indic-languages`)
+
+Roadmap R7, done: catalogue version 6.
+
+- **Tamil** (Indic Tiny), a female and a male voice, 86 MB, from QVoice's
+  release `voices-2` (published 24 Dec 2026; archive and every file checked
+  against their checksums). Tamil no longer gets a Basic voice.
+- For the sister apps: RinisoSpeech's Automatic mode uses QVoice for Tamil
+  on phones where the user has downloaded this voice, and only there.
+
+## Unreleased — slice 53, packing Tamil for QVoice's release `voices-2` (branch `l1-indic-languages`)
+
+Roadmap R7, first part. Nothing changes in the app yet.
+
+- `tools\packs\Build-IndicTinyArchives.ps1 -Languages ta` now packs Tamil
+  like the other ten: `pins.json` for Tamil comes from the publisher's
+  manifest at the revision the Tamil research used (its three model files
+  match the research's pins), and Tamil's own `indic-tiny.json` and
+  `qvoice-voice.json` stay as they were.
+- `tools/packs/RELEASE-voices-2.md`: the release text and credits. Tamil
+  gets its own release so `voices-1` stays exactly as published.
+- Next: the catalogue entry, measured from the published archive.
+
+## Unreleased — slice 52, the Indian voices in release builds (branch `l1-indic-languages`)
+
+Owner's decision, 24 Dec 2026: no holding back.
+
+- Release builds now offer the ten Indian voices (Hindi, Bengali, Marathi,
+  Telugu, Gujarati, Kannada, Odia, Malayalam, Punjabi, Assamese), as debug
+  builds already did; Tamil is released too and joins the library once its
+  pack is in QVoice's release (next slice). Their cards keep the Preview
+  line asking native speakers to report wrong words.
+- So those languages no longer get a Basic voice in release builds either:
+  each has its own.
+- Help's "QVoice doesn't read my language" names the Indian languages.
+
+## Unreleased — slice 51, no speed line on Basic voices (branch `l1-indic-languages`)
+
+From the owner's check of slices 45–50 (Marathi, Salka and Urdu Basic
+installed from the main profile): a Basic voice's card said "Expected to
+be fast on this phone about 169.9x real time". eSpeak NG is instant on any
+phone, so its card shows no speed line at all.
+
+## Unreleased — slice 50, an honest message when Android's download service fails (branch `l1-indic-languages`)
+
+Found in the owner's slice 45–49 check: every download failed with "Check
+your connection", but the connection was fine. QVoice debug was running in
+the phone's second profile (user 95, a dual-app copy), where Android's
+download service can't find the app that asked and fails each download at
+once (a NullPointerException in the service, before any traffic).
+
+- That failure (DownloadManager's ERROR_UNKNOWN) now says so: "Android's
+  download service couldn't start this download. If this copy of QVoice is
+  a dual app or in Secure Folder, open QVoice from your main profile
+  instead…". Network failures keep the old message.
+- Every failed download now logs DownloadManager's reason (tag
+  QVoice.Library), so the next odd failure can be read from the log.
+
+## Unreleased — slice 49, finding the Basic voices (branch `l1-indic-languages`)
+
+Roadmap L5, last part (D-070).
+
+- Under the full voice list, a line saying how many more languages have a
+  Basic voice ("…robotic, but nothing to download. Pick a language above to
+  add one."). The "showing N of M" count no longer counts them as hidden
+  by a filter.
+- Help › "QVoice doesn't read my language" now explains Basic voices.
+
+## Unreleased — slice 48, Basic voices for about 75 more languages (branch `l1-indic-languages`)
+
+Roadmap L5, second part (D-070).
+
+- **Basic voices:** a robotic but understandable voice for every language
+  no other QVoice voice speaks: Urdu, Persian, Swahili, Nepali, Sinhala,
+  Burmese, Amharic, Thai, Hebrew, Malay, Cantonese, Welsh, Irish, Basque
+  and many more, and, in release builds until their own voices pass their
+  Preview check, Bengali, Marathi, Telugu and the other Indian languages,
+  Tamil included. Nothing to download: pick the language in Voices, tap
+  **Add**, and it speaks at once, in every app.
+- Opt-in, language by language, so no app is switched to a robotic voice
+  the user didn't ask for (QTune: Tamil Wisdom keeps Google's Tamil unless
+  you add Basic Tamil). The full voice list leaves Basic voices out until
+  you pick a language or search; added ones show under "On this phone" and
+  delete like any voice.
+- Greetings for the Preview and Android's "Play" button in 44 more
+  languages.
+- Hebrew, Indonesian and Norwegian requests in Android's old language codes
+  ("iw", "in", "no") now find their voices.
+
+## Unreleased — slice 47, eSpeak NG's synthesizer inside QVoice (branch `l1-indic-languages`)
+
+Roadmap L5, first part (D-070; owner's choice, 23 Dec 2026). Groundwork for
+"Basic" voices in about 90 more languages; nothing new to hear yet.
+
+- QVoice now builds its own small native library, `libqvoice-espeak.so`,
+  from eSpeak NG's source (vendored unchanged; the same version as the
+  eSpeak NG data the app already carries). It adds about 0.5 MB per ABI.
+- Debug builds show a check line under the version on the About screen:
+  whether the library loads, reads its data and speaks on this phone.
+- The first build on a machine installs Android's NDK and CMake (Gradle
+  does it; about 1 GB, once).
+
+## Unreleased — slice 46, Icelandic (branch `l1-indic-languages`)
+
+Roadmap L3: catalogue version 5.
+
+- **Icelandic:** Salka (female) and Steinn (male), Piper voices trained
+  from scratch on Reykjavík University's Talrómur recordings; 67 MB each,
+  fast enough for any phone. Licence checked at the source: CC BY 4.0 for
+  the recordings and for the Piper models trained on them (CLARIN-IS).
+  The other two Talrómur voices, Búi and Ugla, were clearly weaker in the
+  speech-recognition round trip and are left out.
+- Urdu stays out: its only Piper voice (Fasih) was fine-tuned from the
+  Hindi Rohan voice, itself fine-tuned from "lessac", whose recordings are
+  licensed for research only.
+- An Icelandic sample sentence for the Preview and Android's "Play" button.
+
+## Unreleased — slice 45, ten Indian voices in the library (branch `l1-indic-languages`)
+
+Roadmap L2, third part (D-069): catalogue version 4. Debug builds list the
+voices for download now; release builds list each language only after its
+Preview check (none yet).
+
+- **Hindi, Bengali, Marathi, Telugu, Gujarati, Kannada, Odia, Malayalam,
+  Punjabi and Assamese** in the voice library, each a female and a male
+  voice: 86 MB to download (91 MB installed), from QVoice's own GitHub
+  release `voices-1` (published 23 Dec 2026). Sizes and checksums were
+  measured from the published files; each archive's `indic-tiny.json` is
+  checked byte-identical to the one in `tools/packs/`.
+- Named like the other voices, language first: "Hindi (Indic Tiny)" (was
+  "Indic Tiny Hindi (trial)"; the Preview line says what "trial" did). Their
+  licence is now plain "CC BY 4.0", so the card's Licence button opens its
+  text; before, the long combined name matched no licence text.
+- **The Licence dialog shows the credit line and source link** above the
+  licence text, for every voice. CC BY 4.0 (the Indian and Kazakh voices)
+  asks for the creators to be credited with the material; until now the
+  holder only appeared in the catalogue.
+- Speed: one hint for all ten (1.6x the built-in voice), from a sandbox run
+  of the Hindi voice against Piper LJ. On a slow phone that makes the
+  Indian voice the automatic Hindi default over Supertonic, which doesn't
+  keep up there; with unknown speed, Supertonic's higher quality label
+  still wins.
+- Tests: the Indian entries are exactly their pack manifests, come from
+  `voices-1`, and credit the model's author and the recordings; Tamil stays
+  out until its blind test (R6/R7); the sherpa-onnx config test skips the
+  family it doesn't run.
+
+## Unreleased — slice 44, the app side of public Indian voices (branch `l1-indic-languages`)
+
+Roadmap L2, second part (D-069). Visible only in debug builds for now.
+
+- One switch decides which voices a build lists, installed or downloadable
+  (`VoiceRelease`): Indian voices appear in release builds language by
+  language, as each passes its Preview check (none yet); debug builds list
+  them all. Before, the switch was the whole Indic Tiny family at once.
+- Indian voices' cards say **Preview: native speakers are still checking
+  this voice**, and point to About › Send feedback.
+- The catalogue may now point at QVoice's own release (`voices-1`, `voices-2`
+  …) besides sherpa-onnx's; the strict remote schema accepts exactly those
+  and the Indic Tiny file layout.
+- Tests: the switch on the real pack manifests; the new download origin and
+  look-alike URLs it must refuse.
+
+## Unreleased — slice 43, packing the Indian voices for QVoice's own release (branch `l1-indic-languages`)
+
+Roadmap L2, first part (D-069). Nothing changes in the app yet.
+
+- `tools\packs\Build-IndicTinyArchives.ps1` packs the ten Indian voices on
+  the owner's PC (from the files the install script already downloaded,
+  each checked against its pin) into one archive per language, checks each
+  archive's file list, and writes SHA256SUMS.txt. Dry-run tested with
+  stand-in files.
+- `tools/packs/RELEASE-voices-1.md`: the release description, with every
+  model's revision and the credits CC BY 4.0 asks for.
+- Install-IndicTiny.ps1 and the new script share their download-and-check
+  code (`IndicTinyFiles.ps1`).
+- SYSPIN (the Marathi male and Kannada female voices' recordings) checked:
+  CC BY 4.0, open to organisations.
+
+## Unreleased — slice 42, a language picker for 45+ languages (branch `l1-indic-languages`)
+
+Roadmap L4. On top of slice 41.
+
+- Voices › the language button opens a picker laid out like Android's own
+  language settings: a search box, **Suggested** (your phone's languages, in
+  the order set in Settings), then **All languages** A–Z.
+- Each language shows in its own script with its name in your language
+  beside it ("हिन्दी · Hindi", "Қазақ · Kazakh") and how many voice packs
+  speak it. Search finds a language by its name in English, in your
+  language, in its own script, or by code ("hi").
+- Tests: the picker's grouping, names, counts and search.
+
+## Unreleased — slice 41, Kazakh and Catalan voices; Kokoro downloads fixed (branch `l1-indic-languages`)
+
+Roadmap L3. On top of slice 40.
+
+- **Kokoro downloads work again.** sherpa-onnx re-uploaded the Kokoro archive
+  on 26 Oct 2026 (now 349,886,476 bytes), so the checksum QVoice pinned on
+  6 Oct no longer matched and every Kokoro download failed after the full
+  350 MB. The catalogue pins the current archive (same files, same installed
+  size). Also prepared alone for main as 1.1.1.
+- New in Voices: **Kazakh** (Piper, six voices: Raya, F1, F2, F3, Iseke, M2;
+  needs a recent phone), **Raya, fast** (one small Kazakh voice for any
+  phone) and **Pau** (Catalan, small and fast). Each checked for licence
+  (recordings CC BY 4.0 and CC BY-SA 3.0 ES, commercial use allowed),
+  intelligibility (Whisper round trip) and pitch (docs/CATALOGUE.md).
+- Greetings for Kazakh and Catalan in the voice preview and the phone's TTS
+  settings "Play".
+- The catalogue is version 3. The remote-catalogue tests now count versions
+  relative to the bundled catalogue, so adding voices doesn't break them.
+
+## Unreleased — slice 40, ten more Indian voices for testing (branch `l1-indic-languages`)
+
+Roadmap L1 (D-068). On top of slices 37–39. Debug builds only, like Tamil.
+
+- **Hindi, Bengali, Marathi, Telugu, Gujarati, Kannada, Odia, Malayalam,
+  Punjabi and Assamese** Indic Tiny voices (female and male each) can be put
+  on the phone with `tools\packs\Install-IndicTiny.ps1 -Languages hi,bn,…`:
+  it downloads each model at a pinned revision, checks every file, and
+  installs it into QVoice debug. The 54 MB vocoder is the same file for all
+  of them and is downloaded once.
+- These voices read **numbers, years, decimals, ₹ amounts, percentages and
+  dates** in words, the way the publisher's own reader (and so the models'
+  training text) says them; Hindi, Bengali and Marathi say 1947 "nineteen
+  hundred forty-seven".
+- Digits written in any Indian script ("२५", "২৫", "௨௫") are read like "25".
+- A clock time reads as two numbers ("10:30" → "ten thirty") until clock
+  words come with native help; English words are skipped for now (R8).
+- A zero-width joiner or a nukta a model has no character for is dropped
+  instead of splitting the word.
+- Tamil is unchanged (all its tests pass as before).
+- About › licences now credits the MIT number-word code these voices and
+  the Tamil voice use (Indic Tiny TTS by Sulabh Katiyar; AI4Bharat
+  indic_numtowords). It was missing for Tamil.
+- Tests: the number reader against the publisher's output (every number up
+  to 99,999 in all ten languages, plus 3,000 larger ones), sentences, and a
+  check that every word QVoice adds is in its language's model.
+
+## Unreleased — slice 39, "Save as audio" (branch `r11-save-audio`)
+
+Roadmap R11 (D-067). On top of slices 37–38.
+
+- Reader → ⋮ → **Save as audio**: pick where to save (the name is the
+  text's first words), and QVoice makes one M4A file of the whole text, each
+  paragraph in its own language's voice, at the reader's speed, with your
+  pronunciation corrections. A short pause separates paragraphs.
+- Progress with "Paragraph 3 of 12 · about 2 minutes left", and Cancel
+  (which removes the half-made file). Reading pauses while it saves; the
+  screen stays on until it's done.
+- When it's done: the file's name, how many paragraphs were left out for
+  want of a voice (if any), and **Share**.
+- Clear messages when no voice reads the text, the engine stops, the phone
+  can't make the file, or the chosen folder can't be written.
+- New Help question: "Can I save the text as an audio file?"
+- Tests: file names, time left, resampling, WAV reading, and the export's
+  sequencing (pauses, voices at other rates, the retry, failures, Cancel)
+  with a fake engine and encoder.
+
+## Unreleased — slice 38, the Pronunciation screen (branch `r9-pronunciation`)
+
+Roadmap R9, second half (D-066).
+
+- New Pronunciation screen, opened from a Home card ("Fix how a word is
+  said") or from Help: type the word as written and how it should sound, tap
+  Listen to hear it with QVoice, then Save. Optional: limit it to one
+  language (shown when more than one language is installed), and "Only when
+  the capital letters match" for short forms that clash with ordinary words.
+- Saved corrections are listed with Listen (says the word as written, so you
+  hear exactly what apps will hear) and Delete.
+- Saving and deleting run off the main thread; the list stays on the phone,
+  outside cloud backups.
+- New Help question: "QVoice says a name or word wrong. How do I fix it?"
+
+## Unreleased — slice 37, pronunciation corrections in the engine (branch `r9-pronunciation`)
+
+Roadmap R9, first half (D-066). No screen yet (slice 38), so nothing changes
+for users until then.
+
+- `Pronunciation` entries (word, say-as, optional language, match case) and
+  `RewrittenText`: whole-word, case-insensitive, longest first, Indic-aware
+  word boundaries; ranges mapped back to the client's text.
+- `PronunciationStore`: JSON in noBackupFilesDir, atomic saves, in-memory
+  snapshot, 500 entries at most, bad entries dropped.
+- `QVoiceTtsService` speaks the corrected text and maps rangeStart back.
+- Tests: matching (whole words, case, multi-word, language, Tamil vowel
+  signs), range mapping, store round trip, validation, damaged files.
+- Debug suffix -slice37.
+
 ## 1.1.1 (versionCode 4) — Kokoro downloads fixed
 
 - **Kokoro downloads work again.** sherpa-onnx re-uploaded the Kokoro archive

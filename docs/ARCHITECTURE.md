@@ -829,8 +829,7 @@ in order: dates (day-first as Indians write them, and ISO), clock times (with
 numbers. English: a short list of everyday loanwords in their Tamil spelling,
 case-insensitive with a plural "s"; capitals of up to six letters spelled
 with the research's letter names; any other English word skipped until R8
-reads it with an English voice — a guessed transliteration of an unknown
-word sounds worse than a gap. Numbers stay numbers, as in the publisher's
+(since slice 55 it is said, D-071: from a real pronunciation, not a guess). Numbers stay numbers, as in the publisher's
 normaliser (its own reference reads "123456" as a number), except a number
 after OTP, PIN, CVV or "code", and a number with a leading zero: those are
 codes and phone numbers, read digit by digit. Each rule passes text it
@@ -852,6 +851,204 @@ It lives in `src/debug` with its own launcher icon ("QVoice listening test")
 and its tests in `src/testDebug`; release builds don't contain it. Results go
 out as plain text (share) and stay in the app's external files folder
 (`listening/results.txt`, with the WAVs).
+
+**D-066 The user's pronunciation corrections live in the engine (slice 37,
+roadmap R9).** A correction ("say Nguyen as Win", optionally for one
+language) is applied in `QVoiceTtsService` before chunking, so it reaches
+every voice and every client: TalkBack, the reader, the sister apps.
+Competing readers keep such dictionaries inside their own reader only; this
+is the difference. Matching is whole-word (letters, digits and combining
+marks count as word characters, so Indic words match whole), case-insensitive
+by default, longest entry first. `RewrittenText` keeps a span map so
+rangeStart markers (D-058) still point at the client's own text: a replaced
+word maps to the whole word it replaced. Stored as one JSON file in
+`noBackupFilesDir` (names can be personal: same rule as the reader's text,
+D-050), read into an in-memory snapshot the binder threads use (D-009), at
+most 500 entries; a damaged entry is dropped, not fatal.
+
+**D-067 "Save as audio" goes through the public TTS API and writes M4A
+(slice 39, roadmap R11).** The reader's text is rendered paragraph by
+paragraph with `TextToSpeech.synthesizeToFile`, bound to QVoice by package
+name like the reader's own speaker, so the file has the voices, speed and
+corrections (D-066) the user hears; each paragraph in its own language, as
+the reader picks it (paragraphs no voice reads are left out and counted).
+The WAVs are joined with a 350 ms pause between paragraphs and encoded to
+AAC-LC 64 kbit/s mono in MPEG-4 with Android's MediaCodec and MediaMuxer: no
+encoder library, about 29 MB an hour against about 170 MB for WAV, and
+playable everywhere (Android has no MP3 encoder). A paragraph in a voice
+with another sample rate is resampled to the first one's. The file is made
+in the cache and copied at the end to a document the user created with
+ACTION_CREATE_DOCUMENT (no storage permission; MediaMuxer needs a seekable
+file, which a cloud document isn't). No foreground service: Play reviews
+every foreground-service type an app declares, and the reader's
+`mediaPlayback` type doesn't cover an export, so the screen stays on while
+it runs and the dialog says to keep QVoice open. One engine failure per
+paragraph is retried with a fresh connection; Cancel or a failure deletes
+the half-made document.
+
+**D-068 The other Indian languages read numbers with the publisher's own
+number reader (slice 40, roadmap L1).** Tamil keeps its hand-checked
+TamilRules (D-064). The ten other Indic Tiny packs (Hindi, Bengali,
+Marathi, Telugu, Gujarati, Kannada, Odia, Malayalam, Punjabi, Assamese) get
+SpelledRules, whose numbers come from IndicNumbers: a Kotlin port of the
+publisher's textnorm/numbers.py (MIT; its 0–99 tables derive from AI4Bharat
+indic_numtowords, MIT). The tables are generated from that code
+(tools/packs/make_indic_numbers.py → IndicNumberTables.kt), and
+IndicNumbersTest checks the port against the publisher's own output for
+every cardinal up to 99,999, every four-digit token, and 300 larger values
+per language. Why the publisher's and not Unicode CLDR's spell-out rules
+(tried first in this slice): the models learned to say the publisher's
+words, CLDR has no Assamese rules, and Android doesn't expose ICU's
+RuleBasedNumberFormat to apps. CLDR still gives the decimal point word
+(common/rbnf) and the month names (the platform's calendar data, used only
+when they're in the model's characters). Rupee, paise and percent words are
+the publisher's where it reads them (Hindi, Bengali; Assamese, Odia and
+Kannada's "ಶೇಕಡ" first in its v4 conventions), else everyday forms to be
+confirmed in each language's Preview check (IndianWords). Rules are chosen
+once per pack from the pack's language, not the request's. Digits in any
+Indian script count as digits; a zero-width joiner or a nukta the model
+lacks is dropped instead of splitting the word. Not yet per language: clock
+words (a time reads as two numbers), parts of the day, letter names for
+capitals, loanwords: those need native speakers, so they come with the
+Preview checks. The packs themselves are converted from the publisher's
+config.json by tools/packs/make_indic_packs.py, the converter that
+reproduces the research-verified Tamil config byte for byte, and pinned to
+the publisher's revision and file hashes (pins.json).
+
+**D-069 QVoice hosts the Indian voices in its own GitHub release (slice 43,
+roadmap L2; owner's choice, 23 Dec 2026).** The packs are built on the
+owner's PC from the publisher's files at the pinned revisions, each file
+checked against its pin (tools/packs/Build-IndicTinyArchives.ps1), and
+uploaded once to a release `voices-1` of cyber-cyper/qvoice. The app then
+downloads them exactly like the sherpa-onnx voices (one tar.bz2 per voice,
+size and SHA-256 pinned in the catalogue), so no second download path is
+needed. Why not straight from Hugging Face: a new multi-file download path,
+a new host in the privacy policy, and the publisher could move or rewrite
+the repository. Why our own release at all: sherpa-onnx's re-upload of
+Kokoro on 26 Oct 2026 broke every Kokoro download (slice 41) — assets in
+QVoice's release are never replaced in place; a changed voice goes into
+voices-2, so a pinned checksum can't stop matching. Each pack includes its
+own copy of the 54 MB vocoder for now (91 MB a language): simple and
+self-contained. One shared copy is a later optimisation, with a new
+release. Public listing is per language, after that language's Preview
+check (D-063, the owner's gate of 23 Dec 2026): `VoiceRelease` decides for
+installed voices (VoiceStore) and downloadable ones (the catalogue as
+AppGraph loads it) alike. A language joins `INDIC_TINY_RELEASED` when its
+listener says yes; debug builds list every language for testing. Indic Tiny
+voices carry a Preview line on their card while native speakers keep
+checking them. The strict remote-catalogue schema (D-060, frozen) accepts
+the family and QVoice's `voices-N` release URLs, so the bundled catalogue
+still parses under it once the Indian entries are in. **Owner, 24 Dec 2026
+(slice 52): all Indian languages released at once, Tamil included,**
+without the per-language listener checks or Tamil's blind test; the switch
+stays for withdrawing a language, and the Preview line now carries the
+feedback the checks would have given.
+
+**D-070 eSpeak NG's own synthesizer for the Basic voices (slice 47,
+roadmap L5; owner's choice, 23 Dec 2026).** About 90 languages have no
+neural voice QVoice may ship (Urdu, Persian, Swahili, Nepali, Amharic,
+Thai…), but eSpeak NG speaks them all, robotically, from data QVoice
+already carries for phonemes (`assets/bundled/espeak-ng-data.zip`, 133
+voices). sherpa-onnx's library contains eSpeak NG but only for phonemes and
+exports none of it (checked with `nm -D`), so QVoice builds the synthesizer
+itself: `libqvoice-espeak.so` from `app/src/main/cpp`, by Gradle's CMake
+step for each ABI, NDK pinned to AGP 9.2's default (28.2, 16 KB pages).
+- **Same eSpeak NG as the data:** the csukuangfj/espeak-ng commit sherpa-onnx
+  1.13.8 builds, vendored unchanged in `app/src/main/cpp/espeak-ng/`
+  (`tools/native/vendor_espeak_ng.py --check` compares it with the pinned
+  archive). Vendored, not downloaded by CMake: the download's temporary
+  extraction path on Windows passed 260 characters inside the owner's build
+  folder, builds would need the network, and the GPL source is simply here.
+  Built with QVoice's own short CMake list (upstream's also sets up
+  packaging, tests and data compiling): synchronous only, no MBROLA,
+  libsonic, pcaudio or SpeechPlayer.
+- **JNI kept tiny** (`qvoice_espeak.c`): init with the data folder (with
+  `espeakINITIALIZE_DONT_EXIT`, else eSpeak NG calls `exit()` on bad data),
+  list voices, choose a voice, set a parameter, speak UTF-8 bytes into one
+  `short[]` per chunk, cancel. Bytes rather than a `jstring`, because JNI's
+  modified UTF-8 breaks characters outside the BMP. Only the `Java_…`
+  symbols are exported, so its eSpeak NG can't clash with sherpa-onnx's copy.
+  Everything else is Kotlin (`engine/espeak/`): `Espeak` starts the library
+  once and serializes every call (eSpeak NG keeps global state), and
+  `EspeakVoices` reads the voice list, keeping eSpeak NG's own order of
+  language tags (the first is the voice's language).
+- **Checked in the sandbox** with a host build of the same CMake (gcc, JDK
+  JNI headers): 133 voices; Swahili, Urdu, Persian, Malay, Nepali and
+  Icelandic come back from Whisper close to the text (robotic, as
+  expected); Thai poorly, Amharic and Armenian not at all (Whisper may not
+  follow eSpeak NG's voice there; native listeners decide).
+- **The Basic voices (slice 48), opt-in per language (owner's choice,
+  23 Dec 2026).** On by default, every eSpeak NG language would answer
+  "yes" to apps asking whether QVoice speaks it, and RinisoSpeech's
+  Automatic mode (or TalkBack) would switch, say, QTune: Tamil Wisdom from
+  Google's Tamil voice to a robotic one. So a Basic voice is a library entry
+  (`catalog/BasicCatalogue.kt`) the user **adds**: `VoiceLibrary.download`
+  writes its folder on the spot (`BasicVoiceInstaller`: one file naming the
+  eSpeak NG voice, the length receipt, the manifest last, swapped into
+  place like any install), and only added ones reach Android. Offered only
+  for languages no voice of the build speaks, listed catalogue entries and
+  built-in voice alike, by language (Hindi has Supertonic, so no Basic
+  Hindi); release builds, which hold the Indian voices back, offer Basic
+  Bengali meanwhile. An added Basic voice stays when a better one arrives
+  (it is an installed folder). One table, `BasicVoices.LANGUAGES`: every
+  eSpeak NG language, its main voice only, without the fictional ones;
+  `BasicVoicesTest` checks each voice file is in the shipped data. LOW
+  quality, so any other voice of a language is its default; eSpeak NG's
+  own rate carries the model speed (175 wpm × 0.5–1.5), Sonic the rest.
+  The unfiltered library list leaves un-added Basic voices out (some 70
+  robotic voices would bury the rest); picking a language or searching
+  shows them. Android's legacy language codes now map to the ones QVoice
+  uses (iw → he, in → id, ji → yi, no → nb), which Hebrew and Norwegian
+  need, and Indonesian (Supertonic) needed already.
+- **Slice 49:** the library says, under the full list, how many languages
+  have a Basic voice not yet added (and doesn't count them as hidden by
+  filters); Help's "QVoice doesn't read my language" points to them.
+
+**D-071 English in an Indian voice: same voice, local script (slice 55,
+roadmap R8; owner's choice, 24 Dec 2026).** Indian text is full of English
+words, and the Indic Tiny models only know their own script. Switching to an
+English voice mid-sentence would change the speaker, need a second download
+and load a second model. Instead `EnglishWords` asks QVoice's eSpeak NG
+(D-070) how the word sounds, and `EnglishInScript` writes those sounds in
+the language's script, which the voice reads like any other word. Offline,
+no word list to license, works for every word.
+- **Two accents, merged.** Indian English has British vowels ("doctor",
+  "password") and keeps the written r ("market"), which British eSpeak
+  drops; American has the r's but "dahkter" and a flapped t. The vowels come
+  from RP, the r's from American, lined up vowel by vowel.
+- **Endings as written:** ticket, college, payment, insurance get the e
+  India says. A dozen words said unlike either accent are listed with their
+  sounds, once for all languages.
+- **One table per script**, with its own spelling habits (Bengali ওয় and
+  ভ, Malayalam chillus and റ്റ, Gurmukhi without halants, Tamil's doubled
+  stops). A test writes about 200 recorded words in all eleven languages
+  and requires every character to be in that voice's alphabet.
+- **Capitals:** up to three letters are initials unless listed (SIM, THE);
+  longer ones only without a vowel, or listed (UPSC). Tamil's loanwords and
+  letter names (D-064) still come first.
+- **If eSpeak NG can't start**, English is skipped as before; a request
+  never fails over it.
+
+**D-072 The Indian English voice reads letters, with its own text rules
+(slice 56).** The publisher's twelfth model speaks Indian English from plain
+Latin characters, so it needs neither eSpeak NG nor `IndicText`. It learned
+from text with every figure and initial written out; `EnglishText` does the
+same, following the publisher's `textnorm/en.py` (MIT): "S B I", but
+"doubleyou", "you", "why", "cue" for the four letters its listeners
+misheard. `EnglishTextTest` compares with that code's output. Different on
+purpose: plain large numbers in lakh and crore, ranges with "to", "minus",
+and phone numbers digit by digit. The model, its engine and its packing are
+the other eleven's; only `IndicTinyModel` picks the text rules, by language.
+
+**D-073 Every voice download comes from QVoice's own releases (slice 58).**
+On 26 October 2026 sherpa-onnx replaced its Kokoro archive under the same
+name, and every Kokoro download in 1.0.0 and 1.1.0 failed its checksum. The
+12 archives still taken from there are now copied unchanged into `voices-4`
+by a workflow the owner starts (`.github/workflows/voice-archives.yml`: each
+file checked against the catalogue, a draft for the owner to publish).
+Published releases never change (D-069). `RemoteCatalogueSchema` accepts no
+other origin, and `CatalogueUpdatePolicy` knows an installed voice by its
+archive's hash, so voices installed from the old address stay as they are.
 
 ## What was taken from each reference app, and what was left behind
 

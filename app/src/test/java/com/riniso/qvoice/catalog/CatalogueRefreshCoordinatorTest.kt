@@ -27,9 +27,16 @@ class CatalogueRefreshCoordinatorTest {
     }
     private val asset = listOf(File("src/main/assets/catalog.json"), File("app/src/main/assets/catalog.json")).first { it.isFile }.readText()
     private val entries = RemoteCatalogueSchema.parseUntrusted(asset.toByteArray()).catalogue.entries
+    /**
+     * The version numbers in these cases were written when the bundled
+     * catalogue was version 2; [shift] keeps them relative to whatever the
+     * bundled version is now (1 = below it, 3 = the next one), so adding a
+     * voice and bumping the catalogue doesn't break the policy tests.
+     */
+    private val shift = RemoteCatalogueSchema.parseUntrusted(asset.toByteArray()).catalogue.version - 2
     private val packs = Regex("(?ms)^  \\{\\n.*?^  \\}").findAll(asset.replace("\r\n", "\n")).map { it.value }.toList()
     private fun catalogue(version: Int, items: List<String> = packs) =
-        "{\"schema\":1,\"version\":$version,\"voices\":[${items.joinToString(",") }]}"
+        "{\"schema\":1,\"version\":${version + shift},\"voices\":[${items.joinToString(",") }]}"
     private fun payload(v: Int) = catalogue(v).toByteArray()
     private fun signature(bytes: ByteArray): ByteArray {
         val prefix = "${AuthenticatedCatalogue.HEADER}\n$keyId\n"
@@ -49,7 +56,7 @@ class CatalogueRefreshCoordinatorTest {
     private fun owner(c: AuthenticatedCatalogueCache, lock: Any = Any(), inv: () -> Inventory = { empty },
                       fetch: (() -> AuthenticatedCatalogue)? = { signed(3) }) =
         CatalogueRefreshCoordinator(asset.toByteArray(), c, lock, inv, fetch)
-    private fun version(c: AuthenticatedCatalogueCache) = (c.load() as AuthenticatedCatalogueCache.State.Ready).catalogue.catalogue.version
+    private fun version(c: AuthenticatedCatalogueCache) = (c.load() as AuthenticatedCatalogueCache.State.Ready).catalogue.catalogue.version - shift
     private fun await(latch: CountDownLatch) { assertTrue(latch.await(10, TimeUnit.SECONDS)) }
     private fun duringFetch(c: AuthenticatedCatalogueCache, lock: Any = Any(), inv: () -> Inventory = { empty },
                             action: (CatalogueRefreshCoordinator) -> Unit): Outcome? {
@@ -65,19 +72,19 @@ class CatalogueRefreshCoordinatorTest {
     @Test fun disabledDoesNotLoadCacheOrInventory() = withDir { dir ->
         val c = cache(dir); accept(c, payload(3))
         val q = owner(c, inv = { error("not called") }, fetch = null)
-        assertEquals(Status.DISABLED, q.initialize().status); assertEquals(2, q.catalogue().version)
+        assertEquals(Status.DISABLED, q.initialize().status); assertEquals(2, (q.catalogue().version - shift))
         assertEquals(Outcome.DISABLED, q.refresh()); assertEquals(3, version(c))
     }
     @Test fun successfulCommitThenPublicationAndReplay() = withDir { dir ->
         val c = cache(dir); val q = owner(c)
-        assertEquals(2, q.initialize().version); assertEquals(Outcome.UPDATED, q.refresh())
-        assertEquals(3, version(c)); assertEquals(3, q.catalogue().version); assertTrue(q.view().remote)
+        assertEquals(2, (q.initialize().version - shift)); assertEquals(Outcome.UPDATED, q.refresh())
+        assertEquals(3, version(c)); assertEquals(3, (q.catalogue().version - shift)); assertTrue(q.view().remote)
         assertEquals(Outcome.UNCHANGED, q.refresh()); assertEquals(Status.UNCHANGED, q.view().status)
-        assertEquals(3, owner(cache(dir)).initialize().version)
+        assertEquals(3, (owner(cache(dir)).initialize().version - shift))
     }
     @Test fun networkFailurePreservesCommittedView() = withDir { dir ->
         val c = cache(dir); accept(c, payload(3)); val q = owner(c) { throw IOException("offline") }
-        assertEquals(Outcome.FAILED, q.refresh()); assertEquals(3, q.catalogue().version)
+        assertEquals(Outcome.FAILED, q.refresh()); assertEquals(3, (q.catalogue().version - shift))
         assertEquals(CatalogueRefreshCoordinator.Failure.RETRIEVAL, q.view().failure); assertEquals(3, version(c))
     }
     @Test fun concurrentRequestRejectedAndLockAvailableDuringFetch() = withDir { dir ->
@@ -91,13 +98,13 @@ class CatalogueRefreshCoordinatorTest {
         val c = cache(dir); accept(c, payload(3))
         assertEquals(Outcome.CANCELLED, duringFetch(c) { q ->
             assertTrue(q.cancel()); assertEquals(Status.CANCELLING, q.view().status)
-            assertTrue(!q.cancel()); assertEquals(Outcome.BUSY, q.refresh()); assertEquals(3, q.catalogue().version)
+            assertTrue(!q.cancel()); assertEquals(Outcome.BUSY, q.refresh()); assertEquals(3, (q.catalogue().version - shift))
         }); assertEquals(3, version(c))
     }
     @Test fun closeRevokesPendingPublication() = withDir { dir ->
         val c = cache(dir); accept(c, payload(3))
         assertEquals(Outcome.CLOSED, duringFetch(c) { q ->
-            q.close(); assertEquals(Status.CLOSED, q.view().status); assertEquals(2, q.catalogue().version)
+            q.close(); assertEquals(Status.CLOSED, q.view().status); assertEquals(2, (q.catalogue().version - shift))
             assertEquals(Outcome.CLOSED, q.refresh()); assertTrue(!q.cancel())
         }); assertEquals(3, version(c))
     }
@@ -116,22 +123,22 @@ class CatalogueRefreshCoordinatorTest {
     }
     @Test fun oldSignedCandidateRejectedWithoutChangingView() = withDir { dir ->
         val c = cache(dir); accept(c, payload(4)); val q = owner(c)
-        assertEquals(Outcome.FAILED, q.refresh()); assertEquals(4, q.catalogue().version); assertEquals(4, version(c))
+        assertEquals(Outcome.FAILED, q.refresh()); assertEquals(4, (q.catalogue().version - shift)); assertEquals(4, version(c))
     }
     @Test fun blockedCachePreventsFetchAndUsesBundled() = withDir { dir ->
         val c = cache(dir); accept(c, payload(3)); File(dir,"catalogue-0.bin").writeText("broken")
         val q = owner(c) { error("fetch must not run") }
         assertEquals(Status.BLOCKED, q.initialize().status); assertEquals(Outcome.BLOCKED, q.refresh())
-        assertEquals(2, q.catalogue().version); assertTrue(!q.view().remote)
+        assertEquals(2, (q.catalogue().version - shift)); assertTrue(!q.view().remote)
     }
     @Test fun interruptedCommitPreservesOldCatalogue() = withDir { dir ->
         accept(cache(dir), payload(3)); val c = cache(dir) { path -> if (path.fileName.toString() == "accepted.anchor") throw IOException("injected") }
         val q = owner(c) { signed(4) }
-        assertEquals(Outcome.FAILED, q.refresh()); assertEquals(3, q.catalogue().version); assertEquals(3, version(c))
+        assertEquals(Outcome.FAILED, q.refresh()); assertEquals(3, (q.catalogue().version - shift)); assertEquals(3, version(c))
     }
     @Test fun failedFirstAnchorCommitBlocksRatherThanResetting() = withDir { dir ->
         val c = cache(dir) { path -> if (path.fileName.toString() == "accepted.anchor") throw IOException("injected") }
-        val q = owner(c); assertEquals(Outcome.BLOCKED, q.refresh()); assertEquals(2, q.catalogue().version)
+        val q = owner(c); assertEquals(Outcome.BLOCKED, q.refresh()); assertEquals(2, (q.catalogue().version - shift))
         assertTrue(c.load() is AuthenticatedCatalogueCache.State.Blocked); assertEquals(Outcome.BLOCKED, q.refresh())
     }
     @Test fun cacheLossDuringFetchCannotResetObservedHistory() = withDir { dir ->
@@ -142,7 +149,7 @@ class CatalogueRefreshCoordinatorTest {
     @Test fun cachePublicationRechecksLiveInstalledInventory() = withDir { dir ->
         val c = cache(dir); accept(c, payload(3)); val m = entries.first().manifest
         val q = owner(c, inv = { Inventory(listOf(m.copy(version = m.version + 1)), emptyList()) })
-        assertEquals(Status.BLOCKED, q.initialize().status); assertEquals(2, q.catalogue().version); assertEquals(3, version(c))
+        assertEquals(Status.BLOCKED, q.initialize().status); assertEquals(2, (q.catalogue().version - shift)); assertEquals(3, version(c))
     }
     @Test fun cancellationExceptionReleasesFlightAndAllowsRetry() = withDir { dir ->
         val c = cache(dir); var count = 0
@@ -153,7 +160,7 @@ class CatalogueRefreshCoordinatorTest {
     @Test fun catalogueSnapshotCannotMutateAuthenticatedPublication() = withDir { dir ->
         val q = owner(cache(dir)); assertEquals(Outcome.UPDATED, q.refresh())
         val copy = q.catalogue(); (copy.entries as MutableList<CatalogEntry>).clear()
-        assertEquals(entries.size, q.catalogue().entries.size); assertEquals(3, q.view().version)
+        assertEquals(entries.size, q.catalogue().entries.size); assertEquals(3, q.view().version - shift)
     }
     @Test fun cacheReauthenticatesCandidateWithItsOwnTrustRing() = withDir { dir ->
         val c = AuthenticatedCatalogueCache(dir, asset.toByteArray(), CatalogueTrustRing(emptyList()))

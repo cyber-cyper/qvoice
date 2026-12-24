@@ -71,6 +71,11 @@ if (badBinaries.isNotEmpty() || obsoleteBinaries.isNotEmpty()) {
 android {
     namespace = "com.riniso.qvoice"
     compileSdk = 36
+    // For libqvoice-espeak.so (app/src/main/cpp, the Basic voices, D-070):
+    // AGP 9.2's own default NDK, pinned so every machine builds the same code
+    // (and, from r28 on, 16 KB-aligned, which Play requires). The plugin
+    // installs this NDK and CMake on the first build if they are missing.
+    ndkVersion = "28.2.13676358"
 
     defaultConfig {
         applicationId = "com.riniso.qvoice"
@@ -80,14 +85,19 @@ android {
         // Play refuses a code it has seen. 1 = 1.0.0, the first upload (closed
         // testing, 6 Oct 2026, built from slice 20). 2 (1.0.1) may or may not
         // have been uploaded, so the next release takes 3: Play only needs
-        // the number to go up, and a skipped number is harmless.
-        versionCode = 4
+        // the number to go up, and a skipped number is harmless. 3 = 1.1.0
+        // (18 Dec 2026), 4 = 1.1.1 (the Kokoro hotfix, branch hotfix-1.1.1),
+        // so this, the next major update, is 5. It also keeps a debug build of
+        // this branch installable over the 1.1.1 one (Android refuses a lower
+        // code: INSTALL_FAILED_VERSION_DOWNGRADE).
+        versionCode = 5
         // What Play and the About screen show; its last number goes up with
         // every upload, so testers and feedback emails tell builds apart.
         // 1.1.0, not 1.0.2: slices 21-33 are a major update (reader, Quick
         // Settings tile, voice search, previews, safer installs).
         // Debug builds add the slice (buildTypes.debug below).
-        versionName = "1.1.1"
+        // 1.2.0: pronunciation, Save as audio, more languages (slices 37-42).
+        versionName = "1.2.0"
 
         buildConfigField("String", "SOURCE_CODE_URL", "\"$sourceUrl\"")
 
@@ -103,7 +113,7 @@ android {
         debug {
             // Which development slice a test build is ("1.1.0-slice33");
             // release builds show the versionName alone.
-            versionNameSuffix = "-slice36"
+            versionNameSuffix = "-slice62"
             // Voice families still on trial (Indic Tiny Tamil, roadmap R4-R6):
             // listed in debug builds only (D-063).
             buildConfigField("boolean", "EXPERIMENTAL_VOICES", "true")
@@ -124,7 +134,23 @@ android {
                 "proguard-rules.pro",
             )
         }
+        // The release build for the owner's phone checks (slice 60): shrunk by
+        // R8 and not debuggable, exactly like the upload to Play, but signed
+        // with the debug key and named like the debug app, so it installs over
+        // "QVoice debug" and keeps its downloaded voices. Problems only R8 or
+        // a release build has (a class native code looks up by name) then show
+        // before Play. Never upload it: Play wouldn't take its package name.
+        create("releaseCheck") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-slice62-release"
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += "release"
+        }
     }
+
+    // The debug app's name, engine label and shortcuts, which name its package.
+    sourceSets.getByName("releaseCheck").res.directories.add("src/debug/res")
 
     compileOptions {
         // Built-in Kotlin takes its JVM target from targetCompatibility.
@@ -168,6 +194,13 @@ android {
 
     testOptions {
         unitTests.isReturnDefaultValues = true
+    }
+
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.22.1"
+        }
     }
 }
 

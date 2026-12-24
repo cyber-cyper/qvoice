@@ -248,4 +248,7 @@ enum class FallbackReason {
 
     /** No first sound within the request's start timeout (alarms). */
     QVOICE_NO_SOUND_IN_TIME,
+
+    /** QVoice accepted the text, then went quiet for far longer than it could need (the watchdog, 1.1.2). */
+    QVOICE_STALLED,
 }

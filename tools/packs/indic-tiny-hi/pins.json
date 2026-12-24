@@ -1,0 +1,17 @@
+{
+  "repo": "sulabhkatiyar/indic-tiny-tts-hindi",
+  "revision": "0ec944736087f6815201c3efc6403e58b24ae091",
+  "files": {
+    "onnx/text_encoder.onnx": "38df505ea822800d91a13bdc4a670f81ee964e9e0fe24a705590859fe7cfd08f",
+    "onnx/flow_decoder.onnx": "923a0472ec4d4c05c43bfc8ea512f8f762cf447b9f6ce1f01043144e1f6d1252",
+    "onnx/vocoder.onnx": "44d36238a761750447038895ab194e2378f6f4ba2c2d089a4766fa52810ef353",
+    "LICENSE.md": "0d0562f53216feb91c2afb5772ca5110e74bedc188879a0d1bae9afe7ad3d5aa"
+  },
+  "voices": {
+    "female": "hi_F",
+    "male": "hi_M"
+  },
+  "sources": [
+    "AI4Bharat Rasa (CC BY 4.0)"
+  ]
+}

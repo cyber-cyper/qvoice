@@ -23,9 +23,11 @@ class AuthenticatedCatalogueCacheTest {
     }
     private val asset = listOf(File("src/main/assets/catalog.json"), File("app/src/main/assets/catalog.json")).first { it.isFile }.readText()
     private val entries = RemoteCatalogueSchema.parseUntrusted(asset.toByteArray()).catalogue.entries
+    /** Versions below are written as if the bundled catalogue were version 2 (see CatalogueUpdatePolicyTest). */
+    private val shift = RemoteCatalogueSchema.parseUntrusted(asset.toByteArray()).catalogue.version - 2
     private val packs = Regex("(?ms)^  \\{\\n.*?^  \\}").findAll(asset.replace("\r\n", "\n")).map { it.value }.toList()
     private fun catalogue(version: Int, items: List<String> = packs) =
-        "{\"schema\":1,\"version\":$version,\"voices\":[${items.joinToString(",") }]}"
+        "{\"schema\":1,\"version\":${version + shift},\"voices\":[${items.joinToString(",") }]}"
     private fun payload(v: Int) = catalogue(v).toByteArray()
     private fun signature(bytes: ByteArray): ByteArray {
         val prefix = "${AuthenticatedCatalogue.HEADER}\n$keyId\n"
@@ -37,7 +39,7 @@ class AuthenticatedCatalogueCacheTest {
     private fun cache(dir: File, hook: (Path) -> Unit = {}) = AuthenticatedCatalogueCache(dir, asset.toByteArray(), ring, hook)
     private fun accept(c: AuthenticatedCatalogueCache, bytes: ByteArray) = c.accept(bytes, signature(bytes), emptyList(), emptyList())
     private fun restore(c: AuthenticatedCatalogueCache, bytes: ByteArray) = c.restoreExact(bytes, signature(bytes), emptyList(), emptyList())
-    private fun ready(c: AuthenticatedCatalogueCache) = (c.load() as AuthenticatedCatalogueCache.State.Ready).catalogue.catalogue.version
+    private fun ready(c: AuthenticatedCatalogueCache) = (c.load() as AuthenticatedCatalogueCache.State.Ready).catalogue.catalogue.version - shift
     private fun blocked(c: AuthenticatedCatalogueCache) = assertTrue(c.load() is AuthenticatedCatalogueCache.State.Blocked)
     private fun withDir(block: (File) -> Unit) {
         val dir = Files.createTempDirectory("qvoice-cache-test").toFile()

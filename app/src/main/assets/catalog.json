@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "version": 2,
+ "version": 8,
  "voices": [
   {
    "manifest": {
@@ -574,7 +574,7 @@
     }
    },
    "download": {
-    "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-multi-lang-v1_0.tar.bz2",
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-4/kokoro-multi-lang-v1_0.tar.bz2",
     "sha256": "60703707bc05ccd48d60e1eb723f38b07d6e474795a0b6a588d7220400e0f7a4",
     "size": 349886476,
     "format": "tar.bz2",
@@ -709,7 +709,7 @@
     }
    },
    "download": {
-    "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2",
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-4/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2",
     "sha256": "82fa96f91c4ef8abaae3a14a3f4153facf88bed821d1f7331cec2700f432c427",
     "size": 128774318,
     "format": "tar.bz2",
@@ -753,7 +753,7 @@
     }
    },
    "download": {
-    "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-ljspeech-medium.tar.bz2",
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-4/vits-piper-en_US-ljspeech-medium.tar.bz2",
     "sha256": "3dfb4b759d8be032a4903a9538d128b0fda2a06ab1de6cbc2d93a97e2dd83dba",
     "size": 67169893,
     "format": "tar.bz2",
@@ -796,7 +796,7 @@
     }
    },
    "download": {
-    "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-kristin-medium.tar.bz2",
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-4/vits-piper-en_US-kristin-medium.tar.bz2",
     "sha256": "c2206f572df2956c50b1ae3367eebce3853c663e890cba8048cd62b1e4dbe6c7",
     "size": 67259230,
     "format": "tar.bz2",
@@ -839,7 +839,7 @@
     }
    },
    "download": {
-    "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-norman-medium.tar.bz2",
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-4/vits-piper-en_US-norman-medium.tar.bz2",
     "sha256": "1f32065d480abe9abc7c7f91442125d0b34c1cc065d1e600466cac408eabf3b8",
     "size": 67203672,
     "format": "tar.bz2",
@@ -882,7 +882,7 @@
     }
    },
    "download": {
-    "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-john-medium.tar.bz2",
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-4/vits-piper-en_US-john-medium.tar.bz2",
     "sha256": "d90362cfa48e429d3096f644785184446145b6e38216f2eaf4c0601b8aad5a36",
     "size": 67249181,
     "format": "tar.bz2",
@@ -925,7 +925,7 @@
     }
    },
    "download": {
-    "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_GB-cori-medium.tar.bz2",
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-4/vits-piper-en_GB-cori-medium.tar.bz2",
     "sha256": "49c9a5361bbdd95d7ca9687c4de11e5908481f65e7c7c368960df79949fdac2b",
     "size": 67257412,
     "format": "tar.bz2",
@@ -934,6 +934,887 @@
    "installedSize": 63537887,
    "summary": "Clear, fast voice that suits any phone. Public-domain recordings (LibriVox).",
    "speedHint": 1.8
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "vits-piper-kk_KZ-issai-high",
+    "family": "vits",
+    "name": "Kazakh (Piper)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "kk-KZ"
+    ],
+    "quality": "high",
+    "files": {
+     "model": "kk_KZ-issai-high.onnx",
+     "tokens": "tokens.txt"
+    },
+    "espeakData": "shared",
+    "speakers": [
+     {
+      "sid": 3,
+      "key": "raya",
+      "name": "Raya",
+      "gender": "female"
+     },
+     {
+      "sid": 2,
+      "key": "f3",
+      "name": "F3",
+      "gender": "female"
+     },
+     {
+      "sid": 4,
+      "key": "f1",
+      "name": "F1",
+      "gender": "female"
+     },
+     {
+      "sid": 5,
+      "key": "f2",
+      "name": "F2",
+      "gender": "female"
+     },
+     {
+      "sid": 1,
+      "key": "iseke",
+      "name": "Iseke",
+      "gender": "male"
+     },
+     {
+      "sid": 0,
+      "key": "m2",
+      "name": "M2",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "raya",
+    "license": {
+     "name": "CC BY 4.0",
+     "holder": "ISSAI, Nazarbayev University (KazakhTTS recordings) · voice: rhasspy/piper-voices",
+     "url": "https://github.com/IS2AI/Kazakh_TTS"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-4/vits-piper-kk_KZ-issai-high.tar.bz2",
+    "sha256": "6c59955f7f5e3fc50b130ced59a430eb4ef62d69155af4ce836db0dde4a42682",
+    "size": 129278805,
+    "format": "tar.bz2",
+    "root": "vits-piper-kk_KZ-issai-high"
+   },
+   "installedSize": 127869743,
+   "summary": "Six Kazakh voices, four female and two male, trained on the KazakhTTS recordings. Needs a recent phone.",
+   "speedHint": 0.31
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "vits-piper-kk_KZ-raya-x_low",
+    "family": "vits",
+    "name": "Raya, fast (Piper)",
+    "version": 1,
+    "sampleRate": 16000,
+    "languages": [
+     "kk-KZ"
+    ],
+    "quality": "low",
+    "files": {
+     "model": "kk_KZ-raya-x_low.onnx",
+     "tokens": "tokens.txt"
+    },
+    "espeakData": "shared",
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "raya",
+      "name": "Raya",
+      "gender": "female"
+     }
+    ],
+    "defaultSpeaker": "raya",
+    "license": {
+     "name": "CC BY 4.0",
+     "holder": "ISSAI, Nazarbayev University (KazakhTTS recordings) · voice: rhasspy/piper-voices",
+     "url": "https://github.com/IS2AI/Kazakh_TTS"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-4/vits-piper-kk_KZ-raya-x_low.tar.bz2",
+    "sha256": "fce067c8c078d96586fba3a429b1acbf7911a1248b04eebfebab2cf110966ce0",
+    "size": 26497880,
+    "format": "tar.bz2",
+    "root": "vits-piper-kk_KZ-raya-x_low"
+   },
+   "installedSize": 20583886,
+   "summary": "One Kazakh voice, small and fast enough for any phone; plainer sound than the six-voice download.",
+   "speedHint": 2.7
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "vits-piper-ca_ES-upc_pau-x_low",
+    "family": "vits",
+    "name": "Pau (Piper)",
+    "version": 1,
+    "sampleRate": 16000,
+    "languages": [
+     "ca-ES"
+    ],
+    "quality": "low",
+    "files": {
+     "model": "ca_ES-upc_pau-x_low.onnx",
+     "tokens": "tokens.txt"
+    },
+    "espeakData": "shared",
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "pau",
+      "name": "Pau",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "pau",
+    "license": {
+     "name": "CC BY-SA 3.0 ES",
+     "holder": "UPC TALP Research Center (FestCat recordings) · voice: rhasspy/piper-voices",
+     "url": "https://huggingface.co/rhasspy/piper-voices/blob/main/ca/ca_ES/upc_pau/x_low/MODEL_CARD"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-4/vits-piper-ca_ES-upc_pau-x_low.tar.bz2",
+    "sha256": "9c06bc1c2fa9f132df02f413d5b3a93b37682edcb6d41be97b725775bf5e28ba",
+    "size": 26520095,
+    "format": "tar.bz2",
+    "root": "vits-piper-ca_ES-upc_pau-x_low"
+   },
+   "installedSize": 20583900,
+   "summary": "A Catalan voice, small and fast enough for any phone; plain sound. Trained on the UPC FestCat recordings.",
+   "speedHint": 2.7
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "vits-piper-is_IS-salka-medium",
+    "family": "vits",
+    "name": "Salka (Piper)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "is-IS"
+    ],
+    "quality": "normal",
+    "files": {
+     "model": "is_IS-salka-medium.onnx",
+     "tokens": "tokens.txt"
+    },
+    "espeakData": "shared",
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "salka",
+      "name": "Salka",
+      "gender": "female"
+     }
+    ],
+    "defaultSpeaker": "salka",
+    "license": {
+     "name": "CC BY 4.0",
+     "holder": "Reykjavík University and RÚV (Talrómur recordings) · voice: rhasspy/piper-voices",
+     "url": "https://huggingface.co/rhasspy/piper-voices/blob/main/is/is_IS/salka/medium/MODEL_CARD"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-4/vits-piper-is_IS-salka-medium.tar.bz2",
+    "sha256": "493ad56f2d8a03ba9071c30b6d5aa59b96aba13955f7ae4387d426ee65fd60bd",
+    "size": 67359734,
+    "format": "tar.bz2",
+    "root": "vits-piper-is_IS-salka-medium"
+   },
+   "installedSize": 62857718,
+   "summary": "An Icelandic female voice, fast enough for any phone. Trained on the Talrómur recordings.",
+   "speedHint": 1.8
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "vits-piper-is_IS-steinn-medium",
+    "family": "vits",
+    "name": "Steinn (Piper)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "is-IS"
+    ],
+    "quality": "normal",
+    "files": {
+     "model": "is_IS-steinn-medium.onnx",
+     "tokens": "tokens.txt"
+    },
+    "espeakData": "shared",
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "steinn",
+      "name": "Steinn",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "steinn",
+    "license": {
+     "name": "CC BY 4.0",
+     "holder": "Reykjavík University and RÚV (Talrómur recordings) · voice: rhasspy/piper-voices",
+     "url": "https://huggingface.co/rhasspy/piper-voices/blob/main/is/is_IS/steinn/medium/MODEL_CARD"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-4/vits-piper-is_IS-steinn-medium.tar.bz2",
+    "sha256": "22acffbaf4b919881ec463126eda7bf14f7dc8d4beb0cc84e161760702ada328",
+    "size": 67377681,
+    "format": "tar.bz2",
+    "root": "vits-piper-is_IS-steinn-medium"
+   },
+   "installedSize": 62857720,
+   "summary": "An Icelandic male voice, fast enough for any phone. Trained on the Talrómur recordings.",
+   "speedHint": 1.8
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "indic-tiny-hi",
+    "family": "indic_tiny",
+    "name": "Hindi (Indic Tiny)",
+    "version": 1,
+    "sampleRate": 24000,
+    "languages": [
+     "hi-IN"
+    ],
+    "quality": "normal",
+    "espeakData": "none",
+    "files": {
+     "model": "flow_decoder.onnx",
+     "vocoder": "vocoder.onnx",
+     "extra": {
+      "text_encoder": "text_encoder.onnx",
+      "config": "indic-tiny.json"
+     }
+    },
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "female",
+      "name": "Female",
+      "gender": "female"
+     },
+     {
+      "sid": 1,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "female",
+    "license": {
+     "name": "CC BY 4.0",
+     "holder": "Sulabh Katiyar (Indic Tiny TTS model) · recordings: AI4Bharat Rasa · vocoder: Vocos (MIT)",
+     "url": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-hindi"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-1/indic-tiny-hi.tar.bz2",
+    "sha256": "52ea1bd4399420dd7e51e002b4e940c8e92646f5ec3390b08196c2b7cf18a75a",
+    "size": 86169848,
+    "format": "tar.bz2",
+    "root": "indic-tiny-hi"
+   },
+   "installedSize": 91020788,
+   "summary": "A female and a male Hindi voice from a small model made for Indian languages; fast enough for any phone.",
+   "speedHint": 1.6
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "indic-tiny-bn",
+    "family": "indic_tiny",
+    "name": "Bengali (Indic Tiny)",
+    "version": 1,
+    "sampleRate": 24000,
+    "languages": [
+     "bn-IN"
+    ],
+    "quality": "normal",
+    "espeakData": "none",
+    "files": {
+     "model": "flow_decoder.onnx",
+     "vocoder": "vocoder.onnx",
+     "extra": {
+      "text_encoder": "text_encoder.onnx",
+      "config": "indic-tiny.json"
+     }
+    },
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "female",
+      "name": "Female",
+      "gender": "female"
+     },
+     {
+      "sid": 1,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "female",
+    "license": {
+     "name": "CC BY 4.0",
+     "holder": "Sulabh Katiyar (Indic Tiny TTS model) · recordings: AI4Bharat Rasa · vocoder: Vocos (MIT)",
+     "url": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-bengali"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-1/indic-tiny-bn.tar.bz2",
+    "sha256": "d3c4ce77635b611b10fef86f665f8f89fd5ebe3507d078eac8724ceaa3fd7c01",
+    "size": 86160100,
+    "format": "tar.bz2",
+    "root": "indic-tiny-bn"
+   },
+   "installedSize": 91017556,
+   "summary": "A female and a male Bengali voice from a small model made for Indian languages; fast enough for any phone.",
+   "speedHint": 1.6
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "indic-tiny-mr",
+    "family": "indic_tiny",
+    "name": "Marathi (Indic Tiny)",
+    "version": 1,
+    "sampleRate": 24000,
+    "languages": [
+     "mr-IN"
+    ],
+    "quality": "normal",
+    "espeakData": "none",
+    "files": {
+     "model": "flow_decoder.onnx",
+     "vocoder": "vocoder.onnx",
+     "extra": {
+      "text_encoder": "text_encoder.onnx",
+      "config": "indic-tiny.json"
+     }
+    },
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "female",
+      "name": "Female",
+      "gender": "female"
+     },
+     {
+      "sid": 1,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "female",
+    "license": {
+     "name": "CC BY 4.0",
+     "holder": "Sulabh Katiyar (Indic Tiny TTS model) · recordings: AI4Bharat Rasa and IISc LIMMITS/SYSPIN · vocoder: Vocos (MIT)",
+     "url": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-marathi"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-1/indic-tiny-mr.tar.bz2",
+    "sha256": "3708479071869c2fb253fcfb57e190fde8bb87c5a67ba661845090c4873823b6",
+    "size": 86172005,
+    "format": "tar.bz2",
+    "root": "indic-tiny-mr"
+   },
+   "installedSize": 91027838,
+   "summary": "A female and a male Marathi voice from a small model made for Indian languages; fast enough for any phone.",
+   "speedHint": 1.6
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "indic-tiny-te",
+    "family": "indic_tiny",
+    "name": "Telugu (Indic Tiny)",
+    "version": 1,
+    "sampleRate": 24000,
+    "languages": [
+     "te-IN"
+    ],
+    "quality": "normal",
+    "espeakData": "none",
+    "files": {
+     "model": "flow_decoder.onnx",
+     "vocoder": "vocoder.onnx",
+     "extra": {
+      "text_encoder": "text_encoder.onnx",
+      "config": "indic-tiny.json"
+     }
+    },
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "female",
+      "name": "Female",
+      "gender": "female"
+     },
+     {
+      "sid": 1,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "female",
+    "license": {
+     "name": "CC BY 4.0",
+     "holder": "Sulabh Katiyar (Indic Tiny TTS model) · recordings: AI4Bharat Rasa · vocoder: Vocos (MIT)",
+     "url": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-telugu"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-1/indic-tiny-te.tar.bz2",
+    "sha256": "761d732b7c7edf8a1635926bb5c0ac16156ec3b94cb970df7fac97663e045906",
+    "size": 86166172,
+    "format": "tar.bz2",
+    "root": "indic-tiny-te"
+   },
+   "installedSize": 91017558,
+   "summary": "A female and a male Telugu voice from a small model made for Indian languages; fast enough for any phone.",
+   "speedHint": 1.6
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "indic-tiny-gu",
+    "family": "indic_tiny",
+    "name": "Gujarati (Indic Tiny)",
+    "version": 1,
+    "sampleRate": 24000,
+    "languages": [
+     "gu-IN"
+    ],
+    "quality": "normal",
+    "espeakData": "none",
+    "files": {
+     "model": "flow_decoder.onnx",
+     "vocoder": "vocoder.onnx",
+     "extra": {
+      "text_encoder": "text_encoder.onnx",
+      "config": "indic-tiny.json"
+     }
+    },
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "female",
+      "name": "Female",
+      "gender": "female"
+     },
+     {
+      "sid": 1,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "female",
+    "license": {
+     "name": "CC BY 4.0",
+     "holder": "Sulabh Katiyar (Indic Tiny TTS model) · recordings: AI4Bharat Rasa · vocoder: Vocos (MIT)",
+     "url": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-gujarati"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-1/indic-tiny-gu.tar.bz2",
+    "sha256": "8697abc3351a2296b285be86ce4432614a4187e01ac2fe2ae94f9a21db48fb2d",
+    "size": 86164125,
+    "format": "tar.bz2",
+    "root": "indic-tiny-gu"
+   },
+   "installedSize": 91020172,
+   "summary": "A female and a male Gujarati voice from a small model made for Indian languages; fast enough for any phone.",
+   "speedHint": 1.6
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "indic-tiny-kn",
+    "family": "indic_tiny",
+    "name": "Kannada (Indic Tiny)",
+    "version": 1,
+    "sampleRate": 24000,
+    "languages": [
+     "kn-IN"
+    ],
+    "quality": "normal",
+    "espeakData": "none",
+    "files": {
+     "model": "flow_decoder.onnx",
+     "vocoder": "vocoder.onnx",
+     "extra": {
+      "text_encoder": "text_encoder.onnx",
+      "config": "indic-tiny.json"
+     }
+    },
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "female",
+      "name": "Female",
+      "gender": "female"
+     },
+     {
+      "sid": 1,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "female",
+    "license": {
+     "name": "CC BY 4.0",
+     "holder": "Sulabh Katiyar (Indic Tiny TTS model) · recordings: AI4Bharat Rasa and IISc LIMMITS/SYSPIN · vocoder: Vocos (MIT)",
+     "url": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-kannada"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-1/indic-tiny-kn.tar.bz2",
+    "sha256": "4d4061d367b0ab32834bbcaf0e12b31a2ba03029afc5c0e3eac7a5b0317aa9f3",
+    "size": 86165083,
+    "format": "tar.bz2",
+    "root": "indic-tiny-kn"
+   },
+   "installedSize": 91023191,
+   "summary": "A female and a male Kannada voice from a small model made for Indian languages; fast enough for any phone.",
+   "speedHint": 1.6
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "indic-tiny-or",
+    "family": "indic_tiny",
+    "name": "Odia (Indic Tiny)",
+    "version": 1,
+    "sampleRate": 24000,
+    "languages": [
+     "or-IN"
+    ],
+    "quality": "normal",
+    "espeakData": "none",
+    "files": {
+     "model": "flow_decoder.onnx",
+     "vocoder": "vocoder.onnx",
+     "extra": {
+      "text_encoder": "text_encoder.onnx",
+      "config": "indic-tiny.json"
+     }
+    },
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "female",
+      "name": "Female",
+      "gender": "female"
+     },
+     {
+      "sid": 1,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "female",
+    "license": {
+     "name": "CC BY 4.0",
+     "holder": "Sulabh Katiyar (Indic Tiny TTS model) · recordings: AI4Bharat Rasa · vocoder: Vocos (MIT)",
+     "url": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-odia"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-1/indic-tiny-or.tar.bz2",
+    "sha256": "dd7d7ae129fe14ebb39e4efcc84ae56903aa8e3d4d26ffe9cc47a38d1c6919aa",
+    "size": 86162866,
+    "format": "tar.bz2",
+    "root": "indic-tiny-or"
+   },
+   "installedSize": 91019119,
+   "summary": "A female and a male Odia voice from a small model made for Indian languages; fast enough for any phone.",
+   "speedHint": 1.6
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "indic-tiny-ml",
+    "family": "indic_tiny",
+    "name": "Malayalam (Indic Tiny)",
+    "version": 1,
+    "sampleRate": 24000,
+    "languages": [
+     "ml-IN"
+    ],
+    "quality": "normal",
+    "espeakData": "none",
+    "files": {
+     "model": "flow_decoder.onnx",
+     "vocoder": "vocoder.onnx",
+     "extra": {
+      "text_encoder": "text_encoder.onnx",
+      "config": "indic-tiny.json"
+     }
+    },
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "female",
+      "name": "Female",
+      "gender": "female"
+     },
+     {
+      "sid": 1,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "female",
+    "license": {
+     "name": "CC BY 4.0",
+     "holder": "Sulabh Katiyar (Indic Tiny TTS model) · recordings: AI4Bharat Rasa · vocoder: Vocos (MIT)",
+     "url": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-malayalam"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-1/indic-tiny-ml.tar.bz2",
+    "sha256": "734122ecad1e5c8ff999b96dd4e17a37d01ca3292ed73885a67a88b9e719e4c5",
+    "size": 86168680,
+    "format": "tar.bz2",
+    "root": "indic-tiny-ml"
+   },
+   "installedSize": 91023226,
+   "summary": "A female and a male Malayalam voice from a small model made for Indian languages; fast enough for any phone.",
+   "speedHint": 1.6
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "indic-tiny-pa",
+    "family": "indic_tiny",
+    "name": "Punjabi (Indic Tiny)",
+    "version": 1,
+    "sampleRate": 24000,
+    "languages": [
+     "pa-IN"
+    ],
+    "quality": "normal",
+    "espeakData": "none",
+    "files": {
+     "model": "flow_decoder.onnx",
+     "vocoder": "vocoder.onnx",
+     "extra": {
+      "text_encoder": "text_encoder.onnx",
+      "config": "indic-tiny.json"
+     }
+    },
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "female",
+      "name": "Female",
+      "gender": "female"
+     },
+     {
+      "sid": 1,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "female",
+    "license": {
+     "name": "CC BY 4.0",
+     "holder": "Sulabh Katiyar (Indic Tiny TTS model) · recordings: AI4Bharat Rasa · vocoder: Vocos (MIT)",
+     "url": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-punjabi"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-1/indic-tiny-pa.tar.bz2",
+    "sha256": "e5e5435a75bddc5790613cba1683cab2fad86d1b3d648af50b113770a6b29ea1",
+    "size": 86162678,
+    "format": "tar.bz2",
+    "root": "indic-tiny-pa"
+   },
+   "installedSize": 91018617,
+   "summary": "A female and a male Punjabi voice from a small model made for Indian languages; fast enough for any phone.",
+   "speedHint": 1.6
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "indic-tiny-as",
+    "family": "indic_tiny",
+    "name": "Assamese (Indic Tiny)",
+    "version": 1,
+    "sampleRate": 24000,
+    "languages": [
+     "as-IN"
+    ],
+    "quality": "normal",
+    "espeakData": "none",
+    "files": {
+     "model": "flow_decoder.onnx",
+     "vocoder": "vocoder.onnx",
+     "extra": {
+      "text_encoder": "text_encoder.onnx",
+      "config": "indic-tiny.json"
+     }
+    },
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "female",
+      "name": "Female",
+      "gender": "female"
+     },
+     {
+      "sid": 1,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "female",
+    "license": {
+     "name": "CC BY 4.0",
+     "holder": "Sulabh Katiyar (Indic Tiny TTS model) · recordings: AI4Bharat Rasa · vocoder: Vocos (MIT)",
+     "url": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-assamese"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-1/indic-tiny-as.tar.bz2",
+    "sha256": "8f3f70f34b0553300de3a9a4a89bc224886a4790048af98ee0b0894b6f6cf098",
+    "size": 86164526,
+    "format": "tar.bz2",
+    "root": "indic-tiny-as"
+   },
+   "installedSize": 91021196,
+   "summary": "A female and a male Assamese voice from a small model made for Indian languages; fast enough for any phone.",
+   "speedHint": 1.6
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "indic-tiny-ta",
+    "family": "indic_tiny",
+    "name": "Tamil (Indic Tiny)",
+    "version": 1,
+    "sampleRate": 24000,
+    "languages": [
+     "ta-IN"
+    ],
+    "quality": "normal",
+    "espeakData": "none",
+    "files": {
+     "model": "flow_decoder.onnx",
+     "vocoder": "vocoder.onnx",
+     "extra": {
+      "text_encoder": "text_encoder.onnx",
+      "config": "indic-tiny.json"
+     }
+    },
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "female",
+      "name": "Female",
+      "gender": "female"
+     },
+     {
+      "sid": 1,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "female",
+    "license": {
+     "name": "CC BY 4.0",
+     "holder": "Sulabh Katiyar (Indic Tiny TTS model) · recordings: AI4Bharat Rasa · vocoder: Vocos (MIT)",
+     "url": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-tamil"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-2/indic-tiny-ta.tar.bz2",
+    "sha256": "fe151c01d078a04e968d42697268a74cc1a0ef8af77ac656be143dbe13d0d1c0",
+    "size": 86160041,
+    "format": "tar.bz2",
+    "root": "indic-tiny-ta"
+   },
+   "installedSize": 91012364,
+   "summary": "A female and a male Tamil voice from a small model made for Indian languages; fast enough for any phone.",
+   "speedHint": 1.6
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "indic-tiny-en",
+    "family": "indic_tiny",
+    "name": "Indian English (Indic Tiny)",
+    "version": 1,
+    "sampleRate": 24000,
+    "languages": [
+     "en-IN"
+    ],
+    "quality": "normal",
+    "espeakData": "none",
+    "files": {
+     "model": "flow_decoder.onnx",
+     "vocoder": "vocoder.onnx",
+     "extra": {
+      "text_encoder": "text_encoder.onnx",
+      "config": "indic-tiny.json"
+     }
+    },
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "female",
+      "name": "Female",
+      "gender": "female"
+     },
+     {
+      "sid": 1,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "female",
+    "license": {
+     "name": "CC BY 4.0",
+     "holder": "Sulabh Katiyar (Indic Tiny TTS model) · recordings: IISc LIMMITS/SYSPIN · vocoder: Vocos (MIT)",
+     "url": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-english"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-3/indic-tiny-en.tar.bz2",
+    "sha256": "f4c51b50d0fbf94ae6dd43f4bc6a69d77d395b000b16f4cc3f01d3a98039cb3b",
+    "size": 86165943,
+    "format": "tar.bz2",
+    "root": "indic-tiny-en"
+   },
+   "installedSize": 91018262,
+   "summary": "English with an Indian accent, a female and a male voice; reads rupees, lakhs and Indian names well. Fast enough for any phone.",
+   "speedHint": 1.6
   }
  ]
 }

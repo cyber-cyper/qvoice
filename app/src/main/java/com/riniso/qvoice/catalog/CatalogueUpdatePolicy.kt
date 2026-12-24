@@ -47,8 +47,11 @@ internal object CatalogueUpdatePolicy {
                 continue // unrelated installed voices remain untouched
             }
             if (next.manifest.version < m.version) reject(Reason.INSTALLED_CONFLICT)
+            // The archive's hash says whether it is the same voice, not its address:
+            // voices installed before D-073 came from sherpa-onnx's release, the
+            // identical files now from QVoice's.
             if (next.manifest.version == m.version &&
-                (m.sourceSha256 != next.download.sha256 || m.sourceUrl != next.download.url ||
+                (m.sourceSha256 != next.download.sha256 ||
                  m.copy(sourceUrl = null, sourceSha256 = null) != next.manifest)) reject(Reason.INSTALLED_CONFLICT)
             compareIdentity(m, next.manifest)
         }

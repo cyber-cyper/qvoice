@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "_comment": "QVoice's description of Indic Tiny TTS Hindi (sulabhkatiyar/indic-tiny-tts-hindi, revision 0ec944736087f6815201c3efc6403e58b24ae091), converted from its config.json by tools/packs/make_indic_packs.py (the converter that reproduces the research-verified Tamil config). Read by the app (IndicTinyConfig); see docs/ARCHITECTURE.md D-063, D-068.",
+  "language_id": 1,
+  "symbols": " !\"'(),-.?ँंःअआइईउऊऋऍएऐऑओऔकखगघङचछजझञटठडढणतथदधनऩपफबभमयरऱलवशषसह़ािीुूृॄॅेैॉोौ्।–—‘’“”",
+  "speakers": [
+    {
+      "sid": 0,
+      "model_speaker": 2,
+      "length_scale": 1.0
+    },
+    {
+      "sid": 1,
+      "model_speaker": 3,
+      "length_scale": 1.0
+    }
+  ],
+  "style": 0,
+  "mel_channels": 100,
+  "cond_dim": 112,
+  "mel_mean": -1.73840439356988,
+  "mel_std": 2.352135264770519,
+  "n_fft": 1024,
+  "hop": 256,
+  "flow_steps": 4,
+  "noise_scale": 0.667,
+  "sentence_pause_ms": 150
+}

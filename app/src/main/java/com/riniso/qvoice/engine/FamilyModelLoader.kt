@@ -1,17 +1,21 @@
 package com.riniso.qvoice.engine
 
+import com.riniso.qvoice.engine.espeak.Espeak
+import com.riniso.qvoice.engine.espeak.EspeakModel
 import com.riniso.qvoice.engine.indic.IndicTinyModel
 import com.riniso.qvoice.voices.InstalledVoice
 import com.riniso.qvoice.voices.VoiceFamily
 
 /**
  * Picks the runtime for a voice's family: Indic Tiny voices run on ONNX
- * Runtime's Java API (D-062, D-063), every other family on sherpa-onnx. One
- * loader for [EngineHost], so both kinds share its lock, memory budget and
- * thread setting.
+ * Runtime's Java API (D-062, D-063), the Basic voices on QVoice's own eSpeak
+ * NG (D-070; it also tells an Indic Tiny voice how English words sound,
+ * D-071), every other family on sherpa-onnx. One loader for
+ * [EngineHost], so all kinds share its lock, memory budget and thread setting.
  */
 class FamilyModelLoader(
     private val sherpa: EngineHost.ModelLoader,
+    private val espeak: Espeak,
     private val threads: () -> Int,
 ) : EngineHost.ModelLoader {
 
@@ -21,7 +25,8 @@ class FamilyModelLoader(
 
     override fun load(voice: InstalledVoice, variant: String?): SpeechModel =
         when (voice.manifest.family) {
-            VoiceFamily.INDIC_TINY -> IndicTinyModel.load(voice, threads())
+            VoiceFamily.INDIC_TINY -> IndicTinyModel.load(voice, threads(), espeak::ipa)
+            VoiceFamily.ESPEAK -> EspeakModel.load(voice, espeak)
             else -> sherpa.load(voice, variant)
         }
 }

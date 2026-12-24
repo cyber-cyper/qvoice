@@ -31,7 +31,8 @@ import java.util.Locale
  * passed on, fallback reasons, detection of Android silently binding another
  * engine, the API 33 package lookup, UTM-tagged Play links, ScriptLanguage.
  */
-// 1.1.2 candidate (slice 26C): ordered requests and owned fallback.
+// 1.1.2 candidate (slice 26C): ordered requests and owned fallback; a watchdog
+// for engines that stop answering (slice 61).
 const val RINISO_SPEECH_VERSION = "1.1.2"
 
 /**
@@ -136,6 +137,9 @@ object QVoice {
  * - Optional: a voice gender, "fast start" for alarms (a fast voice, and a
  *   fallback when the first sound takes longer than [Request.startTimeoutMs]).
  * - One request at a time, including file renders; fallback keeps its queue position.
+ * - An engine that stops answering can't hold up the queue: after
+ *   [stallTimeoutMs], plus the time the text itself could need, the request
+ *   goes to the system engine (or ends with onError if that one is stuck).
  * - Callbacks arrive on the main thread.
  *
  * One instance per app (in its Application or DI graph) or per service; call
@@ -149,11 +153,25 @@ class RinisoSpeech(
     private val audioAttributes: AudioAttributes? = null,
     /** How long QVoice may take to start before a request goes to the system engine. */
     private val initTimeoutMs: Long = 4_000L,
+    /**
+     * How long an engine may stay silent beyond what the text explains, before
+     * its first sound and after it. A minute, because "no sound yet" can be
+     * harmless: a large voice still loading, or another app's text ahead in
+     * the same engine. Alarms use the much shorter [Request.startTimeoutMs].
+     */
+    private val stallTimeoutMs: Long = 60_000L,
 ) {
     private companion object {
         const val RETRY_AFTER_MS = 60_000L
         const val SYSTEM_INIT_TIMEOUT_MS = 15_000L
         const val QVOICE_HARD_INIT_TIMEOUT_MS = 30_000L
+
+        /**
+         * The longest a letter should take at normal speed: about 65 ms of
+         * speech, made at a quarter of real time (QVoice's Kokoro on a 2020
+         * mid-range phone).
+         */
+        const val MS_PER_LETTER = 300L
     }
 
     private val app = context.applicationContext
@@ -327,6 +345,20 @@ class RinisoSpeech(
             }
         }
 
+        /**
+         * Gives up on a started engine that stopped answering. QVoice then
+         * rests for [RETRY_AFTER_MS], so the requests behind this one don't
+         * each wait for the watchdog. The system engine has nothing to fall
+         * back to: it is only disconnected, and the next request tries afresh.
+         */
+        fun abandon() {
+            shutdown()
+            if (kind != SpeechRouting.Engine.QVOICE) return
+            failed = true
+            failure = FallbackReason.QVOICE_STALLED
+            failedAt = SystemClock.elapsedRealtime()
+        }
+
         fun shutdown() {
             ++epoch // invalidate queued init callbacks and any old timer
             cancelTimers()
@@ -349,6 +381,7 @@ class RinisoSpeech(
         var key: String? = null
         var started = false
         var timer: Runnable? = null
+        var watchdog: Runnable? = null
         var staging: File? = null
     }
     private val queue = ArrayDeque<Request>()
@@ -506,6 +539,8 @@ class RinisoSpeech(
     private fun clearAttempt(work: Work, deleteStaging: Boolean = true) {
         work.timer?.let { main.removeCallbacks(it) }
         work.timer = null
+        work.watchdog?.let { main.removeCallbacks(it) }
+        work.watchdog = null
         work.key = null
         work.started = false
         if (deleteStaging) discardStaging(work)
@@ -523,8 +558,11 @@ class RinisoSpeech(
         work.key = key
         val result = if (file != null) tts.synthesizeToFile(request.text, Bundle(), checkNotNull(work.staging), key)
             else tts.speak(request.text, TextToSpeech.QUEUE_ADD, Bundle(), key)
-        if (result != TextToSpeech.SUCCESS) failWork(work, FallbackReason.QVOICE_REFUSED)
-        else if (engine === qvoice && file == null) {
+        if (result != TextToSpeech.SUCCESS) return failWork(work, FallbackReason.QVOICE_REFUSED)
+        // Before the first sound only the fixed wait counts for speech; a file
+        // may be reported as started only when it is done, so its text counts too.
+        watch(work, key, if (file != null) needed(request, 0) else 0L)
+        if (engine === qvoice && file == null) {
             request.startTimeoutMs?.let { ms ->
                 work.timer = Runnable {
                     if (active === work && work.key == key && !work.started) failWork(work, FallbackReason.QVOICE_NO_SOUND_IN_TIME, stopEngine = true)
@@ -533,13 +571,42 @@ class RinisoSpeech(
         }
     }
 
+    /** (Re)starts the watchdog of the attempt [key]: [stallTimeoutMs] on top of [expectedMs]. */
+    private fun watch(work: Work, key: String, expectedMs: Long) {
+        work.watchdog?.let { main.removeCallbacks(it) }
+        work.watchdog = Runnable {
+            if (active !== work || work.key != key) return@Runnable
+            val engine = work.engine
+            android.util.Log.w("RinisoSpeech", "${engine?.kind} stopped answering")
+            // Its callbacks are no longer ours before anything else can happen.
+            work.key = null
+            engine?.let { stopSafely(it); it.abandon() }
+            failWork(work, FallbackReason.QVOICE_STALLED)
+        }.also { main.postDelayed(it, stallTimeoutMs.coerceAtLeast(0L) + expectedMs) }
+    }
+
+    /**
+     * The time [request]'s text from character [from] on could need, on the
+     * slowest voice. A digit or a Chinese, Japanese or Korean character is a
+     * word of its own, about four letters long.
+     */
+    private fun needed(request: Request, from: Int): Long {
+        var letters = 0L
+        for (i in from.coerceIn(0, request.text.length) until request.text.length) {
+            letters += if (request.text[i].isDigit() || request.text[i] >= '\u2E80') 4 else 1
+        }
+        return (letters * MS_PER_LETTER / request.rate.coerceIn(0.1f, 1f)).toLong()
+    }
+
     private fun failWork(work: Work, reason: FallbackReason, stopEngine: Boolean = false) {
         if (active !== work) return
         val engine = work.engine
         clearAttempt(work, deleteStaging = false)
-        val stopped = !stopEngine || engine == null || stopSafely(engine)
+        // If it can't be stopped, stopSafely disconnects it instead; the system
+        // engine still speaks: overlapping is better than a silent alarm.
+        if (stopEngine && engine != null) stopSafely(engine)
         discardStaging(work)
-        if (engine === qvoice && stopped) {
+        if (engine === qvoice) {
             notifyClient { work.request.callback?.onFallback(work.request.id, reason) }
             if (active === work) route(work, system)
         } else finish(work, false)
@@ -626,6 +693,7 @@ class RinisoSpeech(
                 work.started = true
                 work.timer?.let { main.removeCallbacks(it) }
                 work.timer = null
+                watch(work, utteranceId, needed(work.request, 0))
                 val engine = work.engine ?: return@post
                 notifyClient { work.request.callback?.onStart(work.request.id, engine.kind) }
             }
@@ -633,6 +701,8 @@ class RinisoSpeech(
         override fun onRangeStart(utteranceId: String, start: Int, end: Int, frame: Int) {
             main.post {
                 val work = owned(utteranceId) ?: return@post
+                // It is alive: from here only the rest of the text counts.
+                watch(work, utteranceId, needed(work.request, start))
                 val engine = work.engine ?: return@post
                 notifyClient { work.request.callback?.onRange(work.request.id, start, end, engine.kind) }
             }

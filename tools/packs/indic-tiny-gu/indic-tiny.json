@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "_comment": "QVoice's description of Indic Tiny TTS Gujarati (sulabhkatiyar/indic-tiny-tts-gujarati, revision 95992eb98bdf0c1c173752f26783410747a9e724), converted from its config.json by tools/packs/make_indic_packs.py (the converter that reproduces the research-verified Tamil config). Read by the app (IndicTinyConfig); see docs/ARCHITECTURE.md D-063, D-068.",
+  "language_id": 10,
+  "symbols": " !\"',-.:;?ઁંઃઅઆઇઈઉઊઋઍએઐઑઓઔકખગઘઙચછજઝઞટઠડઢણતથદધનપફબભમયરલળવશષસહ઼ઽાિીુૂૃૄૅેૈૉોૌ્ૠ–—‘’",
+  "speakers": [
+    {
+      "sid": 0,
+      "model_speaker": 20,
+      "length_scale": 1.0304
+    },
+    {
+      "sid": 1,
+      "model_speaker": 21,
+      "length_scale": 0.999
+    }
+  ],
+  "style": 0,
+  "mel_channels": 100,
+  "cond_dim": 112,
+  "mel_mean": -2.047576057567454,
+  "mel_std": 2.3254008603855367,
+  "n_fft": 1024,
+  "hop": 256,
+  "flow_steps": 4,
+  "noise_scale": 0.667,
+  "sentence_pause_ms": 150
+}

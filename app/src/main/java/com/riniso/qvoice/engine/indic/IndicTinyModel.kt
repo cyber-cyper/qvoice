@@ -16,7 +16,7 @@ import java.util.Random
 /**
  * An Indic Tiny voice (D-063): three ONNX graphs run with ONNX Runtime's Java
  * API (D-062), the pipeline in [IndicTinySynthesis], text through
- * [IndicText]. Loaded and released by EngineHost like every other model, so
+ * [IndicText] (or [EnglishText] for Indian English). Loaded and released by EngineHost like every other model, so
  * the engine lock, the memory budget and the thread setting apply unchanged.
  *
  * Differences from the research adapter it comes from, on purpose:
@@ -33,6 +33,12 @@ class IndicTinyModel private constructor(
     private val decoder: OrtSession,
     private val vocoder: OrtSession,
     private val config: IndicTinyConfig,
+    /** The pack's own language rules, fixed at load (D-068); null: numbers are left out. */
+    private val rules: IndicText.Rules?,
+    /** Says the English words in the text (D-071); null: they are skipped. */
+    private val english: EnglishWords?,
+    /** The Indian English voice: its text goes through [EnglishText] (D-072). */
+    private val latin: Boolean,
     override val sampleRate: Int,
     override val numSpeakers: Int,
     override val threads: Int,
@@ -46,7 +52,8 @@ class IndicTinyModel private constructor(
 
     override fun generateWithRanges(text: String, sid: Int, speed: Float, language: String?, opening: Boolean,
                                     onChunk: (SpeechAudioChunk) -> Boolean) {
-        val rules = IndicText.rulesFor(language ?: "ta")
+        // [rules] is the pack's language, not the request's: a Hindi pack asked
+        // for "hi" or for nothing reads Hindi either way.
         // A fresh but fixed seed per request: the same text sounds the same
         // every time (the flow starts from noise).
         val random = Random(SEED)
@@ -54,7 +61,7 @@ class IndicTinyModel private constructor(
         else TextChunker.groupWithRanges(text, TextChunker.STREAMING_MAX_CHARS)
         var first = true
         for (chunk in chunks) {
-            val prepared = IndicText.prepare(chunk.text, config, rules)
+            val prepared = if (latin) EnglishText.prepare(chunk.text, config.alphabet) else IndicText.prepare(chunk.text, config, rules, english)
             for (piece in IndicText.pieces(prepared, MAX_PIECE_CHARS)) {
                 val pcm = IndicTinySynthesis.synthesize(piece, sid, speed, config, this, random)
                 if (pcm.isEmpty()) continue
@@ -149,7 +156,7 @@ class IndicTinyModel private constructor(
          * [EngineLoadException], which the service reports as a failed
          * request instead of crashing.
          */
-        fun load(voice: InstalledVoice, threads: Int): IndicTinyModel {
+        fun load(voice: InstalledVoice, threads: Int, pronouncer: EnglishPronouncer? = null): IndicTinyModel {
             val m = voice.manifest
             val dir = voice.dir
             fun file(name: String?, role: String): String {
@@ -173,7 +180,9 @@ class IndicTinyModel private constructor(
                     for (path in listOf(file(m.files.extra[ROLE_TEXT_ENCODER], "text encoder"), file(m.files.model, "flow decoder"), file(m.files.vocoder, "vocoder"))) {
                         opened += env.createSession(path, opts)
                     }
-                    return IndicTinyModel(env, opened[0], opened[1], opened[2], config, m.sampleRate, m.speakers.size.coerceAtLeast(1), threads)
+                    val rules = IndicText.rulesFor(m.languages.firstOrNull(), config.alphabet)
+                    val english = EnglishWords.create(m.languages.firstOrNull(), pronouncer)
+                    return IndicTinyModel(env, opened[0], opened[1], opened[2], config, rules, english, m.languages.firstOrNull()?.startsWith("en") == true, m.sampleRate, m.speakers.size.coerceAtLeast(1), threads)
                 }
             } catch (t: Throwable) {
                 opened.forEach { runCatching { it.close() } }

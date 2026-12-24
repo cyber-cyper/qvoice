@@ -1,10 +1,14 @@
 package com.riniso.qvoice.download
 
+import android.util.Log
 import com.riniso.qvoice.catalog.Catalog
 import com.riniso.qvoice.catalog.CatalogEntry
 import com.riniso.qvoice.catalog.CatalogueRefreshCoordinator
+import com.riniso.qvoice.catalog.isBasic
 import com.riniso.qvoice.engine.EngineHost
 import com.riniso.qvoice.voices.ArchiveInstaller
+import com.riniso.qvoice.voices.BasicVoiceInstaller
+import com.riniso.qvoice.voices.BasicVoices
 import com.riniso.qvoice.voices.InstalledVoice
 import com.riniso.qvoice.voices.QVoicePaths
 import com.riniso.qvoice.voices.VoiceManifest
@@ -67,6 +71,7 @@ class VoiceLibrary(
     private val downloads: Downloads,
     private val prefs: LibraryPrefs,
     private val installer: ArchiveInstaller,
+    private val basicInstaller: BasicVoiceInstaller,
     private val engine: EngineHost,
     private val paths: QVoicePaths,
     private val scheduleInstall: (String, Long) -> Boolean,
@@ -111,6 +116,7 @@ class VoiceLibrary(
         val entry = catalog().find(voiceId) ?: return@synchronized Problem.GONE
         // The user may have confirmed a different size, archive or licence in an old dialog.
         if (expectedEntry != null && entry != expectedEntry) return@synchronized fail(voiceId, Problem.CATALOGUE_CHANGED)
+        if (entry.isBasic) return@synchronized addBasic(entry)
         if (downloads.folder() == null) return@synchronized fail(voiceId, Problem.NO_STORAGE)
         if (!hasSpaceFor(entry)) return@synchronized fail(voiceId, Problem.NO_SPACE)
         // Each attempt owns its own file, even if removing an old Android row failed.
@@ -125,6 +131,24 @@ class VoiceLibrary(
         statuses = statuses + (voiceId to DownloadProgress(DownloadPhase.QUEUED, 0, entry.download.size, 0))
         publish()
         null
+    }
+
+    /**
+     * A Basic voice (D-070) is added on the spot: its folder is written and
+     * the voice store refreshed, so the TTS service offers it at once. No
+     * download, so no download id, no install job, nothing to cancel.
+     */
+    private fun addBasic(entry: CatalogEntry): Problem? {
+        val language = BasicVoices.find(entry.id) ?: return fail(entry.id, Problem.GONE)
+        try {
+            basicInstaller.install(language)
+        } catch (_: IOException) {
+            return fail(entry.id, Problem.INSTALL)
+        }
+        prefs.setProblem(entry.id, null)
+        store.refresh()
+        publish()
+        return null
     }
 
     /** Stops only the attempt shown by the caller, never a replacement or active install. */
@@ -218,6 +242,9 @@ class VoiceLibrary(
                 when {
                     progress == null -> clearAttempt(voiceId, id, null)
                     progress.phase == DownloadPhase.FAILED -> {
+                        // The reason is DownloadManager's ERROR_* code or the HTTP
+                        // status: logged, because the message shown is only a summary.
+                        Log.w(TAG, "download of $voiceId failed, DownloadManager reason ${progress.reason}")
                         clearAttempt(voiceId, id, DownloadStates.problemOf(progress.reason))
                         runCatching { downloads.remove(id) }
                     }
@@ -457,3 +484,5 @@ class VoiceLibrary(
         return problem
     }
 }
+
+private const val TAG = "QVoice.Library"

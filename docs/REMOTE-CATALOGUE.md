@@ -104,8 +104,8 @@ Display strings reject controls and format chars, leading/trailing whitespace.
 This deliberately excludes some legitimate filenames/locale spellings and
 format characters; any expansion requires explicit review and regression tests.
 
-Download URL must exactly match the existing sherpa-onnx GitHub tts-models
-release URL for the pack ID; HTTPS metadata link only to github.com or
+Download URL must exactly match one of QVoice's own releases (`voices-<n>`,
+D-069; since D-073 no other origin) for the pack ID; HTTPS metadata link only to github.com or
 huggingface.co, no userinfo, explicit port, query, fragment, escaped or dot
 segments. **This is an initial URL policy, not TLS certificate pinning or
 redirect validation**. Existing model archive hash and extraction checks

@@ -1,5 +1,6 @@
 package com.riniso.qvoice.catalog
 
+import com.riniso.qvoice.voices.VoiceFamily
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
@@ -29,8 +30,10 @@ class RemoteCatalogueSchemaTest {
     }
     @Test fun bundledCatalogueIsValidCandidate() {
         val c = parse()
-        assertEquals(2, c.version)
-        assertEquals(7, c.entries.size)
+        assertEquals(8, c.version)
+        assertEquals(24, c.entries.size)
+        // The twelve Indian voices from QVoice's own releases pass the strict schema too.
+        assertEquals(12, c.entries.count { it.manifest.family == VoiceFamily.INDIC_TINY })
         assertEquals("openrail-m", c.entries[1].acceptance)
         assertEquals("af_heart", c.entries[0].manifest.defaultSpeakerKey)
         assertEquals(31, c.entries[1].manifest.languages.size)
@@ -70,10 +73,21 @@ class RemoteCatalogueSchemaTest {
         reject(change("\"size\": ${kokoro.size}", "\"size\": 2147483649"))
     }
     @Test fun rejectsInvalidDownloadOriginAndPath() {
-        val old = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-multi-lang-v1_0.tar.bz2"
+        val old = "https://github.com/cyber-cyper/qvoice/releases/download/voices-4/kokoro-multi-lang-v1_0.tar.bz2"
         for (url in listOf(old.replace("https", "http"), old.replace("github.com", "github.com.evil.test"),
             old.replace("github.com", "github.com@evil.test"), "$old?track=1", "$old#fragment", old.replace("kokoro", "other"),
             old.replace("github.com", "github.com:443"))) reject(change(old, url))
+    }
+    @Test fun acceptsQVoicesOwnVoiceReleasesOnly() {
+        // D-069: voices-1, voices-2, ... of cyber-cyper/qvoice, nothing else there.
+        val old = "https://github.com/cyber-cyper/qvoice/releases/download/voices-4/kokoro-multi-lang-v1_0.tar.bz2"
+        val own = "https://github.com/cyber-cyper/qvoice/releases/download/voices-1/kokoro-multi-lang-v1_0.tar.bz2"
+        RemoteCatalogueSchema.parseUntrusted(change(old, own).toByteArray())
+        for (url in listOf(own.replace("voices-1", "voices-0"), own.replace("voices-1", "voices-01"),
+            own.replace("voices-1", "gpl-sources-1.13.8"), own.replace("voices-1/", "voices-1/x/"),
+            own.replace("cyber-cyper/qvoice", "cyber-cyper/other"), own.replace("voices-1", "Voices-1"),
+            // D-073: the original the copies were made from is no longer a download source.
+            "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-multi-lang-v1_0.tar.bz2")) reject(change(old, url))
     }
     @Test fun rejectsInvalidDigestAndArchiveRoot() {
         val old = kokoro.sha256

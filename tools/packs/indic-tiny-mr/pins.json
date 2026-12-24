@@ -1,0 +1,18 @@
+{
+  "repo": "sulabhkatiyar/indic-tiny-tts-marathi",
+  "revision": "350f922dbd6b0b6d4f54cbc26e804ce7f24bca6d",
+  "files": {
+    "onnx/text_encoder.onnx": "32d26cf216f744cb23e8899d1aae9250a54fbff6e5a6e1a7a2cac0e6b5cfd8e3",
+    "onnx/flow_decoder.onnx": "a3c746cb8560955d478bef28b059ec25f719cffc72bc6eea014c2f42a356c806",
+    "onnx/vocoder.onnx": "44d36238a761750447038895ab194e2378f6f4ba2c2d089a4766fa52810ef353",
+    "LICENSE.md": "c12dbf715f3a9ed9b4bc6c9c6e4a5081791bbcbb8ec5b8fb4c71db7f4d94f3fc"
+  },
+  "voices": {
+    "female": "mr_F",
+    "male": "mr_lim_M"
+  },
+  "sources": [
+    "AI4Bharat Rasa (CC BY 4.0)",
+    "IISc LIMMITS/SYSPIN (CC BY 4.0)"
+  ]
+}

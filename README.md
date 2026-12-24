@@ -25,6 +25,10 @@ aloud" for text selected, shared (text or .txt files) or copied in any app,
 which keeps reading with the screen off (lock screen and headset controls,
 sleep timer), sentence by sentence, and picks up where it stopped, even after
 a restart; a Quick Settings tile for copied text; voice search and previews.
+The 1.2.0 work in progress (branch `l1-indic-languages`, CHANGELOG.md) adds
+pronunciation fixes, Save as audio, ten Indian voices from QVoice's own
+release (Preview), Kazakh, Catalan and Icelandic voices, a language picker,
+and Basic voices (eSpeak NG, added per language) for about 75 more languages.
 How each was chosen and checked: [docs/CATALOGUE.md](docs/CATALOGUE.md). The Play
 Store kit (icon, feature graphic, listing text, privacy policy page, release
 guide) is in [store/](store/LISTING.md).
@@ -63,7 +67,10 @@ with a clear message if a file is missing, truncated or obsolete.
 ## Build
 
 Requirements: Android Studio Panda 4 or newer (AGP 9.2 support), JDK 17+,
-Android SDK 36, and Gradle **9.4.1**. Only the wrapper's properties file is
+Android SDK 36, and Gradle **9.4.1**. The NDK (28.2.13676358) and CMake
+(3.22.1) build the eSpeak NG library for the Basic voices
+(`app/src/main/cpp`); Gradle installs both into the SDK on the first build
+if they are missing (about 1 GB, once). Only the wrapper's properties file is
 included (`gradle/wrapper/gradle-wrapper.properties`, pinned to 9.4.1): Android
 Studio reads it — without it Studio creates one with an older Gradle that
 AGP 9.2 rejects. Command-line builds use the standalone Gradle below.

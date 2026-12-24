@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "indic-tiny-kn",
+  "family": "indic_tiny",
+  "name": "Kannada (Indic Tiny)",
+  "version": 1,
+  "sampleRate": 24000,
+  "languages": [
+    "kn-IN"
+  ],
+  "quality": "normal",
+  "espeakData": "none",
+  "files": {
+    "model": "flow_decoder.onnx",
+    "vocoder": "vocoder.onnx",
+    "extra": {
+      "text_encoder": "text_encoder.onnx",
+      "config": "indic-tiny.json"
+    }
+  },
+  "speakers": [
+    {
+      "sid": 0,
+      "key": "female",
+      "name": "Female",
+      "gender": "female"
+    },
+    {
+      "sid": 1,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+    }
+  ],
+  "defaultSpeaker": "female",
+  "license": {
+    "name": "CC BY 4.0",
+    "holder": "Sulabh Katiyar (Indic Tiny TTS model) · recordings: AI4Bharat Rasa and IISc LIMMITS/SYSPIN · vocoder: Vocos (MIT)",
+    "url": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-kannada"
+  },
+  "source": {
+    "url": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-kannada/tree/94eeabb26d06168ea4c9a0e5fe0b0cefa7a65bfa"
+  }
+}

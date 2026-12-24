@@ -25,6 +25,27 @@
     <string name="home_quick_title">Read from anywhere</string>
     <string name="home_quick_body">Add the QVoice tile in Quick Settings, or long-press the QVoice app icon to read copied text. You confirm before QVoice reads the clipboard.</string>
     <string name="home_quick_help">See setup instructions in Help</string>
+    <string name="pron_card_title">Fix how a word is said</string>
+    <string name="pron_card_body">Teach QVoice names, places and short forms once. The fix works in every app that reads with QVoice, TalkBack too.</string>
+    <string name="pron_card_open">Open Pronunciation</string>
+    <string name="pron_title">Pronunciation</string>
+    <string name="pron_intro">Type a word as it is written and how it should sound. QVoice says it that way in every app. Your list stays on this phone.</string>
+    <string name="pron_add_title">Add a correction</string>
+    <string name="pron_word">Word as written</string>
+    <string name="pron_say_as">Say it as</string>
+    <string name="pron_say_as_hint">Spell it the way it sounds, for example \"Nith-in\" or \"Ess Bee Eye\"</string>
+    <string name="pron_language">Use for</string>
+    <string name="pron_all_languages">All languages</string>
+    <string name="pron_match_case">Only when the capital letters match</string>
+    <string name="pron_match_case_short">Capitals must match</string>
+    <string name="pron_listen">Listen</string>
+    <string name="pron_save">Save</string>
+    <string name="pron_error">Could not save. Keep the word under 100 letters and the sound under 200. The list holds up to 500 corrections.</string>
+    <string name="pron_saved_title">Your corrections</string>
+    <string name="pron_empty">No corrections yet.</string>
+    <string name="pron_entry">%1$s → %2$s</string>
+    <string name="pron_listen_entry">Listen to %1$s</string>
+    <string name="pron_delete_entry">Delete %1$s</string>
 
     <!-- Home: try it -->
     <string name="try_title">Try it</string>
@@ -71,6 +92,13 @@
     <string name="library_filter_fast_detail">Includes measured or estimated fast packs; packs without a speed estimate are hidden.</string>
     <string name="library_filter_languages">All languages</string>
     <string name="library_clear_filters">Clear filters</string>
+    <string name="library_language_title">Language</string>
+    <string name="pack_preview">Preview: native speakers are still checking this voice. If a word sounds wrong, please tell us with About › Send feedback.</string>
+    <string name="library_language_search">Search languages</string>
+    <string name="library_language_any">Any language</string>
+    <string name="library_language_suggested">Suggested</string>
+    <string name="library_language_all">All languages</string>
+    <string name="library_language_none">No language matches. Try its name in English or in its own script.</string>
     <string name="library_discovery_count">Showing %1$d of %2$d packs</string>
     <string name="library_discovery_empty">No packs match. Clear filters to see all voices and downloads.</string>
     <string name="library_sort_label">Sort: %1$s</string>
@@ -96,12 +124,22 @@
     <string name="pack_installed">Installed</string>
     <string name="pack_update_available">Update available</string>
     <string name="action_download">Download</string>
+    <!-- A Basic voice (eSpeak NG) is added on the spot, nothing is downloaded. -->
+    <string name="action_add_basic">Add</string>
+    <string name="pack_basic_no_download">Nothing to download</string>
+    <!-- Under the voice list: Basic voices (eSpeak NG) not yet added, which the full list leaves out. -->
+    <plurals name="library_basic_hint">
+        <item quantity="one">A Basic voice for %d more language: robotic, but nothing to download. Pick the language above to add it.</item>
+        <item quantity="other">Basic voices for %d more languages: robotic, but nothing to download. Pick a language above to add one.</item>
+    </plurals>
     <string name="action_update">Update</string>
     <string name="action_delete">Delete</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_retry">Try again</string>
     <string name="action_dismiss">Dismiss</string>
     <string name="action_licence">Licence: %1$s</string>
+    <!-- Licence dialog, first line: who made the voice and its recordings (CC BY asks for this credit). -->
+    <string name="licence_credit">Credit: %1$s</string>
     <string name="state_queued">Waiting to start…</string>
     <string name="state_downloading">%1$s of %2$s</string>
     <string name="state_waiting_network">Waiting for a connection…</string>
@@ -118,6 +156,7 @@
     <string name="problem_no_storage">Your phone\'s shared storage isn\'t available right now, so the voice can\'t be downloaded.</string>
     <string name="problem_checksum">The downloaded file was damaged or has changed. Try again.</string>
     <string name="problem_install">The voice couldn\'t be installed or removed. Try again.</string>
+    <string name="problem_download_service">Android\'s download service couldn\'t start this download. If this copy of QVoice is a dual app or in Secure Folder, open QVoice from your main profile instead. Otherwise, restart the phone and try again.</string>
     <string name="download_notification_description">QVoice voice download</string>
 
     <!-- Voice library: each voice's speed on this phone (measured, or expected before download) -->
@@ -188,11 +227,15 @@
     <string name="help_q_talkback">Which voice is best with TalkBack?</string>
     <string name="help_a_talkback">Test a fast voice before changing your screen reader engine. Keep a working alternative available. Try the built-in voice, or the Piper voices (LJ, Kristin, Norman, John, Cori). Kokoro and Supertonic sound more natural but can take a moment to start on mid-range phones; QVoice shows each voice\'s speed on your phone.</string>
     <string name="help_q_language">QVoice doesn\'t read my language</string>
-    <string name="help_a_language">QVoice speaks the languages of the voices on your phone. In Voices, Supertonic adds 31 languages and Kokoro 8, Hindi among them. For a language QVoice has no voice for yet, keep another engine as the phone\'s preferred engine.</string>
+    <string name="help_a_language">QVoice speaks the languages of the voices on your phone. In Voices, Supertonic adds 31 languages and Kokoro 8, Hindi among them, and voices made for Indian languages speak Tamil, Hindi, Bengali, Marathi, Telugu, Gujarati, Kannada, Odia, Malayalam, Punjabi and Assamese, and English with an Indian accent. Most other languages have a Basic voice: pick the language in Voices and tap Add. It sounds robotic, but needs no download and works at once in every app. For a language QVoice has no voice for, keep another engine as the phone\'s preferred engine.</string>
     <string name="help_q_private">Does my text leave my phone?</string>
     <string name="help_a_private">No. Everything QVoice says is made on your phone, and QVoice collects no data. The reader keeps only the last text you opened, on this phone, so you can continue later.</string>
     <string name="help_q_clipboard">Why does Android say QVoice pasted from the clipboard?</string>
     <string name="help_a_clipboard">Android shows that whenever an app reads the clipboard. QVoice reads it only when you tap Paste in the reader or confirm Read copied text.</string>
+    <string name="help_q_pronunciation">QVoice says a name or word wrong. How do I fix it?</string>
+    <string name="help_a_pronunciation">Open Pronunciation, type the word as it is written and how it should sound, tap Listen to check, then Save. The fix applies to whole words in every app that reads with QVoice. Choose a language if the fix should only apply in that language.</string>
+    <string name="help_q_save_audio">Can I save the text as an audio file?</string>
+    <string name="help_a_save_audio">Yes. In the reader, open the menu (⋮) and choose Save as audio, then pick a folder. QVoice makes one M4A file of the whole text, with your voices, speed and pronunciation fixes. Keep QVoice open until it finishes; then you can share the file from the same screen.</string>
     <string name="help_q_storage">How do I free up storage?</string>
     <string name="help_a_storage">Delete voices you don\'t use: Voices › the voice › Delete. The built-in voice is part of the app.</string>
     <string name="help_more_title">Still stuck?</string>
@@ -231,6 +274,20 @@
     <string name="reader_next">Next sentence</string>
     <string name="reader_speed_menu">Reading speed</string>
     <string name="reader_new_text">Read something else</string>
+    <string name="reader_save_audio">Save as audio</string>
+    <string name="export_default_name">QVoice audio</string>
+    <string name="export_running_title">Saving audio</string>
+    <string name="export_running_progress">Paragraph %1$d of %2$d</string>
+    <string name="export_keep_open">Keep QVoice open until it finishes. The screen stays on meanwhile.</string>
+    <string name="export_cancel">Cancel</string>
+    <string name="export_done_title">Audio saved</string>
+    <string name="export_share">Share</string>
+    <string name="export_close">Close</string>
+    <string name="export_failed_title">Couldn\'t save the audio</string>
+    <string name="export_failed_no_voice">No voice on this phone reads this text\'s language. Download one in Voices, then try again.</string>
+    <string name="export_failed_engine">QVoice stopped while making the audio. Try again; if it happens again, try a shorter text.</string>
+    <string name="export_failed_encoder">This phone couldn\'t make the audio file. Check that there is free storage, then try again.</string>
+    <string name="export_failed_target">The file couldn\'t be written in the place you chose. Try again and pick another folder.</string>
     <string name="action_back_to_previous_text">Back to the previous text</string>
     <string name="reader_menu">More options</string>
     <string name="reader_text_size">Text size</string>
@@ -288,6 +345,18 @@
     <string name="reader_voice_note">Used for %1$s by every app that reads aloud; you can also change it on Home.</string>
     <string name="reader_voice_none">No installed voice reads this paragraph\'s writing.</string>
 
+    <plurals name="export_minutes_left">
+        <item quantity="one">about %d minute left</item>
+        <item quantity="other">about %d minutes left</item>
+    </plurals>
+    <plurals name="export_skipped">
+        <item quantity="one">%d paragraph was left out: no voice on this phone reads its language.</item>
+        <item quantity="other">%d paragraphs were left out: no voice on this phone reads their language.</item>
+    </plurals>
+    <plurals name="library_language_packs">
+        <item quantity="one">%d voice pack</item>
+        <item quantity="other">%d voice packs</item>
+    </plurals>
     <plurals name="pack_voice_count">
         <item quantity="one">%1$d voice</item>
         <item quantity="other">%1$d voices</item>

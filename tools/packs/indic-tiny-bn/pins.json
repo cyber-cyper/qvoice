@@ -1,0 +1,17 @@
+{
+  "repo": "sulabhkatiyar/indic-tiny-tts-bengali",
+  "revision": "7e1ca2947179f676e964de3dc9ff484c6948f71a",
+  "files": {
+    "onnx/text_encoder.onnx": "d045dfbf357db187f92cb8c231610f0d5e04134f3a5202dfc540e093405f20f6",
+    "onnx/flow_decoder.onnx": "1e29b324d5ee35945b22932184f8e44ab4de8bd656e2528749602ac071e505cf",
+    "onnx/vocoder.onnx": "44d36238a761750447038895ab194e2378f6f4ba2c2d089a4766fa52810ef353",
+    "LICENSE.md": "94b654fc4c2e98f36ed4dfa18c92c03be3aa3dd201d21485303e937cfcdcd195"
+  },
+  "voices": {
+    "female": "bn_F",
+    "male": "bn_M"
+  },
+  "sources": [
+    "AI4Bharat Rasa (CC BY 4.0)"
+  ]
+}

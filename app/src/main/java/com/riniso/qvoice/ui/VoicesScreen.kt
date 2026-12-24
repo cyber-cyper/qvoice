@@ -3,6 +3,9 @@ package com.riniso.qvoice.ui
 import android.content.Context
 import android.text.format.Formatter
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material3.RadioButton
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -68,7 +71,9 @@ import com.riniso.qvoice.engine.SpeedTier
 import com.riniso.qvoice.service.SpeechStats
 import com.riniso.qvoice.service.TtsLocales
 import com.riniso.qvoice.voices.ArchiveInstaller
+import com.riniso.qvoice.voices.VoiceFamily
 import com.riniso.qvoice.voices.VoiceManifest
+import com.riniso.qvoice.voices.VoiceRelease
 import java.util.Locale
 
 /**
@@ -118,10 +123,15 @@ fun VoicesScreen(
                     manifest.speakers.flatMap { listOf(it.displayName, it.key) },
                 installed = item.installed != null, downloadBytes = item.entry?.download?.size,
                 speed = speeds[item.id]?.factor,
+                basic = manifest.family == VoiceFamily.ESPEAK,
             )
         }
     }
-    val languages = remember(entries, locale) { VoiceDiscovery.languages(entries, locale) }
+    // Basic voices not yet added stay out of the unfiltered list (VoiceDiscovery.select);
+    // the list says how many there are instead, and doesn't count them as hidden by filters.
+    val hiddenBasic = remember(entries, query, language) {
+        if (language == null && query.isBlank()) entries.count { it.basic && !it.installed } else 0
+    }
     val visibleIds = remember(entries, query, language, status, fastOnly, sort, locale) {
         VoiceDiscovery.select(entries, query, language, status, fastOnly, sort, locale, SpeedEstimate.FAST_AT).map { it.id }
     }
@@ -189,9 +199,9 @@ fun VoicesScreen(
                         query = query, onQuery = { query = it.take(VoiceDiscovery.MAX_QUERY) },
                         status = status, onStatus = { status = it }, fastOnly = fastOnly,
                         onFastOnly = { fastOnly = it }, sort = sort, onSort = { sort = it },
-                        language = localLanguage, languages = languages, locale = locale,
+                        language = localLanguage, entries = entries, locale = locale,
                         onLanguage = { localLanguage = it }, externalLanguage = languageFilter != null,
-                        count = visible.size, total = items.size, onClear = clearFilters,
+                        count = visible.size, total = items.size - hiddenBasic, onClear = clearFilters,
                     )
                 }
                 if (visible.isEmpty() && items.isNotEmpty()) {
@@ -216,6 +226,15 @@ fun VoicesScreen(
                 if (available.isNotEmpty()) {
                     item { SectionTitle(stringResource(R.string.library_available_title)) }
                     items(available, key = { it.id }) { item -> PackCard(item, speeds[item.id], vm, onPreview = { previewPackId = item.id }) }
+                }
+                if (hiddenBasic > 0 && status != VoiceDiscovery.Status.INSTALLED) {
+                    item {
+                        Text(
+                            pluralStringResource(R.plurals.library_basic_hint, hiddenBasic, hiddenBasic),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
         }
@@ -256,7 +275,7 @@ private fun DiscoveryControls(
     status: VoiceDiscovery.Status, onStatus: (VoiceDiscovery.Status) -> Unit,
     fastOnly: Boolean, onFastOnly: (Boolean) -> Unit,
     sort: VoiceDiscovery.Sort, onSort: (VoiceDiscovery.Sort) -> Unit,
-    language: String?, languages: List<String>, locale: Locale, onLanguage: (String?) -> Unit,
+    language: String?, entries: List<VoiceDiscovery.Entry>, locale: Locale, onLanguage: (String?) -> Unit,
     externalLanguage: Boolean, count: Int, total: Int, onClear: () -> Unit,
 ) {
     var choosingLanguage by remember { mutableStateOf(false) }
@@ -296,19 +315,10 @@ private fun DiscoveryControls(
         if (fastOnly) Text(stringResource(R.string.library_filter_fast_detail), style = MaterialTheme.typography.bodySmall)
     }
     if (choosingLanguage && !externalLanguage) {
-        AlertDialog(
-            onDismissRequest = { choosingLanguage = false },
-            title = { Text(stringResource(R.string.library_filter_languages)) },
-            text = {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
-                    (listOf<String?>(null) + languages).forEach { option ->
-                        FilterChip(selected = language == option,
-                            onClick = { onLanguage(option); choosingLanguage = false },
-                            label = { Text(option?.let { VoiceDiscovery.languageLabel(it, locale) } ?: stringResource(R.string.library_filter_languages)) })
-                    }
-                }
-            },
-            confirmButton = { TextButton(onClick = { choosingLanguage = false }) { Text(stringResource(R.string.action_cancel)) } },
+        LanguagePicker(
+            entries = entries, selected = language, locale = locale,
+            onPick = { onLanguage(it); choosingLanguage = false },
+            onDismiss = { choosingLanguage = false },
         )
     }
     if (choosingSort) {
@@ -349,13 +359,22 @@ private fun PackCard(item: PackItem, speed: SpeedEstimate?, vm: VoicesViewModel,
     ElevatedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(m.displayName, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+            // New voices still being checked by native speakers (D-069): said
+            // plainly, so a wrong word reads as "tell us", not as a broken app.
+            if (VoiceRelease.isPreview(m)) {
+                Text(stringResource(R.string.pack_preview), style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.tertiary)
+            }
             val voices = m.speakers.size.coerceAtLeast(1)
             Text(
                 pluralStringResource(R.plurals.pack_voice_count, voices, voices) + " · " + languageSummary(m),
                 style = MaterialTheme.typography.bodyMedium,
             )
             item.entry?.summary?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+            val basic = m.family == VoiceFamily.ESPEAK
             val sizes = when {
+                // Nothing to download, and its two small files aren't worth a size.
+                basic -> if (item.installed == null) stringResource(R.string.pack_basic_no_download) else null
                 item.installed != null && item.entry != null && item.state !is PackState.Installed ->
                     stringResource(R.string.pack_sizes_download, size(context, item.entry.download.size), size(context, item.entry.installedSize))
                 item.installed != null -> item.entry?.let { stringResource(R.string.pack_size_installed, size(context, it.installedSize)) }
@@ -366,7 +385,10 @@ private fun PackCard(item: PackItem, speed: SpeedEstimate?, vm: VoicesViewModel,
             sizes?.let {
                 Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            speed?.let { SpeedLine(it) }
+            // Not for a Basic voice: eSpeak NG is instant on any phone, and its
+            // hint times this phone's speed came out as "about 170x real time"
+            // (owner's check, slice 51), a number that means nothing to anyone.
+            if (!basic) speed?.let { SpeedLine(it) }
             PackStateRow(item, vm)
             // Not-installed packs used to say "No verified pre-download sample"
             // (slice 31C2): a line on every card about a feature that doesn't
@@ -411,7 +433,10 @@ private fun SpeedLine(speed: SpeedEstimate) {
 private fun PackStateRow(item: PackItem, vm: VoicesViewModel) {
     val context = LocalContext.current
     when (val state = item.state) {
-        PackState.Available -> Button(onClick = { vm.onDownload(item) }) { Text(stringResource(R.string.action_download)) }
+        PackState.Available -> Button(onClick = { vm.onDownload(item) }) {
+            // A Basic voice is added on the spot (D-070), not downloaded.
+            Text(stringResource(if (item.manifest.family == VoiceFamily.ESPEAK) R.string.action_add_basic else R.string.action_download))
+        }
 
         is PackState.Downloading -> {
             if (state.phase == DownloadPhase.RUNNING && state.total > 0) {
@@ -588,7 +613,16 @@ private fun VoicesDialogs(dialog: VoicesDialog, vm: VoicesViewModel) {
             title = { Text(dialog.name) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
-                    Text(dialog.text, style = MaterialTheme.typography.bodySmall)
+                    if (dialog.holder.isNotBlank()) {
+                        Text(stringResource(R.string.licence_credit, dialog.holder), style = MaterialTheme.typography.bodyMedium)
+                    }
+                    if (dialog.url.isNotBlank()) {
+                        Text(dialog.url, style = MaterialTheme.typography.bodySmall)
+                    }
+                    dialog.text?.let {
+                        Spacer(Modifier.height(12.dp))
+                        Text(it, style = MaterialTheme.typography.bodySmall)
+                    }
                 }
             },
             confirmButton = { TextButton(onClick = vm::dismissDialog) { Text(stringResource(R.string.action_close)) } },
@@ -606,6 +640,7 @@ private fun problemText(problem: Problem): String = stringResource(
         Problem.NO_STORAGE -> R.string.problem_no_storage
         Problem.CHECKSUM -> R.string.problem_checksum
         Problem.INSTALL -> R.string.problem_install
+        Problem.DOWNLOAD_SERVICE -> R.string.problem_download_service
     },
 )
 
@@ -684,4 +719,89 @@ private fun InstalledPreviewDialog(
         },
         confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.action_close)) } },
     )
+}
+
+/**
+ * Choosing a language among 45+ (roadmap L4), laid out like Android's own
+ * language settings: a search box, "Suggested" (the phone's languages, in
+ * the order set in Settings), then all languages A–Z. Each row shows the
+ * language in its own script with its name in the phone's language beside
+ * it, so a Tamil speaker finds "தமிழ்" without knowing the English word,
+ * and how many voice packs speak it.
+ */
+@Composable
+private fun LanguagePicker(
+    entries: List<VoiceDiscovery.Entry>, selected: String?, locale: Locale,
+    onPick: (String?) -> Unit, onDismiss: () -> Unit,
+) {
+    var query by remember { mutableStateOf("") }
+    val configuration = LocalConfiguration.current
+    val phone = remember(configuration) {
+        val list = configuration.locales
+        (0 until list.size()).map { list[it].toLanguageTag() }
+    }
+    val options = remember(entries, locale, phone, query) { VoiceDiscovery.languageOptions(entries, locale, phone, query) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.library_language_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = query, onValueChange = { query = it.take(VoiceDiscovery.MAX_QUERY) }, singleLine = true,
+                    label = { Text(stringResource(R.string.library_language_search)) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                LazyColumn(Modifier.heightIn(max = 420.dp)) {
+                    if (query.isBlank()) {
+                        item { LanguageRow(stringResource(R.string.library_language_any), null, selected == null) { onPick(null) } }
+                    }
+                    if (options.suggested.isNotEmpty()) {
+                        item { LanguageHeader(stringResource(R.string.library_language_suggested)) }
+                        items(options.suggested, key = { "s-" + it.code }) { o -> LanguageOptionRow(o, selected, onPick) }
+                    }
+                    if (options.others.isNotEmpty()) {
+                        item { LanguageHeader(stringResource(R.string.library_language_all)) }
+                        items(options.others, key = { "a-" + it.code }) { o -> LanguageOptionRow(o, selected, onPick) }
+                    }
+                    if (options.isEmpty) {
+                        item {
+                            Text(stringResource(R.string.library_language_none), style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier.padding(vertical = 12.dp).semantics { liveRegion = LiveRegionMode.Polite })
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+    )
+}
+
+@Composable
+private fun LanguageHeader(text: String) {
+    Text(text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(top = 12.dp, bottom = 4.dp).semantics { heading() })
+}
+
+@Composable
+private fun LanguageOptionRow(o: VoiceDiscovery.LanguageOption, selected: String?, onPick: (String?) -> Unit) {
+    val packs = pluralStringResource(R.plurals.library_language_packs, o.packs, o.packs)
+    // The local name only when it differs ("Hindi" under "हिन्दी", nothing under "English").
+    val detail = if (o.local.equals(o.native, ignoreCase = true)) packs else "${o.local} · $packs"
+    LanguageRow(o.native, detail, selected == o.code) { onPick(o.code) }
+}
+
+@Composable
+private fun LanguageRow(title: String, detail: String?, isSelected: Boolean, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 48.dp)
+            .selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick)
+            .padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(selected = isSelected, onClick = null)
+        Column(Modifier.padding(start = 12.dp)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            if (detail != null) Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
 }

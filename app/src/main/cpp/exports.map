@@ -1,0 +1,7 @@
+/* Only the JNI entry points leave libqvoice-espeak.so (see CMakeLists.txt). */
+{
+  global:
+    Java_com_riniso_qvoice_engine_espeak_EspeakNative_*;
+  local:
+    *;
+};

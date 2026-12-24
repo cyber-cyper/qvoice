@@ -7,14 +7,18 @@ comes from the real archive, never from typing: run
 
     python tools/catalog/make_catalog.py --archives DIR
 
-where DIR holds the downloaded .tar.bz2 files named as on
-https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models . For every
-voice the script also checks, inside the archive:
+where DIR holds the downloaded .tar.bz2 files of QVoice's own releases (D-069):
+https://github.com/cyber-cyper/qvoice/releases/tag/voices-4 (unchanged copies of
+sherpa-onnx's tts-models archives, D-073) and, for the Indian voices, https://github.com/cyber-cyper/qvoice/releases/tag/voices-1
+voices-2 (Tamil) and voices-3 (Indian English). For every voice the script also checks,
+inside the archive:
 
   * every file the manifest names exists (what the app checks after install);
   * the bundled espeak-ng-data is byte-identical to the copy QVoice ships
     (app/src/main/assets/bundled/espeak-ng-data.zip) when the voice is marked
-    espeakData "shared" — otherwise sharing it would change pronunciation.
+    espeakData "shared" — otherwise sharing it would change pronunciation;
+  * an Indian voice's indic-tiny.json is byte-identical to the one in
+    tools/packs/ that the app's tests read.
 
 What it cannot check is how a voice sounds: that is the sandbox validation
 (ASR round trip, pitch, speed) recorded in docs/CATALOGUE.md. Add a voice here
@@ -33,10 +37,19 @@ import zipfile
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "app", "src", "main", "assets", "catalog.json")
 SHARED_ESPEAK_ZIP = os.path.join(ROOT, "app", "src", "main", "assets", "bundled", "espeak-ng-data.zip")
-BASE_URL = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/"
+# Kokoro, Supertonic and Piper: unchanged copies of sherpa-onnx's tts-models
+# archives (D-073). A new voice from there first needs a release of ours: the
+# app must never download a file someone else can change.
+BASE_URL = "https://github.com/cyber-cyper/qvoice/releases/download/voices-4/"
+# The Indian voices (D-069). Its assets are never replaced: a changed
+# voice goes into voices-2, with a new manifest version.
+VOICES_1_URL = "https://github.com/cyber-cyper/qvoice/releases/download/voices-1/"
+VOICES_2_URL = "https://github.com/cyber-cyper/qvoice/releases/download/voices-2/"  # Tamil (slice 54)
+VOICES_3_URL = "https://github.com/cyber-cyper/qvoice/releases/download/voices-3/"  # Indian English (slice 57)
+PACKS = os.path.join(ROOT, "tools", "packs")
 
 # Bump whenever the catalogue content changes.
-CATALOG_VERSION = 2
+CATALOG_VERSION = 8
 
 # speedHint: how fast a voice runs relative to the built-in voice (Kitten nano
 # fp32 = 1.0), measured on a Galaxy M31 (Exynos 9611, 4 threads) in the
@@ -225,6 +238,87 @@ def piper(archive, key, name, gender, tag, recordings):
     }
 
 
+# ---------------------------------------------------------------------------
+# Piper voices in languages no other voice covers (roadmap L3, licence check of
+# 23 Dec 2026 in docs/CATALOGUE.md). Both trained from scratch, so no "lessac"
+# inheritance; the recordings' licences are CC BY 4.0 and CC BY-SA 3.0 ES,
+# commercial use allowed. Sample rate, speakers and ids come from each
+# archive's .onnx.json (checked when this was written).
+# ---------------------------------------------------------------------------
+def piper_voice(archive, name, tag, sample_rate, quality, speakers, default, license, summary, speed_hint):
+    return {
+        "archive": archive,
+        "manifest": {
+            "schema": 1, "id": archive, "family": "vits", "name": name, "version": 1,
+            "sampleRate": sample_rate, "languages": [tag], "quality": quality,
+            "files": {"model": archive.replace("vits-piper-", "") + ".onnx", "tokens": "tokens.txt"},
+            "espeakData": "shared",
+            "speakers": speakers,
+            "defaultSpeaker": default,
+            "license": license,
+        },
+        "summary": summary,
+        "speedHint": speed_hint,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Indian voices: Indic Tiny TTS by Sulabh Katiyar (roadmap L1/L2, D-063,
+# D-068, D-069), one pack per language, packed from the publisher's pinned
+# files into QVoice's releases voices-1 and, for Tamil, voices-2, for Indian English, voices-3. The manifest is the pack's own
+# tools/packs/indic-tiny-<code>/qvoice-voice.json (written by
+# tools/packs/make_indic_packs.py; the debug installer pushes the same file),
+# minus "source", which the catalogue schema doesn't carry. All twelve are
+# released (owner, 24 Dec 2026; voices/VoiceRelease.kt can withdraw one).
+#
+# speedHint 1.6: sandbox RTF (2 threads), Hindi, 8 sentences per voice
+# against Piper LJ medium (hint 1.8) in alternating runs: Indic Tiny
+# 0.081-0.087, LJ 0.068-0.086 -> 1.5-1.8 per pair; 1.6 is the lower middle,
+# because on a phone the vocoder's inverse STFT runs in Kotlin, not numpy.
+# All twelve languages share one architecture and one vocoder (make_indic_packs.py
+# asserts both), so one hint fits all; the phone measures the real speed after
+# the first sentence (engine/SpeedBook.kt).
+# ---------------------------------------------------------------------------
+INDIC_TINY_LANGUAGES = [  # by speakers in India, as in make_indic_packs.py
+    ("hi", "Hindi"), ("bn", "Bengali"), ("mr", "Marathi"), ("te", "Telugu"), ("gu", "Gujarati"),
+    ("kn", "Kannada"), ("or", "Odia"), ("ml", "Malayalam"), ("pa", "Punjabi"), ("as", "Assamese"),
+    ("ta", "Tamil"), ("en", "Indian English"),  # last: they joined later, from their own releases
+]
+
+
+def indic_tiny(code, name):
+    pack = os.path.join(PACKS, f"indic-tiny-{code}")
+    with open(os.path.join(pack, "qvoice-voice.json"), encoding="utf-8") as fh:
+        manifest = json.load(fh)
+    manifest.pop("source")
+    assert manifest["id"] == f"indic-tiny-{code}" and manifest["languages"] == [f"{code}-IN"], code
+    return {
+        "archive": manifest["id"],
+        "base": {"ta": VOICES_2_URL, "en": VOICES_3_URL}.get(code, VOICES_1_URL),
+        "manifest": manifest,
+        "summary": "English with an Indian accent, a female and a male voice; reads rupees, lakhs and "
+                   "Indian names well. Fast enough for any phone." if code == "en" else
+                   f"A female and a male {name} voice from a small model made for Indian languages; "
+                   "fast enough for any phone.",
+        "speedHint": 1.6,
+        "same_as": {"indic-tiny.json": os.path.join(pack, "indic-tiny.json")},
+    }
+
+
+def talromur_license(voice):
+    """Talrómur 1's recordings are CC BY 4.0 on CLARIN-IS (handle 20.500.12537/104), and so are the
+    Piper models trained on them that Reykjavík University published there (/312); checked 23 Dec 2026.
+    The credit names who recorded it (Reykjavík University with RÚV, the national broadcaster)."""
+    return {"name": "CC BY 4.0",
+            "holder": "Reykjavík University and RÚV (Talrómur recordings) · voice: rhasspy/piper-voices",
+            "url": f"https://huggingface.co/rhasspy/piper-voices/blob/main/is/is_IS/{voice}/medium/MODEL_CARD"}
+
+
+KAZAKH_LICENSE = {"name": "CC BY 4.0", "holder": "ISSAI, Nazarbayev University (KazakhTTS recordings) · voice: rhasspy/piper-voices",
+                  "url": "https://github.com/IS2AI/Kazakh_TTS"}
+
+# speedHint: sandbox RTF against Piper LJ medium (hint 1.8) on the same run:
+# issai high 0.415 vs 0.072 -> 0.31; x_low 0.048 -> 2.7 (docs/CATALOGUE.md).
 VOICES = [
     kokoro(),
     supertonic(),
@@ -233,7 +327,50 @@ VOICES = [
     piper("vits-piper-en_US-norman-medium", "norman", "Norman", "male", "en-US", "LibriVox"),
     piper("vits-piper-en_US-john-medium", "john", "John", "male", "en-US", "LibriVox"),
     piper("vits-piper-en_GB-cori-medium", "cori", "Cori", "female", "en-GB", "LibriVox"),
-]
+    # Speaker ids from speaker_id_map: 0 KazakhTTS2_M2, 1 KazakhTTS_M1_Iseke,
+    # 2 KazakhTTS2_F3, 3 KazakhTTS_F1_Raya, 4 KazakhTTS2_F1, 5 KazakhTTS2_F2.
+    # Listed best round trip first (Raya leads, so she is the default).
+    piper_voice(
+        "vits-piper-kk_KZ-issai-high", "Kazakh (Piper)", "kk-KZ", 22050, "high",
+        [{"sid": 3, "key": "raya", "name": "Raya", "gender": "female"},
+         {"sid": 2, "key": "f3", "name": "F3", "gender": "female"},
+         {"sid": 4, "key": "f1", "name": "F1", "gender": "female"},
+         {"sid": 5, "key": "f2", "name": "F2", "gender": "female"},
+         {"sid": 1, "key": "iseke", "name": "Iseke", "gender": "male"},
+         {"sid": 0, "key": "m2", "name": "M2", "gender": "male"}],
+        "raya", KAZAKH_LICENSE,
+        "Six Kazakh voices, four female and two male, trained on the KazakhTTS recordings. Needs a recent phone.",
+        0.31),
+    piper_voice(
+        "vits-piper-kk_KZ-raya-x_low", "Raya, fast (Piper)", "kk-KZ", 16000, "low",
+        [{"sid": 0, "key": "raya", "name": "Raya", "gender": "female"}],
+        "raya", KAZAKH_LICENSE,
+        "One Kazakh voice, small and fast enough for any phone; plainer sound than the six-voice download.",
+        2.7),
+    piper_voice(
+        "vits-piper-ca_ES-upc_pau-x_low", "Pau (Piper)", "ca-ES", 16000, "low",
+        [{"sid": 0, "key": "pau", "name": "Pau", "gender": "male"}],
+        "pau",
+        {"name": "CC BY-SA 3.0 ES", "holder": "UPC TALP Research Center (FestCat recordings) · voice: rhasspy/piper-voices",
+         "url": "https://huggingface.co/rhasspy/piper-voices/blob/main/ca/ca_ES/upc_pau/x_low/MODEL_CARD"},
+        "A Catalan voice, small and fast enough for any phone; plain sound. Trained on the UPC FestCat recordings.",
+        2.7),
+    # Icelandic (slice 46): the best female and the best male of the four
+    # Talrómur voices in the ASR round trip (docs/CATALOGUE.md); Búi and Ugla
+    # were clearly weaker. Piper medium, so Piper medium's speed.
+    piper_voice(
+        "vits-piper-is_IS-salka-medium", "Salka (Piper)", "is-IS", 22050, "normal",
+        [{"sid": 0, "key": "salka", "name": "Salka", "gender": "female"}],
+        "salka", talromur_license("salka"),
+        "An Icelandic female voice, fast enough for any phone. Trained on the Talrómur recordings.",
+        1.8),
+    piper_voice(
+        "vits-piper-is_IS-steinn-medium", "Steinn (Piper)", "is-IS", 22050, "normal",
+        [{"sid": 0, "key": "steinn", "name": "Steinn", "gender": "male"}],
+        "steinn", talromur_license("steinn"),
+        "An Icelandic male voice, fast enough for any phone. Trained on the Talrómur recordings.",
+        1.8),
+] + [indic_tiny(code, name) for code, name in INDIC_TINY_LANGUAGES]
 
 
 def required_files(m):
@@ -256,7 +393,7 @@ def measure(path, voice, shared):
         for block in iter(lambda: fh.read(1 << 20), b""):
             h.update(block)
     m = voice["manifest"]
-    names, installed, espeak = set(), 0, {}
+    names, installed, espeak, checked = set(), 0, {}, set()
     tops = set()
     with tarfile.open(path, "r:bz2") as t:
         for member in t:
@@ -270,13 +407,18 @@ def measure(path, voice, shared):
             if member.issym() or member.islnk():
                 sys.exit(f"{voice['archive']}: contains a link ({name}); the installer skips links")
             names.add(rel.rstrip("/"))
+            if member.isfile() and rel in voice.get("same_as", {}):
+                with open(voice["same_as"][rel], "rb") as fh:
+                    if t.extractfile(member).read() != fh.read():
+                        sys.exit(f"{voice['archive']}: {rel} differs from {voice['same_as'][rel]}")
+                checked.add(rel)
             if member.isfile():
                 if rel.startswith("espeak-ng-data/"):
                     espeak[rel[len("espeak-ng-data/"):]] = hashlib.sha256(t.extractfile(member).read()).hexdigest()
                     if m["espeakData"] == "shared":
                         continue
                 installed += member.size
-    missing = [f for f in required_files(m) if f not in names]
+    missing = [f for f in required_files(m) if f not in names] + sorted(set(voice.get("same_as", {})) - checked)
     if missing:
         sys.exit(f"{voice['archive']}: archive lacks {missing}")
     if m["espeakData"] == "shared" and espeak != shared:
@@ -298,7 +440,7 @@ def main():
         got = measure(path, voice, shared)
         entry = {
             "manifest": voice["manifest"],
-            "download": {"url": BASE_URL + voice["archive"] + ".tar.bz2", "sha256": got["sha256"],
+            "download": {"url": voice.get("base", BASE_URL) + voice["archive"] + ".tar.bz2", "sha256": got["sha256"],
                          "size": got["size"], "format": "tar.bz2", "root": got["root"]},
             "installedSize": got["installed"],
             "summary": voice["summary"],

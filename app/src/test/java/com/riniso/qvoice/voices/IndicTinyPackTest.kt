@@ -12,7 +12,7 @@ import java.nio.file.Files
 /**
  * The Tamil pack as tools/packs/Install-IndicTinyTamil.ps1 builds it: its
  * manifest parses, passes preflight with its files present, and is listed
- * only where experimental families are on (debug builds, D-063).
+ * in every build since the owner released the Indian voices (24 Dec 2026).
  */
 class IndicTinyPackTest {
 
@@ -61,10 +61,22 @@ class IndicTinyPackTest {
         assertEquals("manifest lacks role config", VoiceIntegrity.problem(installInto(QVoicePaths(root)), broken))
     }
 
+    /** Tamil is released (owner, 24 Dec 2026): every build lists an installed Tamil pack. */
     @Test
-    fun listedOnlyWhereExperimentalFamiliesAreOn() {
+    fun listedInEveryBuildSinceItsRelease() {
         val paths = QVoicePaths(root)
         installInto(paths)
+        assertEquals(listOf("indic-tiny-ta"), store(paths, experimental = true).refresh().map { it.id })
+        assertEquals(listOf("indic-tiny-ta"), store(paths, experimental = false).refresh().map { it.id })
+    }
+
+    /** A language held back (not in VoiceRelease.INDIC_TINY_RELEASED) stays out of release builds. */
+    @Test
+    fun aHeldBackLanguageIsListedOnlyWhereExperimentalFamiliesAreOn() {
+        val paths = QVoicePaths(root)
+        val dir = installInto(paths)
+        // The same pack relabelled as Sanskrit, a language no Indic Tiny voice is released for.
+        File(dir, VoiceManifest.FILE_NAME).writeText(VoiceManifestJson.toJson(manifest.copy(languages = listOf("sa-IN"))))
         assertEquals(listOf("indic-tiny-ta"), store(paths, experimental = true).refresh().map { it.id })
         val release = store(paths, experimental = false)
         assertEquals(emptyList<String>(), release.refresh().map { it.id })

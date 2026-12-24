@@ -151,8 +151,8 @@ class VoiceStore(
                 problems += "${dir.name}: retired built-in voice (deleted at the next start-up)"
                 continue
             }
-            if (manifest.family in EXPERIMENTAL && !experimentalFamilies) {
-                problems += "${dir.name}: ${manifest.family.key} voices are not offered in this build yet"
+            if (!VoiceRelease.isListed(manifest, experimentalFamilies)) {
+                problems += "${dir.name}: ${manifest.family.key} voices in ${manifest.languages} are not offered in this build yet"
                 continue
             }
             val problem = VoiceIntegrity.problem(dir, manifest)
@@ -163,10 +163,5 @@ class VoiceStore(
             out += InstalledVoice(manifest = manifest, dir = dir, ready = true)
         }
         return out
-    }
-
-    companion object {
-        /** Families listed only when [experimentalFamilies] is on: Indic Tiny until roadmap R7. */
-        val EXPERIMENTAL: Set<VoiceFamily> = setOf(VoiceFamily.INDIC_TINY)
     }
 }

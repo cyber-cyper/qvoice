@@ -1,5 +1,12 @@
 # Brief: QTune: Tamil Wisdom (com.riniso.philosophers)
 
+> **From QVoice 1.2.0 there is a Tamil voice** (female and male), if the user
+> downloads it. With "Automatic", Tamil quotes then go to QVoice by
+> themselves; without the download everything below still holds. Listen to a
+> few Kurals in it before promoting it: it is a modern-speech voice, and
+> nobody has compared it with Google's on verse yet. The "Get QVoice" card
+> may then mention Tamil.
+
 **Speaks:** Tamil and English quotes, proverbs and the Thirukkural. It does
 this live (Quote Radio, previews) and renders to ringtone files. Its own
 hard rules apply (from its ARCHITECTURE.md): versionCode exactly +1 and

@@ -135,5 +135,13 @@ fun main(){
     test("an alarm still speaks when QVoice can't even be stopped") {
         val s=RinisoSpeech(Context());val a=Result();s.speak(RinisoSpeech.Request("a","a",Locale.US,startTimeoutMs=100,callback=a));val q=qv();finish(q);q.stopResult=Tts.ERROR;Clock.advance(100);check(q.closed==1&&a.fallback==listOf(FallbackReason.QVOICE_NO_SOUND_IN_TIME));finish(sys());done(sys());check(a.done==1&&a.errors==0)
     }
-    println("37/37 lifecycle, queue and watchdog tests passed")
+    test("a frozen QVoice doesn't freeze the app: its text and the next one go to the system engine") {
+        val s=RinisoSpeech(Context());val a=Result();val b=Result();s.speak(request("a",a));s.speak(request("b",b));val q=qv();finish(q);start(q);val latch=java.util.concurrent.CountDownLatch(1);q.frozen=latch
+        val from=System.nanoTime();Clock.advance(60_300);check(System.nanoTime()-from<5_000_000_000L);check(a.fallback==listOf(FallbackReason.QVOICE_STALLED));finish(sys());done(sys());done(sys());check(a.done==1&&b.done==1&&a.errors+b.errors==0&&countQv()==1)
+        latch.countDown();val until=System.nanoTime()+5_000_000_000L;while(q.closed==0&&System.nanoTime()<until)Thread.sleep(5);check(q.closed==1);done(q);check(a.done==1&&b.done==1)
+    }
+    test("an alarm isn't held up by a frozen QVoice") {
+        val s=RinisoSpeech(Context());val a=Result();s.speak(RinisoSpeech.Request("a","a",Locale.US,startTimeoutMs=100,callback=a));val q=qv();finish(q);val latch=java.util.concurrent.CountDownLatch(1);q.frozen=latch;Clock.advance(100);check(a.fallback==listOf(FallbackReason.QVOICE_NO_SOUND_IN_TIME));finish(sys());done(sys());check(a.done==1&&a.errors==0);latch.countDown()
+    }
+    println("39/39 lifecycle, queue and watchdog tests passed")
 }

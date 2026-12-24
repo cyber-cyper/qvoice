@@ -172,6 +172,9 @@ class RinisoSpeech(
          * mid-range phone).
          */
         const val MS_PER_LETTER = 300L
+
+        /** How long the main thread waits for an engine to answer a stop or shutdown; they normally take a few ms. */
+        const val CLOSE_WAIT_MS = 500L
     }
 
     private val app = context.applicationContext
@@ -183,9 +186,9 @@ class RinisoSpeech(
 
         /**
          * The engine is about to speak characters [start] until [end] of the
-         * request's text. Google's engine reports words; QVoice reports nothing
-         * yet (planned: its chunks), so keep onStart-based progress as the
-         * baseline and treat ranges as a refinement.
+         * request's text. Google's engine reports words, QVoice (since 1.1.0)
+         * sentences or clauses, others may report nothing: keep onStart-based
+         * progress as the baseline and treat ranges as a refinement.
          */
         fun onRange(id: String, start: Int, end: Int, engine: SpeechRouting.Engine) {}
 
@@ -317,11 +320,9 @@ class RinisoSpeech(
         }
 
         private fun closeEngine() {
-            val old = tts
+            val old = tts ?: return
             tts = null
-            try { old?.shutdown() } catch (e: Exception) {
-                android.util.Log.w("RinisoSpeech", "Engine shutdown failed", e)
-            }
+            within(CLOSE_WAIT_MS) { old.shutdown() }
         }
 
         private fun fail(attempt: Long, reason: FallbackReason) {
@@ -516,16 +517,30 @@ class RinisoSpeech(
     private fun stopSafely(engine: Engine): Boolean {
         val tts = engine.tts ?: return true
         if (!engine.ready) return true
-        return try {
-            if (tts.stop() == TextToSpeech.SUCCESS) true else {
-                engine.shutdown()
-                false
+        if (within(CLOSE_WAIT_MS) { tts.stop() } == TextToSpeech.SUCCESS) return true
+        engine.shutdown()
+        return false
+    }
+
+    /**
+     * [call] on a thread of its own, waiting [ms] for its answer; null when it
+     * failed or is still not back. TextToSpeech's calls wait for the engine's
+     * process, without a limit: on the main thread, a frozen engine would
+     * freeze the app with it, and the watchdog's own stop would be the call
+     * that never returns (seen on an emulator, slice 63). A late call finishes
+     * on its thread once the engine wakes up or is killed.
+     */
+    private fun <T : Any> within(ms: Long, call: () -> T): T? {
+        val answer = java.util.concurrent.atomic.AtomicReference<T?>()
+        val thread = Thread({
+            try { answer.set(call()) } catch (e: Exception) {
+                android.util.Log.w("RinisoSpeech", "Engine stop or shutdown failed", e)
             }
-        } catch (e: Exception) {
-            android.util.Log.w("RinisoSpeech", "Engine stop failed", e)
-            engine.shutdown()
-            false
-        }
+        }, "RinisoSpeech close")
+        thread.isDaemon = true
+        thread.start()
+        try { thread.join(ms) } catch (e: InterruptedException) { Thread.currentThread().interrupt() }
+        return answer.get()
     }
 
     private fun discardStaging(work: Work) {

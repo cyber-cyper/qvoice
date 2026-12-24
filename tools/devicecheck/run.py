@@ -345,6 +345,9 @@ def client_frozen(out):
     try:
         line = expect("frozen", "done SYSTEM", 120)
         fallback("frozen", "QVOICE_STALLED")
+        # Still frozen: QVoice rests, so the next text doesn't wait for it.
+        ask("whilefrozen", "The next text.")
+        expect("whilefrozen", "done SYSTEM", 20)
     finally:
         adb("shell", "kill", "-CONT", pid, check=False)
     time.sleep(62)

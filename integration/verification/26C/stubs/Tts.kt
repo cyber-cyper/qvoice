@@ -25,6 +25,8 @@ class TextToSpeech(context:Context,private val init:OnInitListener,val requested
     fun isLanguageAvailable(l:Locale)=languageResult
     fun speak(t:CharSequence,q:Int,b:Bundle,id:String):Int{if(throwSpeak) error("speak"); sent.add(t.toString() to id);return speakResult}
     fun synthesizeToFile(t:CharSequence,b:Bundle,f:File,id:String):Int { files.add(f); f.writeText("render:$t"); return speak(t,QUEUE_ADD,b,id) }
-    fun stop():Int{stops++;return stopResult}
-    fun shutdown(){closed++}
+    /** Set: the engine's process stands still, and calls into it don't return until it is released. */
+    @Volatile var frozen:java.util.concurrent.CountDownLatch?=null
+    fun stop():Int{frozen?.await();stops++;return stopResult}
+    fun shutdown(){frozen?.await();closed++}
 }

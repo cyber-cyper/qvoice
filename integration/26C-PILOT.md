@@ -16,9 +16,18 @@ there is no post-start watchdog, that is over.
   error: the system engine speaks it.
 - **Alarms must still set `startTimeoutMs`** (a few seconds): the watchdog's
   minute is a safety net, too long for an alarm.
-- Phone test for it, besides the ones below: while a long text is being
-  read, `adb shell am force-stop com.riniso.qvoice`; the app must speak on
-  with the phone's voice or report an error, and the next request must work.
+- **Tested against the real QVoice (slice 63)** on an Android 14 emulator,
+  with Google's engine as the phone's own (`tools/devicecheck/run.py`): QVoice
+  busy with another app's text (an alarm with `startTimeoutMs` is spoken by
+  the phone's engine, the other text goes on), crashed and frozen in the
+  middle of a text (the phone's engine speaks the whole text), and used again
+  a minute later. The main thread is held up for a second at most.
+- Not covered: a request made to a QVoice that froze *earlier* and hasn't
+  been given up yet; Android's own calls to choose a language and voice have
+  no time limit.
+- So the phone test in the app only needs to cover the app: an alarm that
+  speaks, one with the screen off, and one after
+  `adb shell am force-stop com.riniso.qvoice`.
 
 Attach this package and the latest LifeCue source to its own development chat. Review the existing helper and all call sites before copying the two canonical files; preserve app-specific behaviour and versionCode, and do not publish. Build with actual Android SDK, warnings-as-errors where configured. Verify FIFO mixed English/Tamil, fallback with QVoice missing/slow/refusing, Stop and flush, alarm latency, duplicate callbacks, and no unintended overlap. For file-rendering sister apps verify API 26+ and writable parent directories, successful atomic replacement and cancellation/failure preserving prior output. Compare user experience with deployed 1.1.0; especially gap between utterances and queue head blocking. Send build/test logs, source diff and any incompatibilities back to QVoice. No rollout until owner approves.
 

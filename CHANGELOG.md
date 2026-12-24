@@ -16,6 +16,17 @@ Slices 37–62 below, with their versions set: 1.2.0, versionCode 5 (1.1.1,
 the Kokoro hotfix, is 4). Not uploaded yet: the owner's phone checks come
 first.
 
+## After 1.2.0 — slice 63, RinisoSpeech 1.1.2 against the real QVoice (branch `rs-device-check`)
+
+QVoice itself is unchanged; this is the sister apps' speech client.
+
+- "Device check" now speaks with RinisoSpeech too, while QVoice is busy with
+  another app's text, crashes, or freezes. Busy and crashed passed at once.
+- **Fixed:** with QVoice's process frozen, the watchdog's own "stop" call
+  never came back, so the app hung with it and nothing was said. The client
+  now waits half a second at most for a stop or shutdown, then goes on to the
+  phone's own engine.
+
 ## Unreleased — slice 62, the release-type build speaks on an emulator (branch `l1-indic-languages`)
 
 A new GitHub workflow, "Device check", installs `releaseCheck` on an Android

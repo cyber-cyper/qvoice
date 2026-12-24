@@ -92,12 +92,13 @@ class AudioExportTest {
         override fun abort() { aborted = true }
     }
 
-    private class FakeTarget(val failWrite: Boolean = false) : AudioExport.Target {
+    private class FakeTarget(val failWrite: Boolean = false, val onWrite: () -> Unit = {}) : AudioExport.Target {
         var written: String? = null
-        var discarded = false
+        @Volatile var discarded = false
         override fun write(file: File) {
             if (failWrite) throw java.io.IOException("full")
             written = file.readText()
+            onWrite()
         }
         override fun discard() { discarded = true }
         override val displayName = "Hello.m4a"
@@ -208,6 +209,46 @@ class AudioExportTest {
         assertEquals(1, renderer.cancelled)
         assertTrue(target.discarded)
         assertFalse(work.exists())
+    }
+
+    /** Slice 59: a cloud drive can take a while to copy to; Cancel then must not leave the file behind. */
+    @Test
+    fun cancelDuringTheFinalCopyRemovesTheFile() {
+        val copying = java.util.concurrent.CountDownLatch(1)
+        val finishCopy = java.util.concurrent.CountDownLatch(1)
+        val target = FakeTarget(onWrite = { copying.countDown(); finishCopy.await() })
+        val export = AudioExport(FakeRenderer(mapOf("one" to 24_000)), { rate, file -> FakeEncoder(rate, file) }, work,
+            CoroutineScope(Dispatchers.Default), Dispatchers.Default)
+        export.start(listOf(AudioExport.Piece("one", en)), 1f, target)
+        assertTrue(copying.await(5, java.util.concurrent.TimeUnit.SECONDS))
+        export.cancel()
+        finishCopy.countDown()
+        val until = System.nanoTime() + 5_000_000_000
+        while (!target.discarded && System.nanoTime() < until) Thread.sleep(10)
+        assertEquals(AudioExport.State.Idle, export.state.value)
+        assertTrue(target.discarded)
+    }
+
+    /** Slice 59: the cancelled export's clean-up deletes the work folder the next one would be using. */
+    @Test
+    fun aNewExportWaitsForACancelledOneToCleanUp() {
+        val copying = java.util.concurrent.CountDownLatch(1)
+        val finishCopy = java.util.concurrent.CountDownLatch(1)
+        val renderer = FakeRenderer(mapOf("one" to 24_000, "two" to 24_000))
+        val export = AudioExport(renderer, { rate, file -> FakeEncoder(rate, file) }, work, CoroutineScope(Dispatchers.Default), Dispatchers.Default)
+        export.start(listOf(AudioExport.Piece("one", en)), 1f, FakeTarget(onWrite = { copying.countDown(); finishCopy.await() }))
+        assertTrue(copying.await(5, java.util.concurrent.TimeUnit.SECONDS))
+        export.cancel()
+        val second = FakeTarget()
+        assertTrue(export.start(listOf(AudioExport.Piece("two", en)), 1f, second))
+        Thread.sleep(100)
+        assertEquals("the second hasn't started", listOf("one"), renderer.calls.map { it.first })
+        finishCopy.countDown()
+        val until = System.nanoTime() + 5_000_000_000
+        while (export.state.value !is AudioExport.State.Finished && System.nanoTime() < until) Thread.sleep(10)
+        assertTrue(export.state.value is AudioExport.State.Finished)
+        assertEquals("m4a", second.written)
+        assertFalse(second.discarded)
     }
 
     @Test

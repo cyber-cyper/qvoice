@@ -93,7 +93,7 @@ class AppGraph(context: Context) {
     }
 
     // Debug builds also list a pack put on the phone by hand before its
-    // language is released (VoiceRelease; all eleven are, since slice 52).
+    // language is released (VoiceRelease; all twelve are, since slice 57).
     val voiceStore = VoiceStore(paths, bundledVoices, experimentalFamilies = BuildConfig.EXPERIMENTAL_VOICES)
 
     /** The processor layout, read on first use (the start-up thread logs it). */

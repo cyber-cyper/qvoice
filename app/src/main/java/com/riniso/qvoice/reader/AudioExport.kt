@@ -127,7 +127,13 @@ class AudioExport(
         if (job?.isActive == true) return false
         val spoken = pieces.count { it.locale != null }
         _state.value = State.Running(done = 0, paragraphs = spoken, progress = 0f, minutesLeft = null)
-        job = scope.launch(io) { run(pieces, rate, target) }
+        // A cancelled export may still be cleaning up (deleting the work folder,
+        // closing the engine connection), which would hit this one's files.
+        val previous = job
+        job = scope.launch(io) {
+            previous?.join()
+            run(pieces, rate, target)
+        }
         return true
     }
 
@@ -210,8 +216,9 @@ class AudioExport(
                 publish(State.Failed(Failure.TARGET))
                 return
             }
-            delivered = true
+            // Published first: Cancel during the copy throws here, and the file is then removed.
             publish(State.Finished(target.displayName, target.location, skipped = pieces.size - todo.size))
+            delivered = true
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

@@ -30,12 +30,19 @@ class EnglishWords(private val language: String, private val pronouncer: English
             return listOfNotNull(letter(word[0]), say(word.substring(1))).joinToString(" ").ifEmpty { null }
         }
         val key = word.lowercase()
-        val known = cache.getOrPut(key) {
-            val british = pronouncer.ipa(key, EnglishPronouncer.Accent.BRITISH)
-            val american = pronouncer.ipa(key, EnglishPronouncer.Accent.AMERICAN)
-            if (british == null || american == null) "" else EnglishInScript.write(key, british, american, language).orEmpty()
-        }
-        return known.ifEmpty { null }
+        return remembered(key, spoken = key, word = key)
+    }
+
+    /**
+     * eSpeak NG's answer for [spoken], written in the script and kept. No
+     * answer is not kept: its data may only have failed to unpack (storage
+     * full), and the word would stay silent until the voice is reloaded.
+     */
+    private fun remembered(key: String, spoken: String, word: String): String? {
+        cache[key]?.let { return it.ifEmpty { null } }
+        val british = pronouncer.ipa(spoken, EnglishPronouncer.Accent.BRITISH) ?: return null
+        val american = pronouncer.ipa(spoken, EnglishPronouncer.Accent.AMERICAN) ?: return null
+        return EnglishInScript.write(word, british, american, language).orEmpty().also { cache[key] = it }.ifEmpty { null }
     }
 
     /**
@@ -48,11 +55,7 @@ class EnglishWords(private val language: String, private val pronouncer: English
 
     // eSpeak NG reads a lone lower-case "a" as the article; the capital is the letter's name.
     @Synchronized
-    private fun letter(c: Char): String? = cache.getOrPut("letter $c") {
-        val british = pronouncer.ipa(c.toString(), EnglishPronouncer.Accent.BRITISH)
-        val american = pronouncer.ipa(c.toString(), EnglishPronouncer.Accent.AMERICAN)
-        if (british == null || american == null) "" else EnglishInScript.write("", british, american, language).orEmpty()
-    }.ifEmpty { null }
+    private fun letter(c: Char): String? = remembered("letter $c", spoken = c.toString(), word = "")
 
     companion object {
         private const val CACHED_WORDS = 500

@@ -66,10 +66,8 @@ class Espeak(private val prepareData: () -> File) {
             ready()
             if (!EspeakNative.nativeSetVoice(accent.voice)) null
             else EspeakNative.nativePhonemes(word.toByteArray(Charsets.UTF_8))?.trim()?.ifEmpty { null }
-        } catch (e: UnavailableException) {
-            null
-        } catch (e: java.io.IOException) {
-            // The data couldn't be unpacked (storage full).
+        } catch (e: Exception) {
+            // No library in this build, or its data couldn't be unpacked (storage full).
             null
         }
     }

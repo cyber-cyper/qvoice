@@ -105,6 +105,29 @@ class EnglishInScriptTest {
         for (s in listOf("PIN", "SIM", "NASA", "ISRO", "NEWS", "THE", "INDIA")) assertFalse(s, EnglishWords.isInitials(s))
     }
 
+    /** Slice 59: found in the review before 1.2.0. */
+    @Test
+    fun amountsTimesPhonesAndUnitsAsPeopleWriteThem() {
+        assertEquals("पाँच सौ करोड़ रुपये", say("₹500 करोड़", "hi"))
+        assertEquals("एक दशमलव पाँच लाख रुपये की", say("₹1.5 लाख की", "hi"))
+        assertEquals("एक दशमलव पाँच लाख करोड़ रुपये", say("₹1.5 लाख करोड़", "hi"))
+        assertEquals("ஐநூறு கோடி ரூபாய்", say("₹500 கோடி", "ta"))
+        // Not a scale word: "लाखों" is a longer word, the amount stays an amount.
+        assertEquals("पाँच सौ रुपये लाखों", say("₹500 लाखों", "hi"))
+        assertEquals("दस तीस पीएम", say("10:30 PM", "hi"))
+        assertEquals(say("9876543210", "hi"), say("98765 43210", "hi"))
+        assertEquals("पाँच किलोमीटर", say("5 km", "hi"))
+    }
+
+    @Test
+    fun aFailedAnswerIsAskedForAgain() {
+        var broken = true
+        val words = EnglishWords("hi") { w, a -> if (broken) null else pronouncer.ipa(w, a) }
+        assertNull(words.say("bank"))
+        broken = false
+        assertEquals("बैंक", words.say("bank"))
+    }
+
     @Test
     fun aRepeatedWordIsAskedForOnce() {
         var asked = 0

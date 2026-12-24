@@ -271,6 +271,13 @@ this file. On the phone, in QVoice debug:
 
 Report only what went wrong, if anything.
 
+## Slice 59 — fixes from the review — 2 minutes
+
+1. Hindi voice: `सरकार ने ₹1.5 लाख करोड़ और ₹500 करोड़ दिए। बैठक 10:30 PM पर है।`
+   — "…एक दशमलव पाँच लाख…", never "पैसे"; "PM" is heard.
+2. Reader → ⋮ → Save as audio, a long text, Cancel, then save again: the
+   second file plays from the start, and the first one is gone.
+
 ## Slice 58 — downloads from QVoice's own release — 1 minute, on Wi-Fi
 
 After `voices-4` is published: Voices → delete a Piper voice if one is

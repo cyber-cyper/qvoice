@@ -104,6 +104,32 @@ object IndicText {
             "(?:\\s*([AaPp])\\.?[Mm]\\.?(?![A-Za-z]))?",
     )
     private val codeAfterWord = Regex("(?i)\\b(OTP|PIN|CVV|code|குறியீடு)(\\s*(?:is|:|-)?\\s*)($D{3,12})(?![$DIGITS])")
+    /** "98765 43210", "+91 98765-43210": an Indian mobile number as people write it. */
+    private val phone = Regex("(?<![$DIGITS])([6-9]$D{4})[ -]($D{5})(?![$DIGITS])")
+
+    /**
+     * An amount with its scale: "₹500 करोड़", "₹1.5 लाख", "₹2 crore". The
+     * rupee word belongs after the scale, and "1.5" is a decimal here, not
+     * one rupee fifty paise. Whole words only: with a case ending the word
+     * order is another, and the number is read as before.
+     */
+    private val scaleWords = listOf(
+        "हज़ार", "हजार", "लाख", "करोड़", "करोड", "अरब", "कोटी", "अब्ज", "હજાર", "લાખ", "કરોડ", "અબજ", "ਹਜ਼ਾਰ", "ਲੱਖ", "ਕਰੋੜ",
+        "হাজার", "লাখ", "লক্ষ", "কোটি", "হাজাৰ", "ହଜାର", "ଲକ୍ଷ", "କୋଟି", "వేలు", "వేల", "లక్ష", "లక్షలు", "లక్షల", "కోటి", "కోట్లు", "కోట్ల",
+        "ಸಾವಿರ", "ಲಕ್ಷ", "ಕೋಟಿ", "ആയിരം", "ലക്ഷം", "കോടി", "ஆயிரம்", "லட்சம்", "இலட்சம்", "கோடி",
+        "thousand", "lakhs", "lakh", "crores", "crore", "million", "billion",
+    ).map { Normalizer.normalize(it, Normalizer.Form.NFC) }.sortedByDescending { it.length }
+    // Up to two: "₹1.5 लाख करोड़" is how budgets are written.
+    private fun oneScale() = "(?:" + scaleWords.joinToString("|") + ")"
+    private val scaledRupees = Regex("₹($D+(?:,$D{2,3})*(?:\\.$D{1,4})?)\\s*(${oneScale()}(?:\\s+${oneScale()})?)(?![\\p{L}\\p{M}])")
+
+    /** Units for a language without its own words: the English word, said by [EnglishWords] ("5 km" → "पाँच किलोमीटर"). */
+    private val englishUnits = mapOf(
+        "km" to "kilometre", "m" to "metre", "cm" to "centimetre", "mm" to "millimetre", "kg" to "kilogram", "g" to "gram",
+        "mg" to "milligram", "L" to "litre", "l" to "litre", "ml" to "millilitre", "mL" to "millilitre",
+        "°C" to "degree celsius", "°F" to "degree fahrenheit",
+    )
+
     private val rupeeWords = Regex("\\b(?:Rs\\.?|INR|₹)\\s*(?=$D)")
 
     /**
@@ -112,7 +138,7 @@ object IndicText {
      * would split the word in two.
      */
     private val joiners = setOf('\u200C', '\u200D')
-    private val latin = Regex("(?:[A-Za-z]\\.){2,}|[A-Za-z][\\p{IsLatin}'’]*")
+    private val latin = Regex("(?:[A-Za-z]\\.){2,}|[A-Za-z][A-Za-zÀ-ɏ'’]*")
     private val numeric = Regex("(₹?)($D+(?:,$D{2,3})*)(?:\\.($D{1,4}))?(%?)")
     private val digitRun = Regex("$D+")
     private val spaces = Regex("\\s+")
@@ -125,8 +151,11 @@ object IndicText {
             text = times(text, rules)
             // "OTP 482913" is a code: one digit at a time (the number step reads each).
             text = codeAfterWord.replace(text) { m -> m.groupValues[1] + m.groupValues[2] + m.groupValues[3].toCharArray().joinToString(" ") }
+            // One digit at a time, like every number too long to be a quantity.
+            text = phone.replace(text, "$1$2")
             text = rupeeWords.replace(text, "₹")
-            text = units(text, rules)
+            text = scaledRupees.replace(text) { m -> "${m.groupValues[1]} ${m.groupValues[2]} ${rules.rupees} " }
+            text = units(text, rules.units.ifEmpty { if (english != null) englishUnits else emptyMap() }, rules.minus)
             text = english(text, rules, english)
             text = numbers(text, rules)
         }
@@ -179,7 +208,9 @@ object IndicText {
                 val h = m.groupValues[1].toInt()
                 val min = (m.groupValues[2].ifEmpty { m.groupValues[3] }).toInt()
                 if (min > 59 || h > 23) m.value
-                else " ${rules.cardinal(h)}${if (min == 0) "" else " " + rules.cardinal(min)} "
+                // AM/PM stays, for the English step to spell: "10:30 PM" isn't 10:30 in the morning.
+                else " ${rules.cardinal(h)}${if (min == 0) "" else " " + rules.cardinal(min)} " +
+                    m.groupValues[4].uppercase().let { if (it.isEmpty()) "" else it + "M " }
             }
         }
         return times(text, rules, hour, minute)
@@ -205,21 +236,21 @@ object IndicText {
     }
 
     // The longest symbols first, so "mm" isn't read as "m" + "m".
-    private val unitCache = HashMap<Rules, Regex>()
+    private val unitCache = HashMap<Map<String, String>, Regex>()
 
-    private fun units(text: String, rules: Rules): String {
-        if (rules.units.isEmpty()) return text
+    private fun units(text: String, units: Map<String, String>, minusWord: String): String {
+        if (units.isEmpty()) return text
         val pattern = synchronized(unitCache) {
-            unitCache.getOrPut(rules) {
-                val symbols = rules.units.keys.sortedByDescending { it.length }.joinToString("|") { Regex.escape(it) }
+            unitCache.getOrPut(units) {
+                val symbols = units.keys.sortedByDescending { it.length }.joinToString("|") { Regex.escape(it) }
                 Regex("(?<![${DIGITS}A-Za-z])(-?)($D+(?:,$D{2,3})*(?:\\.$D{1,4})?)\\s*($symbols)(?![A-Za-z²0-9])")
             }
         }
         return pattern.replace(text) { m ->
             val (sign, number, symbol) = m.destructured
-            val word = rules.units.getValue(symbol)
+            val word = units.getValue(symbol)
             // Below zero only for temperatures; "-5 kg" keeps its dash (a pause).
-            val minus = if (sign.isNotEmpty() && symbol.startsWith("°") && rules.minus.isNotEmpty()) rules.minus + " " else sign
+            val minus = if (sign.isNotEmpty() && symbol.startsWith("°") && minusWord.isNotEmpty()) "$minusWord " else sign
             " $minus$number $word "
         }
     }

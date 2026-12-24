@@ -89,13 +89,15 @@ class TtsClient(context: Context, private val events: Events) {
     }
 
     /**
-     * Says [text] in [languageTag]'s default QVoice voice (or the current
-     * language when null): the Pronunciation screen's "Listen" (D-066).
+     * Says [text] in [languageTag]'s default QVoice voice (null: the phone's
+     * language, else English): the Pronunciation screen's "Listen" (D-066).
      * Goes through the engine like any app, so saved corrections apply.
      */
     fun speakIn(text: String, languageTag: String?): String? {
         if (!isReady) return null
-        if (languageTag != null) tts.setLanguage(java.util.Locale.forLanguageTag(languageTag))
+        // Set every time: the language of the last "Listen" would otherwise stay.
+        val locale = languageTag?.let(java.util.Locale::forLanguageTag) ?: java.util.Locale.getDefault()
+        if (tts.setLanguage(locale) < TextToSpeech.LANG_AVAILABLE && languageTag == null) tts.setLanguage(java.util.Locale.ENGLISH)
         tts.setSpeechRate(1f)
         tts.setPitch(1f)
         val id = "qv-${counter.incrementAndGet()}"

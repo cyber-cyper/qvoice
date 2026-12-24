@@ -224,6 +224,7 @@ object EnglishInScript {
         "police" to "pʊliːs", "hello" to "hɛləʊ", "today" to "tʊdeɪ", "tomorrow" to "tʊmɒɹəʊ", "government" to "ɡʌvəɹmɛnt",
         "camera" to "kæməɹə", "engineer" to "ɪndʒɪnɪəɹ", "tour" to "tuːɹ", "video" to "viːdɪəʊ", "restaurant" to "ɹɛstɒɹɛnt",
         "delhi" to "dɪlliː", "bengaluru" to "bɛŋɡəluːɹuː", "hyderabad" to "haɪdəɹɑːbɑːd", "kolkata" to "kəʊlkɑːtɐ",
+        "kilometre" to "kɪləʊmiːtəɹ", "kilogram" to "kɪləʊɡɹɑːm", "gram" to "ɡɹɑːm",
     )
     /** "ticket", "college", "payment": India says the written e where English mumbles it. */
     private fun asWritten(word: String, ipa: String): String = when {

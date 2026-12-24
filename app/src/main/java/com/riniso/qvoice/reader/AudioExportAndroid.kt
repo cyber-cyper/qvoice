@@ -56,9 +56,11 @@ class TtsFileRenderer(context: Context) : AudioExport.Renderer {
             // and the cut would put a seam near each paragraph's start.
             val params = Bundle().apply { putBoolean(QVoiceTtsService.PARAM_QUEUED_AHEAD, true) }
             if (engine.synthesizeToFile(text, params, out, id) != TextToSpeech.SUCCESS) return false
-            // Generous: the slowest voices (Indic Tiny, LATENCY_HIGH) take about
-            // as long as the speech itself on older phones.
-            val ok = withTimeoutOrNull(60_000L + text.length * 300L) { done.await() } ?: false
+            // Only against an engine that hangs, so generous: Kokoro on a Galaxy
+            // M31 needs 4 s per second of speech, about 260 ms a character at
+            // normal speed and more when slowed down.
+            val perChar = 600 / rate.coerceIn(0.25f, 1f)
+            val ok = withTimeoutOrNull(60_000L + (text.length * perChar).toLong()) { done.await() } ?: false
             if (!ok) engine.stop()
             return ok && out.length() > WAV_HEADER
         } finally {

@@ -12,9 +12,30 @@ owner build logs, limitations) are in commit `8027f6b` and on the branch
 
 ## 1.2.0 (versionCode 5), in progress
 
-Slices 37–58 below, with their versions set: 1.2.0, versionCode 5 (1.1.1,
+Slices 37–59 below, with their versions set: 1.2.0, versionCode 5 (1.1.1,
 the Kokoro hotfix, is 4). Not uploaded yet: the owner's phone checks come
 first.
+
+## Unreleased — slice 59, fixes from the review before 1.2.0 (branch `l1-indic-languages`)
+
+All code since 1.1.0 was read again. Fixed:
+
+- **Amounts in Indian-language text:** "₹1.5 लाख" was read "one rupee fifty
+  paise lakh"; it and "₹500 கோடி" now say the scale, then the rupees.
+- "10:30 PM" lost its PM in the ten languages without clock words; it is
+  spelled now. "5 km" and the like say the unit in full. A mobile number
+  written "98765 43210" is read digit by digit.
+- **Save as audio:** cancelling while the file was being copied left it
+  behind; starting again right after a cancel could lose the new export's
+  files; Kokoro on an older phone at slow speed could run out of time and
+  fail.
+- **Pronunciation → Listen** for "All languages" used the language of the
+  previous Listen; now the phone's.
+- An English word stayed silent until the voice was reloaded if eSpeak NG's
+  data couldn't be unpacked the first time (storage full).
+
+Also checked: every text pattern compiles in ICU, the regular-expression
+engine Android uses (the unit tests run on Java's).
 
 ## Unreleased — slice 58, all voice downloads from QVoice's own releases (branch `l1-indic-languages`)
 

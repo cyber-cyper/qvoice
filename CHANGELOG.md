@@ -34,6 +34,9 @@ QVoice itself is unchanged; this too is the sister apps' speech client.
   as having no voice.
 - 8 more client tests (47). "Device check" now also freezes QVoice before a
   text and before an alarm.
+- "Device check" waits for the end of an install. Android once stopped the
+  install job after 0.7 s (1 of about 30 installs); QVoice installed the voice
+  later by itself, as intended, but the check had already called it a failure.
 
 ## After 1.2.0 — slice 63, RinisoSpeech 1.1.2 against the real QVoice (branch `rs-device-check`)
 

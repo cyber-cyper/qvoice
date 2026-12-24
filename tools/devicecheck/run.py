@@ -120,6 +120,12 @@ def wait_log(pattern, seconds, every=3):
     return None
 
 
+def stopped_jobs():
+    """Android's own reasons, from its job history."""
+    history = adb("shell", "dumpsys", "jobscheduler", check=False).splitlines()
+    return "\n".join(l.strip() for l in history if APP in l and "STOP" in l)[-2000:]
+
+
 def speak(case, out):
     ident, language, voice, text, shortest, longest = case
     quoted = "'" + text.replace("'", "'\\''") + "'"
@@ -408,8 +414,14 @@ def main():
         try:
             add(language, card, button)
             if voice_id:
-                line = wait_log(rf"Install {re.escape(voice_id)}: \S+ in.*", 420)
+                # Android may stop the install job and run it again later
+                # (RETRY_LATER); only the end counts.
+                line = wait_log(rf"Install {re.escape(voice_id)}: (INSTALLED|FAILED) in.*", 420)
                 ok = bool(line) and "INSTALLED" in line
+                stopped = adb("logcat", "-d", "-v", "brief", check=False).count(f"Install {voice_id}: RETRY_LATER")
+                if stopped:
+                    line = f"{line}, after Android stopped the job {stopped} time(s)"
+                    print(stopped_jobs(), flush=True)
                 results.append(f"{'PASS' if ok else 'FAIL'} add {card}: {line or 'not installed in 7 minutes'}")
             else:
                 time.sleep(3)

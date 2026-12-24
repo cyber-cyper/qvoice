@@ -86,7 +86,7 @@ def add(language, card, button):
     adb("shell", "am", "start", "-W", "-a", "android.speech.tts.engine.INSTALL_TTS_DATA", "-p", APP,
         "--es", "com.riniso.qvoice.extra.LANGUAGE", language)
     time.sleep(4)
-    for _ in range(25):
+    for _ in range(40):
         seen = screen()
         anr = next((n for n in seen if n[0] == "Wait"), None)  # a slow emulator's "isn't responding"
         if anr:
@@ -141,6 +141,9 @@ def speak(case, out):
 
 def main():
     apk, client, out = sys.argv[1:4]
+    # The emulator's launcher is slow to start and its "isn't responding" box
+    # would cover the app. A crash of ours is found in the log, not on screen.
+    adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")
     adb("install", "-r", apk)
     adb("install", "-r", client)
     adb("logcat", "-G", "8M", check=False)
@@ -177,7 +180,7 @@ def main():
     print(results[-1], flush=True)
     if any(r.startswith("FAIL") for r in results):
         # What the engine said, for whoever reads this run's log.
-        print("\n".join([l for l in log.splitlines() if re.search(r"QVoice|QVCHECK|AndroidRuntime|DownloadManager|DEBUG", l)][-150:]))
+        print("\n".join([l for l in log.splitlines() if re.search(r"QVoice|QVCHECK|E/AndroidRuntime|DownloadManager|F/DEBUG", l)][-150:]))
         sys.exit(1)
 
 

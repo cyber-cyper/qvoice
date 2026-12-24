@@ -4,17 +4,19 @@
 Adds voices the way a user does (the voice library, tap Download, wait), then
 has another app speak with them, and looks at what came out. It is there for
 what unit tests can't see: R8 removing something native code needs, the
-downloads from QVoice's own releases, Android's download and job services.
+downloads from QVoice's own releases, Android's download and job services,
+the system's "Save to" screen, the phone's audio encoder.
 How a voice SOUNDS still needs ears; the speech recogniser in listen.py only
 shows that the words are there.
 
 Usage: run.py <qvoice.apk> <client.apk> <folder for the WAV files>
 """
-import array, math, re, subprocess, sys, time, wave
+import array, math, re, struct, subprocess, sys, time, wave
 import xml.etree.ElementTree as ET
 
 APP = "com.riniso.qvoice.debug"
 CLIENT = "com.riniso.qvoice.devicecheck"
+CRASHES = []
 
 # (language to open the library on, the card's title, its button, voice id)
 VOICES = [
@@ -139,6 +141,136 @@ def speak(case, out):
     return f"{'PASS' if ok else 'FAIL'} {ident}: {seconds:.1f} s at {rate} Hz, loudness {loud:.0f}"
 
 
+def crash_lines():
+    # Asked for after each check, because check_pronunciation empties the log.
+    return [l for l in adb("logcat", "-d", "-v", "brief", check=False).splitlines()
+            if "FATAL EXCEPTION" in l or "Fatal signal" in l or f"Process: {APP}" in l]
+
+
+def find(match, tries=12, scroll=False):
+    """The first node whose text equals [match] (ignoring case) or fits it, waiting for it to appear."""
+    fits = match if callable(match) else lambda t: t.lower() == match.lower()
+    seen = []
+    for _ in range(tries):
+        seen = screen()
+        node = next((n for n in seen if fits(n[0])), None)
+        if node:
+            return node
+        if scroll:
+            adb("shell", "input", "swipe", "500", "1500", "500", "1000", "400")
+        time.sleep(1)
+    raise RuntimeError(f"not on screen: {match if isinstance(match, str) else 'what was expected'}; "
+                       f"seen: {[n[0][:60] for n in seen]}")
+
+
+def check_licence(out):
+    """An Indian voice's licence dialog opens with the credit CC BY asks for."""
+    adb("shell", "am", "force-stop", APP)
+    adb("shell", "am", "start", "-W", "-a", "android.speech.tts.engine.INSTALL_TTS_DATA", "-p", APP,
+        "--es", "com.riniso.qvoice.extra.LANGUAGE", "ta")
+    time.sleep(4)
+    find("Tamil (Indic Tiny)", scroll=True)
+    for _ in range(6):
+        seen = screen()
+        title = next((i for i, n in enumerate(seen) if n[0] == "Tamil (Indic Tiny)"), None)
+        link = next((n for n in seen[title:] if n[0].startswith("Licence: ")), None) if title is not None else None
+        if link:
+            break
+        adb("shell", "input", "swipe", "500", "1500", "500", "1200", "400")
+    else:
+        raise RuntimeError("no licence button under the Tamil voice")
+    tap(link)
+    return find(lambda t: t.startswith("Credit: Sulabh Katiyar"))[0][:90]
+
+
+def seconds_of(wav):
+    with wave.open(wav) as w:
+        return w.getnframes() / w.getframerate()
+
+
+def check_pronunciation(out):
+    """A correction typed in the app changes what another app hears, and Listen speaks."""
+    word, sound = "QZX", "one two three four five six seven eight nine ten"
+    line = speak(("before", "en-US", "kitten-nano-en", word, 0.3, 4), out)
+    if line.startswith("FAIL"):
+        raise RuntimeError(line)
+    adb("shell", "am", "force-stop", APP)
+    adb("shell", "am", "start", "-W", "-n", f"{APP}/com.riniso.qvoice.ui.MainActivity",
+        "--es", "com.riniso.qvoice.SCREEN", "PRONUNCIATION")
+    for label, text in (("Word as written", word), ("Say it as", sound)):
+        tap(find(label))
+        adb("shell", "input", "text", text.replace(" ", "%s"))
+        adb("shell", "input", "keyevent", "111")  # Escape: the keyboard goes, the screen stays
+        time.sleep(1)
+    tap(find("Save", scroll=True))
+    find(f"{word} \u2192 {sound}", scroll=True)
+    CRASHES.extend(crash_lines())
+    adb("logcat", "-c", check=False)
+    tap(find(f"Listen to {word}", scroll=True))
+    spoke = wait_log(rf"Spoke {len(word)} chars for {re.escape(APP)} with.*", 60)
+    if not spoke:
+        raise RuntimeError("Listen didn't speak")
+    line = speak(("after", "en-US", "kitten-nano-en", word, 1, 9), out)
+    if line.startswith("FAIL"):
+        raise RuntimeError(line)
+    before, after = seconds_of(f"{out}/before.wav"), seconds_of(f"{out}/after.wav")
+    if after < 1.5 * before:
+        raise RuntimeError(f"the correction isn't heard: {before:.1f} s before, {after:.1f} s after")
+    return f"'{word}' took {before:.1f} s, corrected {after:.1f} s; Listen spoke"
+
+
+def m4a_seconds(data):
+    """Length from the file's movie header; an M4A cut short has none."""
+    at = data.find(b"mvhd")
+    if data[4:8] != b"ftyp" or at < 0:
+        raise RuntimeError("not a finished M4A file")
+    if data[at + 4] == 1:
+        scale, length = struct.unpack(">IQ", data[at + 24:at + 36])
+    else:
+        scale, length = struct.unpack(">II", data[at + 16:at + 24])
+    return length / scale
+
+
+def saved_files():
+    return [f for f in adb("shell", "find /sdcard/ -name '*.m4a' 2>/dev/null", check=False).splitlines() if f.strip()]
+
+
+def save_as_audio(text):
+    """Shares [text] to the reader and picks Save as audio, up to the system's Save button."""
+    adb("shell", "am", "force-stop", APP)
+    adb("shell", f"am start -W -a android.intent.action.SEND -t text/plain -n {APP}/com.riniso.qvoice.ui.ReaderActivity "
+                 f"--es android.intent.extra.TEXT '{text}'")
+    time.sleep(4)
+    tap(find("More options"))
+    tap(find("Save as audio"))
+    time.sleep(3)
+    tap(find("Save"))
+
+
+def check_save_as_audio(out):
+    """Cancelling leaves no file behind; the next export right after it gives a whole one."""
+    if saved_files():
+        raise RuntimeError(f"files from before: {saved_files()}")
+    save_as_audio("This long text is saved as audio and then cancelled halfway. " * 110)
+    tap(find("Cancel"))
+    time.sleep(4)
+    left = saved_files()
+    if left:
+        raise RuntimeError(f"Cancel left {left}")
+    save_as_audio("The second file is saved right after the first one was cancelled. " * 4)
+    find("Audio saved", tries=60)
+    files = saved_files()
+    if len(files) != 1:
+        raise RuntimeError(f"expected one file, found {files}")
+    data = adb("exec-out", f"cat '{files[0]}'", binary=True)
+    with open(f"{out}/saved.m4a", "wb") as f:
+        f.write(data)
+    seconds = m4a_seconds(data)
+    if not 8 <= seconds <= 40:
+        raise RuntimeError(f"{seconds:.1f} s of audio for four sentences")
+    return f"{files[0].rsplit('/', 1)[-1]}: {seconds:.1f} s, {len(data) // 1024} KB; nothing left of the cancelled one"
+
+
 def main():
     apk, client, out = sys.argv[1:4]
     # The emulator's launcher is slow to start and its "isn't responding" box
@@ -171,10 +303,19 @@ def main():
         except Exception as e:
             results.append(f"FAIL {case[0]}: {e}")
         print(results[-1], flush=True)
+    CRASHES.extend(crash_lines())
+    for name, check in (("licence dialog", check_licence), ("pronunciation", check_pronunciation),
+                        ("save as audio", check_save_as_audio)):
+        try:
+            results.append(f"PASS {name}: {check(out)}")
+        except Exception as e:
+            results.append(f"FAIL {name}: {e}")
+        CRASHES.extend(crash_lines())
+        print(results[-1], flush=True)
     log = adb("logcat", "-d", "-v", "brief", check=False)
     with open(f"{out}/logcat.txt", "w", encoding="utf-8") as f:
         f.write(log)
-    crashes = [l for l in log.splitlines() if ("FATAL EXCEPTION" in l or "Fatal signal" in l or f"Process: {APP}" in l)]
+    crashes = list(dict.fromkeys(CRASHES))
     ours = APP in "\n".join(crashes)
     results.append(f"{'FAIL' if ours else 'PASS'} no crash" + (": " + " | ".join(crashes[:6]) if ours else ""))
     print(results[-1], flush=True)

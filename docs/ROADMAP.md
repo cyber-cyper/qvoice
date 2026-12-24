@@ -95,8 +95,8 @@ What can ship is limited by licences, not by the engine (licence check of
 | **L5** | eSpeak NG (GPL) for the 100+ languages no neural voice covers: robotic, but better than nothing. Needs a native build step. | Owner chose it, 23 Dec 2026 (D-070). |
 
 **Sister apps meanwhile:**
-- **LifeCue stays on RinisoSpeech 1.1.0** (A-C3). 1.1.2 needs a
-  watchdog and a phone test first.
+- **LifeCue stays on RinisoSpeech 1.1.0** (A-C3). 1.1.2 has its
+  watchdog (slice 61) and needs a phone test first.
 - **QTune: Tamil Wisdom** gains QVoice Tamil automatically after R7: its
   Automatic setting picks QVoice once QVoice lists Tamil.
 

@@ -12,9 +12,22 @@ owner build logs, limitations) are in commit `8027f6b` and on the branch
 
 ## 1.2.0 (versionCode 5), in progress
 
-Slices 37–60 below, with their versions set: 1.2.0, versionCode 5 (1.1.1,
+Slices 37–61 below, with their versions set: 1.2.0, versionCode 5 (1.1.1,
 the Kokoro hotfix, is 4). Not uploaded yet: the owner's phone checks come
 first.
+
+## Unreleased — slice 61, RinisoSpeech 1.1.2 gets a watchdog (branch `l1-indic-languages`)
+
+Nothing in QVoice itself changed; this is the speech client the sister apps
+copy (`integration/`).
+
+- An engine that accepts a text and then stops answering no longer holds up
+  everything behind it: after a minute (plus the time the text could need)
+  the phone's own engine speaks it (`QVOICE_STALLED`).
+- An alarm is spoken by the phone's engine even when QVoice can't be stopped;
+  before, it ended with an error, silently.
+- The facts for app chats know 1.2.0's Indian, Indian English and Basic
+  voices. The client's tests (37) now run on every push.
 
 ## Unreleased — slice 60, a release build for the phone (branch `l1-indic-languages`)
 

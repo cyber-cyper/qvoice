@@ -55,6 +55,11 @@ jobs:
       - name: Static checks
         run: python3 tools/check_project.py
 
+      # The sister apps' speech client: outside the app, so Gradle doesn't
+      # compile it. The runner image has kotlinc.
+      - name: RinisoSpeech tests
+        run: bash integration/verification/26C/run.sh
+
       # No Gradle wrapper in the repository (Android Studio reads the
       # version from gradle/wrapper/gradle-wrapper.properties); this installs
       # the same Gradle and caches its downloads between runs.

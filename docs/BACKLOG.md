@@ -128,9 +128,8 @@ ChatGPT's per-slice backlog (25A–32B3A4W) is in commit `8027f6b`.
 ## Sister apps
 
 - **LifeCue stays on RinisoSpeech 1.1.0.** The 1.1.2 candidate
-  (`integration/26C-PILOT.md`) runs one request at a time with no watchdog
-  after a start, so a stuck engine could silence an alarm. It needs a
-  watchdog and a phone test before any app uses it (review A-C3).
+  (`integration/26C-PILOT.md`) has its watchdog since slice 61 (review
+  A-C3); it needs a phone test in one app before the others take it.
 - **QTune: Tamil Wisdom** picks up QVoice Tamil by itself after R7
   (Automatic).
 

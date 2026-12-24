@@ -6,16 +6,16 @@ Prepared 25 November 2026 from the QVoice project (repository state: version
 needs to add QVoice's voices to that app, plus a template for the handover
 that chat sends back.
 
-## RinisoSpeech 1.1.2 candidate: on hold (15 Dec 2026)
+## RinisoSpeech 1.1.2 candidate: ready for a phone test (24 Dec 2026)
 
-`code/` holds the 1.1.2 candidate (slice 26C): one request at a time, file
-renders included, with fallback keeping the queue position. It was tested
-against a fake TextToSpeech only, and it has no watchdog after a request
-starts, so an engine that never answers stalls the queue, and in LifeCue
-that would mean a silent alarm (`../docs/REVIEW-2026-12.md`, A-C3). **The
-apps stay on 1.1.0** (commit `bbd1f4c`, `integration/code/`) until 1.1.2
-has a watchdog and has passed a phone test in one app. Its pilot notes:
-`26C-PILOT.md`.
+`code/` holds the 1.1.2 candidate: one request at a time, file renders
+included, with fallback keeping the queue position (slice 26C), and since
+slice 61 a watchdog: an engine that stops answering loses the request to the
+phone's own engine instead of stalling the queue, which in LifeCue would
+have meant a silent alarm (`../docs/REVIEW-2026-12.md`, A-C3). Tested against
+a fake TextToSpeech only (37 tests). **The apps stay on 1.1.0** (commit
+`bbd1f4c`, `integration/code/`) until 1.1.2 has passed a phone test in one
+app: `26C-PILOT.md`.
 
 ## The apps
 

@@ -64,6 +64,8 @@ jobs:
       - name: Start the emulator
         run: |
           set -euo pipefail
+          # avdmanager and the emulator disagree on the default folder.
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"; mkdir -p "$ANDROID_AVD_HOME"
           bin="$ANDROID_HOME/cmdline-tools/latest/bin"
           image='system-images;android-34;google_apis;x86_64'
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
@@ -71,7 +73,7 @@ jobs:
           # `yes` ends with a broken pipe, which pipefail would count as an error.
           (yes || true) 2> /dev/null | "$bin/sdkmanager" --install emulator platform-tools "$image" > /dev/null
           echo no | "$bin/avdmanager" create avd -n check -k "$image" -d pixel_6
-          cat >> "$(ls -d ~/.android/avd/check.avd ~/.config/.android/avd/check.avd 2>/dev/null | head -1)/config.ini" <<'CFG'
+          cat >> "$ANDROID_AVD_HOME/check.avd/config.ini" <<'CFG'
           disk.dataPartition.size=8G
           hw.ramSize=4096
           CFG

@@ -70,8 +70,10 @@ jobs:
       # rule crashes only release builds), resource shrinking and lint's
       # release checks. Unsigned and never distributed; the source URL is the
       # real one from gradle.properties.
+      # releaseCheck is the same build, installable next to the Play version,
+      # for checks on the owner's phone.
       - name: Release build check (R8, lint)
-        run: gradle assembleRelease
+        run: gradle assembleRelease assembleReleaseCheck
 
       # A gate like the others since its first run came back without errors
       # (slice 20). Warnings don't fail it; errors do.

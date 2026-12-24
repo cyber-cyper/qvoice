@@ -279,6 +279,14 @@ this file. On the phone, in QVoice debug:
 
 Report only what went wrong, if anything.
 
+## Slice 60 — the checks below, in the release build
+
+`gradle test assembleReleaseCheck`, then
+`adb install -r app\build\outputs\apk\releaseCheck\app-releaseCheck.apk`.
+It replaces "QVoice debug" and keeps its voices. About must show
+"1.2.0-slice60-release". Then do the open checks of slices 38–59 in it: what
+works here works in the Play build.
+
 ## Slice 59 — fixes from the review — 2 minutes
 
 1. Hindi voice: `सरकार ने ₹1.5 लाख करोड़ और ₹500 करोड़ दिए। बैठक 10:30 PM पर है।`

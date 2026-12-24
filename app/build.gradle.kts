@@ -113,7 +113,7 @@ android {
         debug {
             // Which development slice a test build is ("1.1.0-slice33");
             // release builds show the versionName alone.
-            versionNameSuffix = "-slice59"
+            versionNameSuffix = "-slice60"
             // Voice families still on trial (Indic Tiny Tamil, roadmap R4-R6):
             // listed in debug builds only (D-063).
             buildConfigField("boolean", "EXPERIMENTAL_VOICES", "true")
@@ -134,7 +134,23 @@ android {
                 "proguard-rules.pro",
             )
         }
+        // The release build for the owner's phone checks (slice 60): shrunk by
+        // R8 and not debuggable, exactly like the upload to Play, but signed
+        // with the debug key and named like the debug app, so it installs over
+        // "QVoice debug" and keeps its downloaded voices. Problems only R8 or
+        // a release build has (a class native code looks up by name) then show
+        // before Play. Never upload it: Play wouldn't take its package name.
+        create("releaseCheck") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-slice60-release"
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += "release"
+        }
     }
+
+    // The debug app's name, engine label and shortcuts, which name its package.
+    sourceSets.getByName("releaseCheck").res.srcDir("src/debug/res")
 
     compileOptions {
         // Built-in Kotlin takes its JVM target from targetCompatibility.

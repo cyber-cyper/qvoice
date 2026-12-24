@@ -12,9 +12,16 @@ owner build logs, limitations) are in commit `8027f6b` and on the branch
 
 ## 1.2.0 (versionCode 5), in progress
 
-Slices 37–59 below, with their versions set: 1.2.0, versionCode 5 (1.1.1,
+Slices 37–60 below, with their versions set: 1.2.0, versionCode 5 (1.1.1,
 the Kokoro hotfix, is 4). Not uploaded yet: the owner's phone checks come
 first.
+
+## Unreleased — slice 60, a release build for the phone (branch `l1-indic-languages`)
+
+- New build type `releaseCheck`: what Play gets (R8, no debug code), but
+  installable over "QVoice debug" with its voices kept. The Indian and Basic
+  voices had never run in a shrunk build on a phone. About shows
+  "1.2.0-slice60-release". The app itself is unchanged.
 
 ## Unreleased — slice 59, fixes from the review before 1.2.0 (branch `l1-indic-languages`)
 

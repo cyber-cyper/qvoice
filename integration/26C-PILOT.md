@@ -16,9 +16,23 @@ there is no post-start watchdog, that is over.
   error: the system engine speaks it.
 - **Alarms must still set `startTimeoutMs`** (a few seconds): the watchdog's
   minute is a safety net, too long for an alarm.
-- Phone test for it, besides the ones below: while a long text is being
-  read, `adb shell am force-stop com.riniso.qvoice`; the app must speak on
-  with the phone's voice or report an error, and the next request must work.
+- **Tested against the real QVoice (slice 63)** on an Android 14 emulator,
+  with Google's engine as the phone's own (`tools/devicecheck/run.py`): QVoice
+  busy with another app's text (an alarm with `startTimeoutMs` is spoken by
+  the phone's engine, the other text goes on), crashed and frozen in the
+  middle of a text (the phone's engine speaks the whole text), and used again
+  a minute later. The main thread was held up for 2 s at most (frozen, on a slow
+  emulator; about 1 s otherwise), well under Android's 5 s "isn't responding".
+- **A QVoice that is frozen before it is asked (slice 64)** is covered too, on
+  the same emulator: a text goes to the phone's engine after the watchdog's
+  time, an alarm after its `startTimeoutMs`. All calls that wait for an engine
+  run on a thread of the client's own, and the main thread waits half a second
+  at most for each. Callbacks still arrive on the main thread.
+- `voices()` and `canSpeak()` answer "none" for an engine that is silent for
+  5 s. Don't store that answer as final; ask again next time.
+- So the phone test in the app only needs to cover the app: an alarm that
+  speaks, one with the screen off, and one after
+  `adb shell am force-stop com.riniso.qvoice`.
 
 Attach this package and the latest LifeCue source to its own development chat. Review the existing helper and all call sites before copying the two canonical files; preserve app-specific behaviour and versionCode, and do not publish. Build with actual Android SDK, warnings-as-errors where configured. Verify FIFO mixed English/Tamil, fallback with QVoice missing/slow/refusing, Stop and flush, alarm latency, duplicate callbacks, and no unintended overlap. For file-rendering sister apps verify API 26+ and writable parent directories, successful atomic replacement and cancellation/failure preserving prior output. Compare user experience with deployed 1.1.0; especially gap between utterances and queue head blocking. Send build/test logs, source diff and any incompatibilities back to QVoice. No rollout until owner approves.
 

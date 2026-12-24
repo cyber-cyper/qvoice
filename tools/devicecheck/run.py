@@ -110,14 +110,20 @@ def add(language, card, button):
         tap(ask)
 
 
-def wait_log(pattern, seconds):
+def wait_log(pattern, seconds, every=3):
     end = time.time() + seconds
     while time.time() < end:
         m = re.search(pattern, adb("logcat", "-d", "-v", "brief", check=False))
         if m:
             return m.group(0)
-        time.sleep(3)
+        time.sleep(every)
     return None
+
+
+def stopped_jobs():
+    """Android's own reasons, from its job history."""
+    history = adb("shell", "dumpsys", "jobscheduler", check=False).splitlines()
+    return "\n".join(l.strip() for l in history if APP in l and "STOP" in l)[-2000:]
 
 
 def speak(case, out):
@@ -271,6 +277,123 @@ def check_save_as_audio(out):
     return f"{files[0].rsplit('/', 1)[-1]}: {seconds:.1f} s, {len(data) // 1024} KB; nothing left of the cancelled one"
 
 
+# About ten seconds of speech, so there is time to break the engine in the middle.
+LONG = ("The quick brown fox jumps over the lazy dog, and then it sleeps in the sun until the evening. "
+        "After that it walks home slowly.")
+
+
+def ask(ident, text, extra=""):
+    adb("shell", f"am start -n {CLIENT}/.SpeechCheck --es id {ident} --es text '{text}' {extra}")
+
+
+def expect(ident, what, seconds):
+    """Waits for the end of request [ident]; it must end with [what] and never have blocked the client."""
+    line = wait_log(rf"QVCHECK.*: {ident} (done|error).*", seconds)
+    if not line:
+        raise RuntimeError(f"{ident}: no end within {seconds} s")
+    line = line.split(": ", 1)[1].strip()
+    blocked = int(re.search(r"blocked (\d+) ms", line).group(1))
+    if not line.startswith(f"{ident} {what}") or blocked > 4000:  # Android gives up on an app after 5 s
+        raise RuntimeError(f"expected '{what}' without blocking, got '{line}'")
+    return line
+
+
+def fallback(ident, reason):
+    if not wait_log(rf"QVCHECK.*: {ident} fallback {reason}", 5):
+        raise RuntimeError(f"{ident}: no fallback {reason}")
+
+
+def break_while_speaking(ident, signal):
+    ask(ident, LONG)
+    if not wait_log(rf"QVCHECK.*: {ident} started QVOICE", 40, every=0.3):
+        raise RuntimeError(f"{ident} didn't start on QVoice")
+    pid = adb("shell", "pidof", APP).strip()
+    adb("shell", "kill", f"-{signal}", pid)
+    return pid
+
+
+def client_plain(out):
+    ask("plain", "Hello from another app.")
+    line = expect("plain", "done QVOICE", 60)
+    engines = wait_log(r"QVCHECK.*: engines.*", 10)
+    print(engines, flush=True)
+    return line
+
+
+def client_alarm(out):
+    """QVoice is busy with another app's long text: an alarm can't wait for it."""
+    text = "This other app has a long text for the same engine. " * 60
+    adb("shell", f"am start -n {CLIENT}/.Check --es id busy --es lang en-US --es voice kitten-nano-en --es text '{text}'")
+    if not wait_log(r"QVCHECK.*: busy voice", 60, every=0.3):
+        raise RuntimeError("the other app's text didn't start")
+    ask("alarm", "Wake up, it is seven in the morning.", "--ei start_timeout 1500")
+    line = expect("alarm", "done SYSTEM", 60)
+    fallback("alarm", "QVOICE_NO_SOUND_IN_TIME")
+    if not wait_log(r"QVCHECK.*: busy done", 300):
+        raise RuntimeError("the other app's text was cut off by the alarm")
+    return line
+
+
+def client_crash(out):
+    """QVoice dies in the middle; later it is used again."""
+    break_while_speaking("crash", 9)
+    line = expect("crash", "done SYSTEM", 120)
+    fallback("crash", "QVOICE_STALLED")
+    time.sleep(62)
+    ask("aftercrash", "Back again.")
+    expect("aftercrash", "done QVOICE", 60)
+    return line
+
+
+def client_frozen(out):
+    """QVoice's process stands still, so calls into it don't return."""
+    pid = break_while_speaking("frozen", "STOP")
+    try:
+        line = expect("frozen", "done SYSTEM", 120)
+        fallback("frozen", "QVOICE_STALLED")
+        # Still frozen: QVoice rests, so the next text doesn't wait for it.
+        ask("whilefrozen", "The next text.")
+        expect("whilefrozen", "done SYSTEM", 20)
+    finally:
+        adb("shell", "kill", "-CONT", pid, check=False)
+    time.sleep(62)
+    ask("afterfrozen", "Back again.")
+    expect("afterfrozen", "done QVOICE", 60)
+    return line
+
+
+def client_frozen_before(out):
+    """QVoice already stands still when it is asked, first by a text, then by an alarm."""
+    def frozen(action):
+        pid = adb("shell", "pidof", APP).strip()
+        adb("shell", "kill", "-STOP", pid)
+        try:
+            return action()
+        finally:
+            adb("shell", "kill", "-CONT", pid, check=False)
+
+    def text():
+        ask("asleep", "A text for an engine that stands still.")
+        line = expect("asleep", "done SYSTEM", 60)
+        fallback("asleep", "QVOICE_STALLED")
+        return line
+
+    def alarm():
+        ask("alarmasleep", "Wake up, it is seven in the morning.", "--ei start_timeout 1500")
+        line = expect("alarmasleep", "done SYSTEM", 30)
+        fallback("alarmasleep", "QVOICE_NO_SOUND_IN_TIME")
+        return line
+
+    first = frozen(text)
+    time.sleep(62)
+    ask("awake", "Back again.")
+    expect("awake", "done QVOICE", 60)
+    second = frozen(alarm)
+    ask("awakeagain", "Back again.")
+    expect("awakeagain", "done QVOICE", 60)
+    return f"{first}; {second}"
+
+
 def main():
     apk, client, out = sys.argv[1:4]
     # The emulator's launcher is slow to start and its "isn't responding" box
@@ -278,6 +401,9 @@ def main():
     adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")
     adb("install", "-r", apk)
     adb("install", "-r", client)
+    adb("root", check=False)  # for client_crash and the client_frozen checks
+    time.sleep(5)
+    adb("wait-for-device")
     adb("logcat", "-G", "8M", check=False)
     adb("logcat", "-c", check=False)
     results = []
@@ -288,8 +414,14 @@ def main():
         try:
             add(language, card, button)
             if voice_id:
-                line = wait_log(rf"Install {re.escape(voice_id)}: \S+ in.*", 420)
+                # Android may stop the install job and run it again later
+                # (RETRY_LATER); only the end counts.
+                line = wait_log(rf"Install {re.escape(voice_id)}: (INSTALLED|FAILED) in.*", 420)
                 ok = bool(line) and "INSTALLED" in line
+                stopped = adb("logcat", "-d", "-v", "brief", check=False).count(f"Install {voice_id}: RETRY_LATER")
+                if stopped:
+                    line = f"{line}, after Android stopped the job {stopped} time(s)"
+                    print(stopped_jobs(), flush=True)
                 results.append(f"{'PASS' if ok else 'FAIL'} add {card}: {line or 'not installed in 7 minutes'}")
             else:
                 time.sleep(3)
@@ -305,7 +437,10 @@ def main():
         print(results[-1], flush=True)
     CRASHES.extend(crash_lines())
     for name, check in (("licence dialog", check_licence), ("pronunciation", check_pronunciation),
-                        ("save as audio", check_save_as_audio)):
+                        ("save as audio", check_save_as_audio),
+                        ("client: speaks with QVoice", client_plain), ("client: alarm while QVoice is busy", client_alarm),
+                        ("client: QVoice crashes", client_crash), ("client: QVoice freezes", client_frozen),
+                        ("client: QVoice frozen before it is asked", client_frozen_before)):
         try:
             results.append(f"PASS {name}: {check(out)}")
         except Exception as e:

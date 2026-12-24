@@ -13,7 +13,8 @@ included, with fallback keeping the queue position (slice 26C), and since
 slice 61 a watchdog: an engine that stops answering loses the request to the
 phone's own engine instead of stalling the queue, which in LifeCue would
 have meant a silent alarm (`../docs/REVIEW-2026-12.md`, A-C3). Tested against
-a fake TextToSpeech only (37 tests). **The apps stay on 1.1.0** (commit
+a fake TextToSpeech (47 tests) and, since slice 63, the real QVoice on an
+emulator, also while it is busy, crashed or frozen. **The apps stay on 1.1.0** (commit
 `bbd1f4c`, `integration/code/`) until 1.1.2 has passed a phone test in one
 app: `26C-PILOT.md`.
 
@@ -24,7 +25,7 @@ app: `26C-PILOT.md`.
 | QVoice Text To Speech Offline | com.riniso.qvoice | (the engine) | — |
 | QTune: Quote Ringtones | com.riniso.qtune | English quotes | natural offline English voices, male and female |
 | LifeCue Alarm Clock & Reminder | com.riniso.lifecue | English quotes, reminders | the same, plus fast voices that start at once for alarms |
-| QTune: Tamil Wisdom | com.riniso.philosophers | Tamil and English | English through QVoice. **Tamil stays on Google's engine**, because QVoice has no Tamil voice |
+| QTune: Tamil Wisdom | com.riniso.philosophers | Tamil and English | English through QVoice; Tamil too from QVoice 1.2.0 (`03-APP-BRIEFS/qtune-tamil-wisdom.md`). Before that, Tamil is on Google's engine |
 
 ## How to use this package
 

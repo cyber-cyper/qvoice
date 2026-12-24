@@ -16,6 +16,39 @@ Slices 37–62 below, with their versions set: 1.2.0, versionCode 5 (1.1.1,
 the Kokoro hotfix, is 4). Not uploaded yet: the owner's phone checks come
 first.
 
+## After 1.2.0 — slice 64, RinisoSpeech never waits long for an engine (branch `rs-device-check`)
+
+QVoice itself is unchanged; this too is the sister apps' speech client.
+
+- **Fixed:** slice 63 covered an engine that freezes while it speaks. One that
+  was *already* frozen when asked still held the app: Android's calls to
+  choose a language and voice, hand over a text or list the voices wait for the
+  engine without a limit, and they were made on the main thread. Each engine
+  now has its own thread for them, in order; the main thread waits half a
+  second at most for an answer and otherwise handles it when it comes.
+- The alarm's `startTimeoutMs` and the watchdog count from before the engine is
+  asked anything, so both also work when it never answers.
+- An engine that wakes up after its text was given up doesn't say it a second
+  time, and doesn't write a file nobody waits for.
+- `voices()` and `canSpeak()` count an engine that hasn't answered within 5 s
+  as having no voice.
+- 8 more client tests (47). "Device check" now also freezes QVoice before a
+  text and before an alarm.
+- "Device check" waits for the end of an install. Android once stopped the
+  install job after 0.7 s (1 of about 30 installs); QVoice installed the voice
+  later by itself, as intended, but the check had already called it a failure.
+
+## After 1.2.0 — slice 63, RinisoSpeech 1.1.2 against the real QVoice (branch `rs-device-check`)
+
+QVoice itself is unchanged; this is the sister apps' speech client.
+
+- "Device check" now speaks with RinisoSpeech too, while QVoice is busy with
+  another app's text, crashes, or freezes. Busy and crashed passed at once.
+- **Fixed:** with QVoice's process frozen, the watchdog's own "stop" call
+  never came back, so the app hung with it and nothing was said. The client
+  now waits half a second at most for each stop or shutdown call, then goes on
+  to the phone's own engine.
+
 ## Unreleased — slice 62, the release-type build speaks on an emulator (branch `l1-indic-languages`)
 
 A new GitHub workflow, "Device check", installs `releaseCheck` on an Android

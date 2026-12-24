@@ -19,6 +19,12 @@ private fun countQv()=Tts.instances.count{it.requested!=null}
 private fun finish(t:Tts){t.finishInit();Clock.advance(0)}
 private fun done(t:Tts){t.listener!!.onDone(t.sent.last().second);Clock.advance(0)}
 private fun error(t:Tts){t.listener!!.onError(t.sent.last().second,Tts.ERROR);Clock.advance(0)}
+private fun freeze(t:Tts)=java.util.concurrent.CountDownLatch(1).also{t.frozen=it}
+/** An idle, started QVoice that then freezes. */
+private fun idleThenFrozen(s:RinisoSpeech):Pair<Tts,java.util.concurrent.CountDownLatch>{s.speak(request("before"));val q=qv();finish(q);done(q);check(q.sent.size==1);return q to freeze(q)}
+/** The main thread may wait for an engine, but briefly. */
+private fun <T> briefly(block:()->T):T{val from=System.nanoTime();val r=block();val ms=(System.nanoTime()-from)/1_000_000;check(ms<2_500){"blocked $ms ms"};return r}
+private fun eventually(what:String,condition:()->Boolean){val until=System.nanoTime()+5_000_000_000L;while(!condition()){check(System.nanoTime()<until){"never: $what"};Thread.sleep(5)}}
 private fun test(name:String, block:()->Unit){Clock.reset();Tts.reset();block();println("PASS $name")}
 fun main(){
     test("stale init after shutdown does not mark replacement ready"){
@@ -135,5 +141,41 @@ fun main(){
     test("an alarm still speaks when QVoice can't even be stopped") {
         val s=RinisoSpeech(Context());val a=Result();s.speak(RinisoSpeech.Request("a","a",Locale.US,startTimeoutMs=100,callback=a));val q=qv();finish(q);q.stopResult=Tts.ERROR;Clock.advance(100);check(q.closed==1&&a.fallback==listOf(FallbackReason.QVOICE_NO_SOUND_IN_TIME));finish(sys());done(sys());check(a.done==1&&a.errors==0)
     }
-    println("37/37 lifecycle, queue and watchdog tests passed")
+    test("a frozen QVoice doesn't freeze the app: its text and the next one go to the system engine") {
+        val s=RinisoSpeech(Context());val a=Result();val b=Result();s.speak(request("a",a));s.speak(request("b",b));val q=qv();finish(q);start(q);val latch=java.util.concurrent.CountDownLatch(1);q.frozen=latch
+        val from=System.nanoTime();Clock.advance(60_300);check(System.nanoTime()-from<5_000_000_000L);check(a.fallback==listOf(FallbackReason.QVOICE_STALLED));finish(sys());done(sys());done(sys());check(a.done==1&&b.done==1&&a.errors+b.errors==0&&countQv()==1)
+        latch.countDown();val until=System.nanoTime()+5_000_000_000L;while(q.closed==0&&System.nanoTime()<until)Thread.sleep(5);check(q.closed==1);done(q);check(a.done==1&&b.done==1)
+    }
+    test("an alarm isn't held up by a frozen QVoice") {
+        val s=RinisoSpeech(Context());val a=Result();s.speak(RinisoSpeech.Request("a","a",Locale.US,startTimeoutMs=100,callback=a));val q=qv();finish(q);val latch=java.util.concurrent.CountDownLatch(1);q.frozen=latch;Clock.advance(100);check(a.fallback==listOf(FallbackReason.QVOICE_NO_SOUND_IN_TIME));finish(sys());done(sys());check(a.done==1&&a.errors==0);latch.countDown()
+    }
+    test("a request to a QVoice that is already frozen goes to the system engine, and isn't said twice later") {
+        val s=RinisoSpeech(Context());val (q,latch)=idleThenFrozen(s);val a=Result();briefly{s.speak(request("a",a))};check(a.fallback.isEmpty());briefly{Clock.advance(60_000)};check(a.fallback==listOf(FallbackReason.QVOICE_STALLED));finish(sys());done(sys());check(a.done==1&&a.errors==0)
+        val b=Result();briefly{s.speak(request("b",b))};done(sys());check(b.done==1&&countQv()==1)
+        latch.countDown();eventually("shutdown"){q.closed==1};Clock.advance(0);check(q.sent.map{it.first}==listOf("before")&&a.done==1&&a.errors==0)
+    }
+    test("an alarm to a QVoice that is already frozen speaks after its start timeout") {
+        val s=RinisoSpeech(Context());val (q,latch)=idleThenFrozen(s);val a=Result();briefly{s.speak(RinisoSpeech.Request("a","a",Locale.US,startTimeoutMs=1500,callback=a))};briefly{Clock.advance(1500)};check(a.fallback==listOf(FallbackReason.QVOICE_NO_SOUND_IN_TIME));finish(sys());done(sys());check(a.done==1&&a.errors==0);latch.countDown();eventually("shutdown"){q.closed==1};check(q.sent.size==1)
+    }
+    test("a slow QVoice that answers after all is used, without a fallback") {
+        val s=RinisoSpeech(Context());val (q,latch)=idleThenFrozen(s);val a=Result();val b=Result();briefly{s.speak(request("a",a));s.speak(request("b",b))};Clock.advance(3000);latch.countDown();eventually("sent"){q.sent.size==2&&Clock.queue.size>=2};Clock.advance(0);done(q);check(a.done==1&&a.fallback.isEmpty());done(q);check(b.done==1&&b.fallback.isEmpty()&&q.sent.map{it.first}==listOf("before","a","b")&&countSys()==0)
+    }
+    test("a slow QVoice without the language hands over when it answers") {
+        val s=RinisoSpeech(Context());val (q,latch)=idleThenFrozen(s);q.languageResult=Tts.ERROR;val a=Result();briefly{s.speak(request("a",a))};val timers=Clock.queue.size;latch.countDown();eventually("answer"){Clock.queue.size>timers};Clock.advance(0);finish(sys());done(sys());check(a.done==1&&a.fallback.isEmpty()&&q.closed==0&&q.sent.size==1)
+    }
+    test("a file given up by a frozen QVoice isn't written later") {
+        val dir=java.nio.file.Files.createTempDirectory("rs-test").toFile();try{val target=java.io.File(dir,"out.wav");val s=RinisoSpeech(Context());val (q,latch)=idleThenFrozen(s);val a=Result();briefly{s.speak(RinisoSpeech.Request("a","a",Locale.US,file=target,callback=a))};briefly{Clock.advance(60_300)};finish(sys());done(sys());check(a.done==1&&target.readText()=="render:a");latch.countDown();eventually("shutdown"){q.closed==1};check(q.files.isEmpty()&&dir.list()!!.toList()==listOf("out.wav"))}finally{dir.deleteRecursively()}
+    }
+    test("stop() while QVoice is frozen: nothing is said when it wakes up") {
+        val s=RinisoSpeech(Context());val (q,latch)=idleThenFrozen(s);val a=Result();briefly{s.speak(request("a",a));s.stop()};latch.countDown();eventually("shutdown"){q.closed==1};Clock.advance(60_300);check(q.sent.size==1&&a.fallback.isEmpty()&&a.done+a.errors==0&&countSys()==0)
+    }
+    test("warm-up and the lists for a settings screen don't hang on a frozen QVoice") {
+        val s=RinisoSpeech(Context());val (_,latch)=idleThenFrozen(s);briefly{s.warmUp(Locale.US)};finish(sys());var can:Pair<Boolean,Boolean>?=null;var listed:List<RinisoSpeech.VoiceOption>?=null
+        briefly{s.canSpeak(Locale.US){q,system->can=q to system}};check(can==null);briefly{Clock.advance(5000)};check(can==false to true)
+        briefly{s.voices(null){listed=it}};briefly{Clock.advance(5000)};check(listed!!.map{it.engine}==listOf(SpeechRouting.Engine.SYSTEM));latch.countDown()
+    }
+    test("a QVoice that freezes while starting is left behind") {
+        val s=RinisoSpeech(Context());val a=Result();s.speak(request("a",a));val q=qv();val latch=freeze(q);briefly{finish(q)};briefly{Clock.advance(4000)};check(a.fallback==listOf(FallbackReason.QVOICE_SLOW_TO_START));finish(sys());done(sys());check(a.done==1);briefly{Clock.advance(30_000)};latch.countDown();eventually("shutdown"){q.closed==1};check(q.sent.isEmpty())
+    }
+    println("47/47 lifecycle, queue and watchdog tests passed")
 }

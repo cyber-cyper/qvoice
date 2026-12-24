@@ -23,9 +23,13 @@ there is no post-start watchdog, that is over.
   middle of a text (the phone's engine speaks the whole text), and used again
   a minute later. The main thread was held up for 2 s at most (frozen, on a slow
   emulator; about 1 s otherwise), well under Android's 5 s "isn't responding".
-- Not covered: a request made to a QVoice that froze *earlier* and hasn't
-  been given up yet; Android's own calls to choose a language and voice have
-  no time limit.
+- **A QVoice that is frozen before it is asked (slice 64)** is covered too, on
+  the same emulator: a text goes to the phone's engine after the watchdog's
+  time, an alarm after its `startTimeoutMs`. All calls that wait for an engine
+  run on a thread of the client's own, and the main thread waits half a second
+  at most for each. Callbacks still arrive on the main thread.
+- `voices()` and `canSpeak()` answer "none" for an engine that is silent for
+  5 s. Don't store that answer as final; ask again next time.
 - So the phone test in the app only needs to cover the app: an alarm that
   speaks, one with the screen off, and one after
   `adb shell am force-stop com.riniso.qvoice`.

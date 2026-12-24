@@ -23,6 +23,13 @@ import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.util.ArrayDeque
 import java.util.Locale
+import java.util.concurrent.ExecutionException
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
+import java.util.concurrent.FutureTask
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * This file's version; the same in every app that carries it.
@@ -32,7 +39,7 @@ import java.util.Locale
  * engine, the API 33 package lookup, UTM-tagged Play links, ScriptLanguage.
  */
 // 1.1.2 candidate (slice 26C): ordered requests and owned fallback; a watchdog
-// for engines that stop answering (slice 61).
+// for engines that stop answering (slice 61); engine calls off the main thread (slice 64).
 const val RINISO_SPEECH_VERSION = "1.1.2"
 
 /**
@@ -140,6 +147,9 @@ object QVoice {
  * - An engine that stops answering can't hold up the queue: after
  *   [stallTimeoutMs], plus the time the text itself could need, the request
  *   goes to the system engine (or ends with onError if that one is stuck).
+ * - TextToSpeech's calls wait for the engine's process, without a limit. They
+ *   run on a thread per engine; the main thread waits [CALL_WAIT_MS] for an
+ *   answer at most, so an engine that hangs can't hang the app with it.
  * - Callbacks arrive on the main thread.
  *
  * One instance per app (in its Application or DI graph) or per service; call
@@ -173,8 +183,15 @@ class RinisoSpeech(
          */
         const val MS_PER_LETTER = 300L
 
-        /** How long the main thread waits for an engine to answer a stop or shutdown; they normally take a few ms. */
-        const val CLOSE_WAIT_MS = 500L
+        /**
+         * How long the main thread waits for an engine's answer. They normally
+         * take a few ms; a cold engine on a slow phone can need longer, and its
+         * answer is then handled when it comes.
+         */
+        const val CALL_WAIT_MS = 500L
+
+        /** How long a list of voices or languages may take before an engine counts as having none. */
+        const val QUERY_TIMEOUT_MS = 5_000L
     }
 
     private val app = context.applicationContext
@@ -250,6 +267,66 @@ class RinisoSpeech(
         private var hardTimer: Runnable? = null
         private val waiting = ArrayList<(TextToSpeech?) -> Unit>()
 
+        /** One thread for this connection's calls, so they reach the engine in the order they were made. */
+        private var calls: ExecutorService? = null
+
+        /** Runs [call] on the engine's thread without waiting for it. */
+        fun tell(call: (TextToSpeech) -> Unit) {
+            val engine = tts ?: return
+            calls?.execute {
+                try { call(engine) } catch (e: Exception) { android.util.Log.w("RinisoSpeech", "Engine call failed", e) }
+            }
+        }
+
+        /**
+         * Runs [call] on the engine's thread and [then] on the main thread:
+         * at once when the answer is there within [CALL_WAIT_MS], else when it
+         * comes. A connection closed meanwhile gives no answer any more, except
+         * with [giveUpMs]: [then] is called by that time, with a failure.
+         */
+        fun <T : Any> ask(giveUpMs: Long? = null, call: (TextToSpeech) -> T, then: (Result<T>) -> Unit) {
+            val engine = tts
+            val thread = calls
+            if (engine == null || thread == null) return then(Result.failure(IllegalStateException("Engine closed")))
+            val connection = epoch
+            val task = FutureTask { call(engine) }
+            thread.execute(task)
+            answerOf(task)?.let { return then(it) }
+            var answered = false
+            fun once(result: Result<T>) {
+                if (answered) return
+                answered = true
+                then(result)
+            }
+            // Behind the call on the same thread, so its answer is there by then.
+            thread.execute {
+                val late = answerOf(task) ?: return@execute
+                main.post { if (epoch == connection) once(late) }
+            }
+            giveUpMs?.let { main.postDelayed({ once(Result.failure(TimeoutException())) }, it) }
+        }
+
+        /** Runs [call] behind the calls already made; null when it failed or isn't back within [CALL_WAIT_MS]. */
+        fun <T : Any> within(call: (TextToSpeech) -> T): T? {
+            val engine = tts ?: return null
+            val task = FutureTask { call(engine) }
+            calls?.execute(task) ?: return null
+            return answerOf(task)?.getOrNull()
+        }
+
+        /** The task's result, or null when it takes longer than [CALL_WAIT_MS]. */
+        private fun <T : Any> answerOf(task: FutureTask<T>): Result<T>? = try {
+            Result.success(task.get(CALL_WAIT_MS, TimeUnit.MILLISECONDS))
+        } catch (e: TimeoutException) {
+            null
+        } catch (e: InterruptedException) {
+            Thread.currentThread().interrupt()
+            null
+        } catch (e: ExecutionException) {
+            android.util.Log.w("RinisoSpeech", "Engine call failed", e)
+            Result.failure(e.cause ?: e)
+        }
+
         /** Runs [action] with the started engine, or null when unavailable. */
         fun use(action: (TextToSpeech?) -> Unit) {
             if (failed && SystemClock.elapsedRealtime() - failedAt >= RETRY_AFTER_MS) shutdown()
@@ -269,28 +346,14 @@ class RinisoSpeech(
             val listener = TextToSpeech.OnInitListener { status ->
                 main.post {
                     if (!ownsStart(attempt)) return@post
-                    val engine = tts ?: return@post
-                    if (status != TextToSpeech.SUCCESS) {
-                        fail(attempt, FallbackReason.QVOICE_FAILED_TO_START)
-                    } else if (kind == SpeechRouting.Engine.QVOICE && !SpeechRouting.isQVoice(safeVoices(engine))) {
-                        fail(attempt, FallbackReason.QVOICE_REPLACED_BY_ANDROID)
-                    } else {
-                        try {
-                            if (engine.setOnUtteranceProgressListener(progress) != TextToSpeech.SUCCESS) {
-                                fail(attempt, FallbackReason.QVOICE_FAILED_TO_START)
-                                return@post
-                            }
-                            audioAttributes?.let { engine.setAudioAttributes(it) }
-                        } catch (e: Exception) {
-                            fail(attempt, FallbackReason.QVOICE_FAILED_TO_START)
-                            return@post
-                        }
-                        ready = true
-                        cancelTimers()
-                        flushWith(attempt, engine)
+                    if (tts == null) return@post
+                    if (status != TextToSpeech.SUCCESS) return@post fail(attempt, FallbackReason.QVOICE_FAILED_TO_START)
+                    ask(call = { engine -> safeVoices(engine) }) { voices ->
+                        if (ownsStart(attempt)) started(attempt, voices.getOrDefault(emptyList()))
                     }
                 }
             }
+            calls = Executors.newSingleThreadExecutor { task -> Thread(task, "RinisoSpeech $kind").apply { isDaemon = true } }
             try {
                 tts = if (kind == SpeechRouting.Engine.QVOICE) TextToSpeech(app, listener, QVoice.PACKAGE) else TextToSpeech(app, listener)
             } catch (e: Exception) {
@@ -312,6 +375,25 @@ class RinisoSpeech(
             }.also { main.postDelayed(it, hardMs) }
         }
 
+        private fun started(attempt: Long, voices: List<SpeechRouting.VoiceInfo>) {
+            val engine = tts ?: return
+            if (kind == SpeechRouting.Engine.QVOICE && !SpeechRouting.isQVoice(voices)) {
+                return fail(attempt, FallbackReason.QVOICE_REPLACED_BY_ANDROID)
+            }
+            try {
+                // Neither asks the engine's process anything.
+                if (engine.setOnUtteranceProgressListener(progress) != TextToSpeech.SUCCESS) {
+                    return fail(attempt, FallbackReason.QVOICE_FAILED_TO_START)
+                }
+                audioAttributes?.let { engine.setAudioAttributes(it) }
+            } catch (e: Exception) {
+                return fail(attempt, FallbackReason.QVOICE_FAILED_TO_START)
+            }
+            ready = true
+            cancelTimers()
+            flushWith(attempt, engine)
+        }
+
         private fun cancelTimers() {
             softTimer?.let { main.removeCallbacks(it) }
             hardTimer?.let { main.removeCallbacks(it) }
@@ -320,9 +402,12 @@ class RinisoSpeech(
         }
 
         private fun closeEngine() {
-            val old = tts ?: return
+            // Behind any call still under way: when a frozen engine wakes up, a
+            // late "speak" is followed at once by the shutdown that ends it.
+            within { it.shutdown() }
             tts = null
-            within(CLOSE_WAIT_MS) { old.shutdown() }
+            calls?.shutdown()
+            calls = null
         }
 
         private fun fail(attempt: Long, reason: FallbackReason) {
@@ -379,7 +464,9 @@ class RinisoSpeech(
 
     private class Work(val request: Request) {
         var engine: Engine? = null
-        var key: String? = null
+
+        /** The attempt that counts; null once it is over. Also read on the engine's thread. */
+        @Volatile var key: String? = null
         var started = false
         var timer: Runnable? = null
         var watchdog: Runnable? = null
@@ -428,12 +515,11 @@ class RinisoSpeech(
             if (active !== work || work.engine !== engine) return@use
             if (tts == null) return@use failWork(work, engine.failure ?: FallbackReason.QVOICE_SLOW_TO_START)
             try {
-                if (engine === qvoice && work.request.voice?.engine != SpeechRouting.Engine.QVOICE && !hasLanguage(tts, work.request.locale)) {
-                    route(work, system)
-                } else dispatch(work, tts, engine)
+                dispatch(work, engine)
             } catch (e: Exception) {
+                // The engine wasn't asked yet: no place for the file, for example.
                 android.util.Log.w("RinisoSpeech", "Speech dispatch failed", e)
-                if (active === work && work.engine === engine) failWork(work, FallbackReason.QVOICE_REFUSED, stopEngine = work.key != null)
+                if (active === work && work.engine === engine) failWork(work, FallbackReason.QVOICE_REFUSED)
             }
         }
     }
@@ -441,9 +527,9 @@ class RinisoSpeech(
     /** Starts the engines a [locale] needs now, so the first word later comes at once (alarms: call when the alarm fires, before building the text). */
     fun warmUp(locale: Locale) {
         // setLanguage makes an engine load that language's voice.
-        system.use { tts -> if (active == null) tts?.setLanguage(locale) }
+        system.use { if (active == null) system.tell { it.setLanguage(locale) } }
         if (SpeechRouting.engineFor(choice(), QVoice.isInstalled(app), null) == SpeechRouting.Engine.QVOICE) {
-            qvoice.use { tts -> if (active == null && tts != null && hasLanguage(tts, locale)) tts.setLanguage(locale) }
+            qvoice.use { if (active == null) qvoice.tell { if (hasLanguage(it, locale)) it.setLanguage(locale) } }
         }
     }
 
@@ -454,9 +540,8 @@ class RinisoSpeech(
      * user's EngineChoice: the list is where they choose.
      */
     fun voices(locale: Locale?, onResult: (List<VoiceOption>) -> Unit) {
-        fun options(kind: SpeechRouting.Engine, tts: TextToSpeech?): List<VoiceOption> = tts?.let { engine ->
-            val raw = try { engine.voices.orEmpty() } catch (e: Exception) { emptySet<Voice>() }
-            raw.filter { v ->
+        fun options(kind: SpeechRouting.Engine, engine: TextToSpeech): List<VoiceOption> =
+            engine.voices.orEmpty().filter { v ->
                 val info = v.toInfo()
                 !info.requiresNetwork && !info.notInstalled &&
                     (locale == null || info.language.equals(locale.language, ignoreCase = true))
@@ -470,12 +555,10 @@ class RinisoSpeech(
                     fast = SpeechRouting.isFast(info),
                 )
             }.sortedWith(compareBy({ it.locale.toLanguageTag() }, { it.label }))
-        }.orEmpty()
 
-        system.use { sys ->
-            val systemList = options(SpeechRouting.Engine.SYSTEM, sys)
-            if (!QVoice.isInstalled(app)) return@use onResult(systemList)
-            qvoice.use { qv -> onResult(options(SpeechRouting.Engine.QVOICE, qv) + systemList) }
+        query(system, emptyList(), { options(SpeechRouting.Engine.SYSTEM, it) }) { systemList ->
+            if (!QVoice.isInstalled(app)) return@query onResult(systemList)
+            query(qvoice, emptyList(), { options(SpeechRouting.Engine.QVOICE, it) }) { onResult(it + systemList) }
         }
     }
 
@@ -486,10 +569,17 @@ class RinisoSpeech(
      * own "install voice data") instead of failing silently at alarm time.
      */
     fun canSpeak(locale: Locale, onResult: (qvoice: Boolean, system: Boolean) -> Unit) {
-        system.use { sys ->
-            val onSystem = sys?.let { hasLanguage(it, locale) } ?: false
-            if (!QVoice.isInstalled(app)) return@use onResult(false, onSystem)
-            qvoice.use { qv -> onResult(qv?.let { hasLanguage(it, locale) } ?: false, onSystem) }
+        query(system, false, { hasLanguage(it, locale) }) { onSystem ->
+            if (!QVoice.isInstalled(app)) return@query onResult(false, onSystem)
+            query(qvoice, false, { hasLanguage(it, locale) }) { onResult(it, onSystem) }
+        }
+    }
+
+    /** Asks [engine] once it has started; [none] when it can't start, fails or doesn't answer. */
+    private fun <T : Any> query(engine: Engine, none: T, call: (TextToSpeech) -> T, onResult: (T) -> Unit) {
+        engine.use { tts ->
+            if (tts == null) onResult(none)
+            else engine.ask(QUERY_TIMEOUT_MS, call) { onResult(it.getOrDefault(none)) }
         }
     }
 
@@ -515,32 +605,10 @@ class RinisoSpeech(
     }
 
     private fun stopSafely(engine: Engine): Boolean {
-        val tts = engine.tts ?: return true
-        if (!engine.ready) return true
-        if (within(CLOSE_WAIT_MS) { tts.stop() } == TextToSpeech.SUCCESS) return true
+        if (engine.tts == null || !engine.ready) return true
+        if (engine.within { it.stop() } == TextToSpeech.SUCCESS) return true
         engine.shutdown()
         return false
-    }
-
-    /**
-     * [call] on a thread of its own, waiting [ms] for its answer; null when it
-     * failed or is still not back. TextToSpeech's calls wait for the engine's
-     * process, without a limit: on the main thread, a frozen engine would
-     * freeze the app with it, and the watchdog's own stop would be the call
-     * that never returns (seen on an emulator, slice 63). A late call finishes
-     * on its thread once the engine wakes up or is killed.
-     */
-    private fun <T : Any> within(ms: Long, call: () -> T): T? {
-        val answer = java.util.concurrent.atomic.AtomicReference<T?>()
-        val thread = Thread({
-            try { answer.set(call()) } catch (e: Exception) {
-                android.util.Log.w("RinisoSpeech", "Engine stop or shutdown failed", e)
-            }
-        }, "RinisoSpeech close")
-        thread.isDaemon = true
-        thread.start()
-        try { thread.join(ms) } catch (e: InterruptedException) { Thread.currentThread().interrupt() }
-        return answer.get()
     }
 
     private fun discardStaging(work: Work) {
@@ -561,19 +629,19 @@ class RinisoSpeech(
         if (deleteStaging) discardStaging(work)
     }
 
-    private fun dispatch(work: Work, tts: TextToSpeech, engine: Engine) {
+    private enum class Sent { QUEUED, REFUSED, NO_LANGUAGE }
+
+    private fun dispatch(work: Work, engine: Engine) {
         val request = work.request
-        configure(tts, request, engine.kind)
         val file = request.file
         if (file != null) {
             val parent = file.absoluteFile.parentFile ?: throw IllegalArgumentException("No output directory")
             work.staging = File.createTempFile(".riniso-speech-", ".wav", parent)
         }
+        val staging = work.staging
         val key = "rs${++counter}"
         work.key = key
-        val result = if (file != null) tts.synthesizeToFile(request.text, Bundle(), checkNotNull(work.staging), key)
-            else tts.speak(request.text, TextToSpeech.QUEUE_ADD, Bundle(), key)
-        if (result != TextToSpeech.SUCCESS) return failWork(work, FallbackReason.QVOICE_REFUSED)
+        // The clocks start before the engine is asked anything: it may never answer.
         // Before the first sound only the fixed wait counts for speech; a file
         // may be reported as started only when it is done, so its text counts too.
         watch(work, key, if (file != null) needed(request, 0) else 0L)
@@ -584,6 +652,34 @@ class RinisoSpeech(
                 }.also { main.postDelayed(it, ms.coerceAtLeast(0L)) }
             }
         }
+        val asked = AtomicBoolean()
+        engine.ask(call = { tts -> send(tts, work, key, engine.kind, staging, asked) }) { answer ->
+            if (active !== work || work.key != key) return@ask
+            when (answer.getOrNull()) {
+                Sent.QUEUED -> Unit
+                Sent.NO_LANGUAGE -> {
+                    clearAttempt(work)
+                    route(work, system)
+                }
+                Sent.REFUSED -> failWork(work, FallbackReason.QVOICE_REFUSED)
+                null -> failWork(work, FallbackReason.QVOICE_REFUSED, stopEngine = asked.get())
+            }
+        }
+    }
+
+    /** On the engine's thread, where every call may take as long as the engine likes. [asked]: it got the text. */
+    private fun send(tts: TextToSpeech, work: Work, key: String, kind: SpeechRouting.Engine, staging: File?, asked: AtomicBoolean): Sent {
+        val request = work.request
+        val ownVoice = request.voice?.engine == SpeechRouting.Engine.QVOICE
+        if (kind == SpeechRouting.Engine.QVOICE && !ownVoice && !hasLanguage(tts, request.locale)) return Sent.NO_LANGUAGE
+        configure(tts, request, kind)
+        // An engine that hung until now may be long past its turn: the other one
+        // has said the text, and the file it would write is deleted.
+        if (work.key != key) return Sent.REFUSED
+        asked.set(true)
+        val result = if (staging != null) tts.synthesizeToFile(request.text, Bundle(), staging, key)
+            else tts.speak(request.text, TextToSpeech.QUEUE_ADD, Bundle(), key)
+        return if (result == TextToSpeech.SUCCESS) Sent.QUEUED else Sent.REFUSED
     }
 
     /** (Re)starts the watchdog of the attempt [key]: [stallTimeoutMs] on top of [expectedMs]. */

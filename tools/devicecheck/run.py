@@ -356,6 +356,38 @@ def client_frozen(out):
     return line
 
 
+def client_frozen_before(out):
+    """QVoice already stands still when it is asked, first by a text, then by an alarm."""
+    def frozen(action):
+        pid = adb("shell", "pidof", APP).strip()
+        adb("shell", "kill", "-STOP", pid)
+        try:
+            return action()
+        finally:
+            adb("shell", "kill", "-CONT", pid, check=False)
+
+    def text():
+        ask("asleep", "A text for an engine that stands still.")
+        line = expect("asleep", "done SYSTEM", 60)
+        fallback("asleep", "QVOICE_STALLED")
+        return line
+
+    def alarm():
+        ask("alarmasleep", "Wake up, it is seven in the morning.", "--ei start_timeout 1500")
+        line = expect("alarmasleep", "done SYSTEM", 30)
+        fallback("alarmasleep", "QVOICE_NO_SOUND_IN_TIME")
+        return line
+
+    first = frozen(text)
+    time.sleep(62)
+    ask("awake", "Back again.")
+    expect("awake", "done QVOICE", 60)
+    second = frozen(alarm)
+    ask("awakeagain", "Back again.")
+    expect("awakeagain", "done QVOICE", 60)
+    return f"{first}; {second}"
+
+
 def main():
     apk, client, out = sys.argv[1:4]
     # The emulator's launcher is slow to start and its "isn't responding" box
@@ -363,7 +395,7 @@ def main():
     adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")
     adb("install", "-r", apk)
     adb("install", "-r", client)
-    adb("root", check=False)  # for client_crash and client_frozen
+    adb("root", check=False)  # for client_crash and the client_frozen checks
     time.sleep(5)
     adb("wait-for-device")
     adb("logcat", "-G", "8M", check=False)
@@ -395,7 +427,8 @@ def main():
     for name, check in (("licence dialog", check_licence), ("pronunciation", check_pronunciation),
                         ("save as audio", check_save_as_audio),
                         ("client: speaks with QVoice", client_plain), ("client: alarm while QVoice is busy", client_alarm),
-                        ("client: QVoice crashes", client_crash), ("client: QVoice freezes", client_frozen)):
+                        ("client: QVoice crashes", client_crash), ("client: QVoice freezes", client_frozen),
+                        ("client: QVoice frozen before it is asked", client_frozen_before)):
         try:
             results.append(f"PASS {name}: {check(out)}")
         except Exception as e:

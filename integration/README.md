@@ -13,8 +13,8 @@ included, with fallback keeping the queue position (slice 26C), and since
 slice 61 a watchdog: an engine that stops answering loses the request to the
 phone's own engine instead of stalling the queue, which in LifeCue would
 have meant a silent alarm (`../docs/REVIEW-2026-12.md`, A-C3). Tested against
-a fake TextToSpeech (39 tests) and, since slice 63, the real QVoice on an
-emulator. **The apps stay on 1.1.0** (commit
+a fake TextToSpeech (47 tests) and, since slice 63, the real QVoice on an
+emulator, also while it is busy, crashed or frozen. **The apps stay on 1.1.0** (commit
 `bbd1f4c`, `integration/code/`) until 1.1.2 has passed a phone test in one
 app: `26C-PILOT.md`.
 

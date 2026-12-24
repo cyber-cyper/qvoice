@@ -5,7 +5,8 @@ class Looper { companion object { fun getMainLooper()=Looper() } }
 object Clock {
     data class Event(val owner:Handler,val r:Runnable,val due:Long)
     var now=0L
-    val queue=mutableListOf<Event>()
+    /** Thread-safe: late answers are posted from an engine's thread. */
+    val queue:MutableList<Event> = java.util.concurrent.CopyOnWriteArrayList()
     fun reset(){now=0;queue.clear()}
     fun advance(ms:Long){val end=now+ms; while(true){val e=queue.filter{it.due<=end}.minByOrNull{it.due}?:break;queue.remove(e);now=e.due;e.r.run()};now=end}
 }

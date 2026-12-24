@@ -12,6 +12,7 @@ on:
       - 'app/**'
       - 'gradle/**'
       - 'tools/devicecheck/**'
+      - 'integration/code/**'
       - '.github/workflows/device-check.yml'
   workflow_dispatch:
 

@@ -67,6 +67,14 @@ $adb = "C:\Users\Public\sdk\platform-tools\adb.exe"
 & $adb logcat -d -b crash
 ```
 
+## 1.1.1 — Kokoro downloads (branch `hotfix-1.1.1`) — about 5 minutes, on Wi-Fi
+
+Build the commit given in the note with the block above
+(debug), then in QVoice debug › Voices › **Kokoro** › Download (350 MB): it
+must install and Preview must speak (on 1.1.0 it failed after the download).
+Delete it afterwards if you don't want it. Then the release bundle as usual
+(Android Studio › Build › Generate Signed App Bundle) and upload as 1.1.1.
+
 ## 1.1.0 release acceptance (slice 33) — about 40 minutes
 
 Everything that changed in behaviour since 1.0.0, checked once on the M31

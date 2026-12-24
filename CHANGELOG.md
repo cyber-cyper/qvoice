@@ -10,6 +10,21 @@ The detailed notes ChatGPT wrote for each of slices 25A–32B3A4W (test counts,
 owner build logs, limitations) are in commit `8027f6b` and on the branch
 `research/tamil-32B3A4W`, in this file and in `docs/TESTING.md`.
 
+## 1.1.1 (versionCode 4) — Kokoro downloads fixed
+
+- **Kokoro downloads work again.** sherpa-onnx re-uploaded the Kokoro archive
+  on 26 Oct 2026 (now 349,886,476 bytes instead of 349,906,910), so the
+  checksum QVoice pinned on 6 Oct no longer matched: every Kokoro download
+  failed at the check, after the whole 350 MB. The catalogue now pins the
+  current archive. Checked: it is intact, has every file Kokoro needs, its
+  eSpeak NG data is identical to QVoice's shared copy, and it installs to the
+  same size as before (repacked, same content). No other voice changed.
+- The catalogue keeps version 2: only a pin changed, no voice was added or
+  removed, and the remote-catalogue code that versions are for is frozen
+  (D-060). The next catalogue with new voices is version 3.
+- Tests: the remote-catalogue tests read the catalogue's version, size and
+  checksum instead of typing them, so a renewed pin can't break them.
+
 ## Unreleased — slice 36, the blind listening test (branch `r4-tamil-engine`)
 
 Roadmap R6, the tool (D-065). Debug builds only.

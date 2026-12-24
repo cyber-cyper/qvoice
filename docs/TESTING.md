@@ -281,14 +281,13 @@ Report only what went wrong, if anything.
 
 ## Slices 38–62 — what still needs the phone, in `releaseCheck`
 
-The "Device check" workflow (slice 62) covers downloading, installing and
-speaking in the shrunk build. Left for a person:
+The "Device check" workflow (slice 62) covers the rest in the shrunk build:
+downloading, installing and speaking, Pronunciation, Save as audio and the
+licence credit. Left for a person: how Tamil and Hindi **sound**, English
+words included.
 
-1. How Tamil and Hindi **sound**, English words included.
-2. Reader → ⋮ → Save as audio: cancel a long one, save again, play it.
-3. Pronunciation: add a correction, Listen.
-4. The Licence dialog of an Indian voice starts with "Credit: Sulabh
-   Katiyar…".
+- Hindi: `कल doctor के साथ meeting है। SBI का OTP किसी को मत बताइए।`
+- Tamil: `நாளை office-ல் project report கொடுக்க வேண்டும். ₹500 கோடி.`
 
 ## Slice 60 — the checks below, in the release build
 

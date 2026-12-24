@@ -91,7 +91,8 @@ ChatGPT's per-slice backlog (25A–32B3A4W) is in commit `8027f6b`.
     code review of everything since 1.1.0, fixes in, and 1.1.1 merged into
     this branch. **Slice 62:** the
     shrunk build speaks on an emulator (workflow "Device check").
-    **Next:** the owner's checks, then the merge to main and the
+    1.1.1 is on Play and in
+    main (24 Dec 2026). **Next:** the owner listens to Tamil and Hindi, then the merge to main and the
     signed 1.2.0 bundle. **Slice 58 built:** all
     downloads come from QVoice's own releases (D-073); `voices-4` published
     24 Dec 2026, all downloads checked.

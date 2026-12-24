@@ -28,6 +28,10 @@ is unchanged.
   built-in voice, in the build R8 shrinks, no crash.
 - A speech recogniser wrote down the English and the Hindi correctly;
   its Tamil and Kazakh were cut short, and it can't judge how a voice sounds.
+- The same run also types a pronunciation correction and hears it from
+  another app, saves a text as audio right after cancelling one (one whole
+  file, nothing left of the first), and reads the credit line in an Indian
+  voice's licence dialog. All passed, 24 Dec 2026.
 - `voices-4` is published (owner, 24 Dec 2026); all 24 downloads of the
   catalogue were fetched from their public addresses and match.
 

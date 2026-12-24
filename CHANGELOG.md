@@ -24,8 +24,8 @@ QVoice itself is unchanged; this is the sister apps' speech client.
   another app's text, crashes, or freezes. Busy and crashed passed at once.
 - **Fixed:** with QVoice's process frozen, the watchdog's own "stop" call
   never came back, so the app hung with it and nothing was said. The client
-  now waits half a second at most for a stop or shutdown, then goes on to the
-  phone's own engine.
+  now waits half a second at most for each stop or shutdown call, then goes on
+  to the phone's own engine.
 
 ## Unreleased — slice 62, the release-type build speaks on an emulator (branch `l1-indic-languages`)
 

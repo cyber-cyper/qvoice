@@ -21,7 +21,8 @@ there is no post-start watchdog, that is over.
   busy with another app's text (an alarm with `startTimeoutMs` is spoken by
   the phone's engine, the other text goes on), crashed and frozen in the
   middle of a text (the phone's engine speaks the whole text), and used again
-  a minute later. The main thread is held up for a second at most.
+  a minute later. The main thread was held up for 2 s at most (frozen, on a slow
+  emulator; about 1 s otherwise), well under Android's 5 s "isn't responding".
 - Not covered: a request made to a QVoice that froze *earlier* and hasn't
   been given up yet; Android's own calls to choose a language and voice have
   no time limit.

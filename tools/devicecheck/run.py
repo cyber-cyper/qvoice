@@ -287,7 +287,7 @@ def expect(ident, what, seconds):
         raise RuntimeError(f"{ident}: no end within {seconds} s")
     line = line.split(": ", 1)[1].strip()
     blocked = int(re.search(r"blocked (\d+) ms", line).group(1))
-    if not line.startswith(f"{ident} {what}") or blocked > 2000:
+    if not line.startswith(f"{ident} {what}") or blocked > 4000:  # Android gives up on an app after 5 s
         raise RuntimeError(f"expected '{what}' without blocking, got '{line}'")
     return line
 

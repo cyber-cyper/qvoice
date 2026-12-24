@@ -279,6 +279,17 @@ this file. On the phone, in QVoice debug:
 
 Report only what went wrong, if anything.
 
+## Slices 38–62 — what still needs the phone, in `releaseCheck`
+
+The "Device check" workflow (slice 62) covers downloading, installing and
+speaking in the shrunk build. Left for a person:
+
+1. How Tamil and Hindi **sound**, English words included.
+2. Reader → ⋮ → Save as audio: cancel a long one, save again, play it.
+3. Pronunciation: add a correction, Listen.
+4. The Licence dialog of an Indian voice starts with "Credit: Sulabh
+   Katiyar…".
+
 ## Slice 60 — the checks below, in the release build
 
 `gradle test assembleReleaseCheck`, then

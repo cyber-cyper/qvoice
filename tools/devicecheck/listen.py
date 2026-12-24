@@ -20,6 +20,8 @@ for path in sorted(folder.glob("*.wav")):
         rate = w.getframerate()
         x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32) / 32768
     stream = recogniser.create_stream()
+    # Its default stops Tamil and Kazakh, which take more tokens a second, halfway.
+    stream.set_option("max_tokens_per_second", "40")
     stream.accept_waveform(rate, np.concatenate([x, np.zeros(rate // 2, np.float32)]))
     recogniser.decode_stream(stream)
     print(f"{path.stem}: {stream.result.text}", flush=True)

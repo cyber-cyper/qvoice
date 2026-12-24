@@ -12,9 +12,24 @@ owner build logs, limitations) are in commit `8027f6b` and on the branch
 
 ## 1.2.0 (versionCode 5), in progress
 
-Slices 37–61 below, with their versions set: 1.2.0, versionCode 5 (1.1.1,
+Slices 37–62 below, with their versions set: 1.2.0, versionCode 5 (1.1.1,
 the Kokoro hotfix, is 4). Not uploaded yet: the owner's phone checks come
 first.
+
+## Unreleased — slice 62, the release-type build speaks on an emulator (branch `l1-indic-languages`)
+
+A new GitHub workflow, "Device check", installs `releaseCheck` on an Android
+14 emulator, adds voices through the library screen (downloaded from
+QVoice's own releases), and has another app speak with them. The app itself
+is unchanged.
+
+- **First full run, 24 Dec 2026, all passed:** Tamil, Hindi and Indian
+  English (Indic Tiny), Raya (Piper, from `voices-4`), Urdu (Basic) and the
+  built-in voice, in the build R8 shrinks, no crash.
+- A speech recogniser wrote down the English and the Hindi correctly;
+  its Tamil and Kazakh were cut short, and it can't judge how a voice sounds.
+- `voices-4` is published (owner, 24 Dec 2026); all 24 downloads of the
+  catalogue were fetched from their public addresses and match.
 
 ## Unreleased — slice 61, RinisoSpeech 1.1.2 gets a watchdog (branch `l1-indic-languages`)
 

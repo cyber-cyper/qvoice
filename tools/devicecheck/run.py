@@ -74,7 +74,7 @@ def tap(node):
 
 
 def button_of(card, button, seen):
-    """The first [button] after the title [card], unless another card's comes first (then it's off screen)."""
+    """The first [button] below the title [card]; None while either is off screen."""
     for i, n in enumerate(seen):
         if n[0] == card:
             return next((b for b in seen[i + 1:] if b[0] == button), None)

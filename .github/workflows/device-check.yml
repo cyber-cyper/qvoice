@@ -66,7 +66,10 @@ jobs:
           set -euo pipefail
           bin="$ANDROID_HOME/cmdline-tools/latest/bin"
           image='system-images;android-34;google_apis;x86_64'
-          yes | "$bin/sdkmanager" --install emulator platform-tools "$image" > /dev/null
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          # `yes` ends with a broken pipe, which pipefail would count as an error.
+          (yes || true) 2> /dev/null | "$bin/sdkmanager" --install emulator platform-tools "$image" > /dev/null
           echo no | "$bin/avdmanager" create avd -n check -k "$image" -d pixel_6
           cat >> "$(ls -d ~/.android/avd/check.avd ~/.config/.android/avd/check.avd 2>/dev/null | head -1)/config.ini" <<'CFG'
           disk.dataPartition.size=8G

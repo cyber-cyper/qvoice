@@ -113,7 +113,7 @@ android {
         debug {
             // Which development slice a test build is ("1.1.0-slice33");
             // release builds show the versionName alone.
-            versionNameSuffix = "-slice60"
+            versionNameSuffix = "-slice62"
             // Voice families still on trial (Indic Tiny Tamil, roadmap R4-R6):
             // listed in debug builds only (D-063).
             buildConfigField("boolean", "EXPERIMENTAL_VOICES", "true")
@@ -143,14 +143,14 @@ android {
         create("releaseCheck") {
             initWith(getByName("release"))
             applicationIdSuffix = ".debug"
-            versionNameSuffix = "-slice60-release"
+            versionNameSuffix = "-slice62-release"
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += "release"
         }
     }
 
     // The debug app's name, engine label and shortcuts, which name its package.
-    sourceSets.getByName("releaseCheck").res.srcDir("src/debug/res")
+    sourceSets.getByName("releaseCheck").res.directories.add("src/debug/res")
 
     compileOptions {
         // Built-in Kotlin takes its JVM target from targetCompatibility.

@@ -1050,6 +1050,38 @@ Published releases never change (D-069). `RemoteCatalogueSchema` accepts no
 other origin, and `CatalogueUpdatePolicy` knows an installed voice by its
 archive's hash, so voices installed from the old address stay as they are.
 
+**D-074 A sixth voice family, EveryVoice, for OpenBibleTTS's languages (slice 65).**
+OpenBibleTTS (June 2026, arXiv 2606.09553) has FastSpeech2 models for 20+
+languages, trained from scratch on CC BY-SA 4.0 recordings, letters in, no
+phonemizer. `tools/openbible/make_packs.py` turns each into one ONNX graph
+(int8 matrices, other weights 16-bit: 25 MB) and pairs it with the universal
+22 kHz Vocos (27 MB) instead of the publisher's HiFi-GAN, which is ten times
+slower. `engine/everyvoice/` runs them on ONNX Runtime's Java API like Indic
+Tiny (shared code: `OrtGraphs`, `IndicTinySynthesis.istft`). What is in the
+pack and what is in the app: the alphabet, the speakers and their volumes are
+in the pack's `everyvoice.json`, because they belong to the model; number words
+and everything else about the text are in the app (`LocalNumbers`, `LocalText`),
+because a published release never changes and mistakes there must be
+correctable. The reviewed copy of `everyvoice.json` in `tools/packs/` is what
+goes into the archive and what the tests read. The builder checks that the pack
+reads text exactly as the training toolkit did: the first version silently
+lost the full stop, the comma and the question mark.
+The vocoder is in every pack (27 MB twice for someone with two of these
+languages): one shared copy would need a download that is no voice, with its
+own life cycle. Not worth it for now.
+
+**D-075 Urdu script becomes Devanagari in the app (slice 65).**
+The Urdu model's training text is in Devanagari. Urdu script doesn't write short
+vowels, so exchanging letters isn't enough. `tools/urdu/make_urdu.py` makes
+`assets/everyvoice/urdu.txt` (210 KB in the APK): the 22,000 commonest Urdu
+words, spelled by choosing among a letter model's (indic-trans) proposals the
+one that is common in Hindi; about 300 corrected by hand; 11,000 more derived from
+Hindi; and letter rules. `UrduScript` looks up a word, then a known word with an
+ending, then two known words run together, then the rules. On 2,200 rarer words
+kept out of the list, half came out exactly as the list has them, most others
+with one vowel different (and some better than the list). indic-trans is
+AGPL-3.0 and is used only while making the file; no part of it is in the app.
+
 ## What was taken from each reference app, and what was left behind
 
 | App | Taken | Left behind (and why) |

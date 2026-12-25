@@ -314,6 +314,61 @@ inherits that voice's terms.
 Meta's MMS voices (1,100+ languages) are CC BY-NC 4.0: left out. The Indian
 languages come from Indic Tiny instead (roadmap L1, D-063, D-068).
 
+## Search of 25 December 2026: more languages (roadmap L6)
+
+QVoice 1.2.0 speaks 110 languages: 45 with natural voices, 65 only with Basic
+(eSpeak NG) ones. Checked for the gaps:
+
+| Source | Result |
+|---|---|
+| **OpenBibleTTS** (McGill/Mila, June 2026, arXiv 2606.09553; models `multilingual-tts/EveryVoice-OpenBible-*`) | **Usable.** Weights CC BY-SA 4.0 (each model's README), trained from scratch on Open.Bible recordings, CC BY-SA 4.0. Biblica asks for a credit line and that changes are stated. The authors' own vocoder is not needed (below) |
+| **Mimic 3** (Mycroft, 2022; in sherpa-onnx as `vits-mimic3-*`, runs in the engine as it is) | **Afrikaans** (`af_ZA google-nwu`, 9 speakers, recordings openslr.org/32, CC BY-SA 4.0): Whisper CER 0.10-0.16 for the best speakers. **Nepali**: not intelligible to Whisper (0.65-0.9, all 18 speakers), out. **Persian** (haaniye): intelligible, but its source is given as "TBD", out. **Setswana**: not judged yet |
+| **ZONOS3-Mini** (Zyphra, Nov 2026, Apache-2.0) | Has Thai, Malay, Filipino, Urdu, Hebrew, Norwegian, Georgian. About 1.1 GB, and its decoder runs at about real time on a 4-core server: too heavy for phones now. Watch it |
+| **Kitten TTS 2 Mini** (Apache-2.0, 83 MB, 16 languages) | Only Swahili is new. Not needed |
+| MOSS-TTS, VoxCPM2 | Billions of parameters: no |
+
+**The OpenBible trial** (branch `trial-openbible`, `tools/openbible/trial.py`,
+run 51740368577): each FastSpeech2 model (18.3 M parameters) written as ONNX
+gives the same spectrogram as the original (difference below 1e-5). With the
+universal 22 kHz Vocos (`vocos-22khz-univ.onnx`, BSC-LT, 54 MB, one copy for all
+languages) instead of each model's own HiFi-GAN it is about ten times faster
+(RTF 0.02-0.05 against 0.2-0.36 on GitHub's machine) and as intelligible. Int8
+models are 39 MB each and score the same. Load them with everyvoice **0.4.1**:
+0.5.0 rejects or reorders their alphabets.
+
+Letters the recogniser (Omnilingual ASR 300M) got wrong, best speaker,
+everyday sentences / Bible verses:
+
+- clear: Swahili 0/0 %, Hausa 0/3, Ndebele 0/2, Lingala 0/1, Chichewa 5/2,
+  Central Kurdish 5/6, Hiligaynon 6/8, Urdu 4/8, Dholuo 10/4, Luganda 11/3,
+  Ewe 10/6, Chhattisgarhi 14/9, Yoruba 15/3, Shona 18/11, Kikuyu 20/7
+- need a listener: Nepali 15/23, Igbo 23/9, Haitian Creole 28/22 (Whisper
+  15/19), Twi 37/13, Oromo 56/23. The recogniser is weak in some of these on
+  real recordings too, and the everyday sentences were not checked by a speaker.
+
+**What was built from it (slice 65, `voices-5`, D-074, D-075):** all 20 languages and
+Afrikaans. `tools/openbible/voices.py` says which model revision and which speakers;
+`make_packs.py` builds and checks each pack (workflow "Open voices"). Haitian Creole's
+high error is the recogniser's: it hears the words and writes them in French ("Sepandan,
+se pou chak moun" -> "cepandant c'est pour chaque moun"). **Urdu's model reads
+Devanagari**, so the app rewrites Urdu script first (`UrduScript.kt`).
+
+Whose recordings (each checked on bible.com, open.bible or eBible.org, 25 December 2026;
+all CC BY-SA 4.0): Biblica and Davar Partners International: Yoruba, Lingala, Ndebele,
+Ewe, Central Kurdish, Hiligaynon, Nepali, and with Hosanna Igbo. Biblica: Shona, Luganda.
+Biblica's Bible, audio partner not named on the pages found: Swahili, Hausa, Chichewa,
+Kikuyu, Dholuo, Chhattisgarhi, Twi, Oromo. **Not** Biblica: Urdu (Indian Revised Version;
+Davar and Bridge Connectivity Solutions) and Haitian Creole (Bib Sen An, Ron Smith).
+Biblica asks derived works to say what was changed, to carry the sentence "The original
+work by Biblica, Inc. is available for free at www.biblica.com and open.bible." and to
+leave its trademark out of the name: the credit line and each pack's README.txt do.
+
+Afrikaans: speakers 2, 6 and 3 of nine, the clearest (median error 0.12, 0.18, 0.18).
+
+Still without a natural voice: Persian, Thai, Malay, Filipino, Burmese, Khmer,
+Amharic, Cantonese, Hebrew, Serbian, Norwegian, Uzbek, Azerbaijani, Pashto,
+Somali, Zulu, Xhosa, Javanese, Sinhala, among others.
+
 ## Updating the catalogue
 
 1. Download the archives into one folder (QVoice's releases `voices-1` to

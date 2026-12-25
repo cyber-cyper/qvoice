@@ -72,6 +72,7 @@ val COMPONENTS = listOf(
     Component("ONNX Runtime", "Microsoft Corporation", "MIT", "licenses/MIT-onnxruntime.txt"),
     Component("Indian number words (Indic Tiny TTS; indic_numtowords)", "Sulabh Katiyar; AI4Bharat", "MIT", "licenses/MIT-indic-numbers.txt"),
     Component("Number names for the EveryVoice languages (UniNum)", "Google LLC", "Apache-2.0", "licenses/Apache-2.0.txt"),
+    Component("Word list for Urdu script (word frequencies: wordfreq; spellings: indic-trans)", "Robyn Speer; Irshad Ahmad Bhat; QVoice", "CC BY-SA 4.0", "licenses/CC-BY-SA-4.0.txt"),
     Component("KittenTTS nano 0.8 voice", "KittenML", "Apache-2.0", "licenses/Apache-2.0.txt"),
     // Vendored and modified (engine/sonic/Sonic.java notes the changes).
     Component("Sonic (fast speech)", "Bill Cox", "Apache-2.0", "licenses/Apache-2.0.txt"),

@@ -176,8 +176,8 @@ class LocalText(
                 c.isLetter() -> out.append(nearest(c))
                 // Vowel signs and joiners shape the letter before them: without them it is still one word.
                 isMark(c) || c == '\u200C' || c == '\u200D' || c == '\u00AD' -> Unit
-                c in "([{)]}" || c == '\n' -> out.append(", ")
-                else -> out.append(pauses[c]?.takeIf { it in config } ?: " ")
+                c in "([{)]}" || c == '\n' -> out.append(if ("," in config || "،" !in config) ", " else "، ")
+                else -> out.append(pauses[c]?.firstOrNull { it.toString() in config } ?: ' ')
             }
             i++
         }
@@ -211,9 +211,10 @@ class LocalText(
         private val spaces = Regex("\\s+")
         private val repeated = Regex("([.,!?،؟।])\\1+")
         private val apostrophes = setOf('\'', '’', 'ʼ', '‘', '`', '´')
+        /** Marks a voice may lack → what makes the same pause, best first. No voice lacks all of a row. */
         private val pauses = mapOf(
-            ';' to ",", ':' to ",", '–' to ",", '—' to ",", '…' to ".", '?' to ".", '!' to ".",
-            '،' to ",", '؛' to ",", '؟' to ".", '۔' to ".", '।' to ".", ',' to "،", '.' to "।", '·' to ",", '•' to ",",
+            ';' to ",،", ':' to ",،", '–' to ",،", '—' to ",،", '…' to ".।", '?' to "؟.।", '!' to ".।؟",
+            '،' to ",", '؛' to ";,،", '؟' to "?.।", '۔' to ".।", '।' to ".", '॥' to "।.", ',' to "،", '.' to "।", '·' to ",،", '•' to ",،",
         )
 
         private val nearSigns = mapOf(

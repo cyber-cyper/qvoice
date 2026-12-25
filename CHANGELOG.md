@@ -14,6 +14,8 @@ owner build logs, limitations) are in commit `8027f6b` and on the branch
 
 Branch `more-languages`. Needs the release `voices-5` published first.
 
+- QVoice now speaks 125 languages, 66 of them with natural voices (1.2.0:
+  110 and 45).
 - **New in the library:** Urdu, Swahili, Hausa, Yoruba, Igbo, Oromo, Nepali,
   Lingala, Shona, Chichewa, Chhattisgarhi, Twi, Haitian Creole, Luganda,
   Central Kurdish, Hiligaynon, Kikuyu, Ewe, Dholuo and Northern Ndebele

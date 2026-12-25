@@ -43,7 +43,7 @@ class CatalogueAuthenticationTest {
         val signed = sign()
         val result = AuthenticatedCatalogue.verify(payload, signed, ring)
         assertEquals(id(first), result.signerId)
-        assertEquals(24, result.catalogue.entries.size)
+        assertEquals(45, result.catalogue.entries.size)
         assertEquals(8, result.catalogue.version)
         assertEquals(64, result.payloadSha256.length)
         assertTrue(result.payloadBytes().contentEquals(payload))

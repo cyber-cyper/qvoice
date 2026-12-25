@@ -157,6 +157,10 @@ class AppGraph(context: Context) {
         }
     }
 
+    /** Every language the voice library has a voice for, Basic ones included. */
+    val offeredLanguages: Set<String>
+        get() = catalog.entries.flatMapTo(HashSet()) { e -> e.manifest.languages.mapNotNull { TtsLocales.parseTag(it)?.first } }
+
     /** For main-thread work that lasts as long as the app (see [readAloud]). */
     private val mainScope = MainScope()
     private val readerStartup = ReaderStartup()

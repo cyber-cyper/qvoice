@@ -14,6 +14,8 @@ import java.util.Locale;
  * any app would, into files/<id>.wav. Extras: id, text, lang (BCP-47) and,
  * optionally, voice (part of a voice name). The result is one line in the
  * log under QVCHECK, which run.py waits for: "<id> done", or "<id> failed: why".
+ * With the extra clip it only copies that text ("clip done"): adb can type
+ * nothing but plain English letters, so run.py pastes the rest.
  */
 public class Check extends Activity {
     private TextToSpeech tts;
@@ -28,6 +30,12 @@ public class Check extends Activity {
     }
 
     private void start(final Intent intent) {
+        String clip = intent.getStringExtra("clip");
+        if (clip != null) {
+            ((android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(android.content.ClipData.newPlainText("check", clip));
+            result("clip", "done");
+            return;
+        }
         if (tts != null) tts.shutdown();
         // A new connection each time, like a freshly opened app.
         tts = new TextToSpeech(this, new TextToSpeech.OnInitListener() {

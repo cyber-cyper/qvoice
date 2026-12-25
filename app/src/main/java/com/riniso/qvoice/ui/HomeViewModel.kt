@@ -10,6 +10,8 @@ import com.riniso.qvoice.engine.ThreadPolicy
 import com.riniso.qvoice.reader.ReadAloud
 import com.riniso.qvoice.service.ExposedVoice
 import com.riniso.qvoice.service.SampleTexts
+import com.riniso.qvoice.service.ScriptDetector
+import com.riniso.qvoice.service.TextLanguage
 import com.riniso.qvoice.service.TtsLocales
 import com.riniso.qvoice.voices.Gender
 import com.riniso.qvoice.voices.VoiceStore
@@ -73,6 +75,12 @@ data class VoiceRow(
 /** One language the installed voices speak, for the home screen's language chips. */
 data class LanguageChip(val tag: String, val label: String, val voiceCount: Int)
 
+/**
+ * No installed voice reads the text in "Try it" (D-076). [language] is the
+ * one to get a voice for; null when the library has none for this writing.
+ */
+data class VoiceNeed(val language: String?)
+
 data class HomeUiState(
     val engineState: EngineState = EngineState.CONNECTING,
     /** Null until known (the TTS connection reports it). */
@@ -92,6 +100,8 @@ data class HomeUiState(
     val speaking: Boolean = false,
     val timing: Timing? = null,
     val errorCode: Int? = null,
+    /** Speak was pressed on a text no installed voice reads; gone once the text changes or a voice for it is there. */
+    val voiceNeed: VoiceNeed? = null,
     val threads: ThreadsUi = ThreadsUi(choice = 0, auto = 0, options = listOf(0)),
     /** Android holds QVoice under battery restrictions (BatteryCheck): Home says so. */
     val batteryRestricted: Boolean = false,
@@ -145,7 +155,7 @@ class HomeViewModel(app: Application) : AndroidViewModel(app), TtsClient.Events 
         _state.update { it.copy(batteryRestricted = BatteryCheck.isRestricted(getApplication())) }
     }
 
-    fun onTextChange(text: String) = _state.update { it.copy(text = text) }
+    fun onTextChange(text: String) = _state.update { it.copy(text = text, voiceNeed = null) }
 
     fun onRateChange(rate: Float) = _state.update { it.copy(rate = rate) }
 
@@ -155,7 +165,7 @@ class HomeViewModel(app: Application) : AndroidViewModel(app), TtsClient.Events 
 
     fun selectLanguage(tag: String) {
         _state.update { s ->
-            s.copy(selectedLanguage = tag, selectedVoice = null, text = sampleFor(s.text, s.selectedLanguage, tag))
+            s.copy(selectedLanguage = tag, selectedVoice = null, text = sampleFor(s.text, s.selectedLanguage, tag), voiceNeed = null)
         }
         refreshVoices()
     }
@@ -166,8 +176,30 @@ class HomeViewModel(app: Application) : AndroidViewModel(app), TtsClient.Events 
         refreshVoices()
     }
 
+    /**
+     * Reads the text with the selected voice. A text in another writing goes
+     * to an installed voice that reads it (and the list follows, so it's clear
+     * which one speaks); with none installed, Home offers to get one instead
+     * of spelling out "Arabic letter alef".
+     */
     fun speak() {
         val s = _state.value
+        val selected = s.voices.firstOrNull { it.voiceName == s.selectedVoice }
+        if (selected != null && ScriptDetector.isForeignTo(selected.language, s.text)) {
+            val region = TtsLocales.toIso2Region(Locale.getDefault().country)
+            val other = graph.selector.voiceForWriting(s.text, region)
+            if (other == null) {
+                client.stop()
+                _state.update {
+                    it.copy(voiceNeed = VoiceNeed(TextLanguage.toGet(s.text, graph.offeredLanguages)), timing = null, errorCode = null)
+                }
+                return
+            }
+            _state.update { it.copy(selectedLanguage = other.languageTag, selectedVoice = other.name) }
+            refreshVoices()
+            startSpeaking(s.text, other.name, s.rate, s.pitch)
+            return
+        }
         startSpeaking(s.text, s.selectedVoice, s.rate, s.pitch)
     }
 
@@ -202,16 +234,14 @@ class HomeViewModel(app: Application) : AndroidViewModel(app), TtsClient.Events 
         val id = client.speak(text, voiceName, rate, pitch)
         currentUtterance = id
         _state.update {
-            it.copy(speaking = id != null, timing = null, errorCode = if (id == null) TextToSpeech.ERROR else null)
+            it.copy(speaking = id != null, timing = null, errorCode = if (id == null) TextToSpeech.ERROR else null, voiceNeed = null)
         }
     }
 
     private fun refreshVoices() {
         val all = graph.exposedVoices
         val chips = languageChips(all)
-        val catalogueLanguages = graph.catalog.entries
-            .flatMap { e -> e.manifest.languages.map { TtsLocales.parseTag(it)?.first ?: it } }
-            .toSet().size
+        val catalogueLanguages = graph.offeredLanguages.size
         val downloaded = graph.voiceStore.voices().count { !it.bundled }
         _state.update { s ->
             val language = s.selectedLanguage?.takeIf { tag -> chips.any { it.tag == tag } }
@@ -226,6 +256,8 @@ class HomeViewModel(app: Application) : AndroidViewModel(app), TtsClient.Events 
                 catalogueLanguages = catalogueLanguages,
                 downloadedVoices = downloaded,
                 text = sampleFor(s.text, s.selectedLanguage, language),
+                // Back from the library with the voice: Speak works now.
+                voiceNeed = s.voiceNeed?.takeIf { graph.selector.voiceForWriting(s.text, null) == null },
             )
         }
     }

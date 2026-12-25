@@ -1082,6 +1082,23 @@ kept out of the list, half came out exactly as the list has them, most others
 with one vowel different (and some better than the list). indic-trans is
 AGPL-3.0 and is used only while making the file; no part of it is in the app.
 
+**D-076 The text's writing can overrule the voice asked for (slice 66).**
+A request nearly always names a voice, because Android's `setLanguage()` picks
+one; so a name is no sign that a person chose it, and phones set to English ask
+for English whatever the text is. If the asked-for voice's language isn't written
+in the text's script, and an installed voice's is, that voice speaks
+(`VoiceSelector.resolve`). Three limits: text in Latin letters never moves (every
+voice says English words, and an all-English line in a Hindi app belongs to the
+Hindi voice); a voice of the same script is never overruled; and with no other
+voice the asked-for one speaks as before, because an error would leave a screen
+reader silent. QVoice's own Home and reader don't speak then, but offer the
+library at the right language. `TextLanguage` tells the languages of one script
+apart by letters only they use and, for Devanagari, by everyday words. It only
+ranks candidates, so a wrong guess still picks a voice that knows the letters.
+Not used: Android's `TextClassifier.detectLanguage` (API 29+, absent or empty on
+some phones, not testable here); it is the likely next step for Latin letters,
+where counting letters doesn't help.
+
 ## What was taken from each reference app, and what was left behind
 
 | App | Taken | Left behind (and why) |

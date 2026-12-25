@@ -114,7 +114,7 @@ android {
         debug {
             // Which development slice a test build is ("1.1.0-slice33");
             // release builds show the versionName alone.
-            versionNameSuffix = "-slice65"
+            versionNameSuffix = "-slice66"
             // Voice families still on trial (Indic Tiny Tamil, roadmap R4-R6):
             // listed in debug builds only (D-063).
             buildConfigField("boolean", "EXPERIMENTAL_VOICES", "true")
@@ -144,7 +144,7 @@ android {
         create("releaseCheck") {
             initWith(getByName("release"))
             applicationIdSuffix = ".debug"
-            versionNameSuffix = "-slice65-release"
+            versionNameSuffix = "-slice66-release"
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += "release"
         }

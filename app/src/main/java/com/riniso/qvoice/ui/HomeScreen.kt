@@ -89,6 +89,8 @@ import java.util.Locale
 fun HomeScreen(
     onOpenAbout: () -> Unit,
     onOpenVoices: () -> Unit,
+    /** The voice library at one language (TtsLocales' codes: "ur"). */
+    onGetVoiceFor: (String) -> Unit,
     onOpenHelp: () -> Unit,
     onOpenPronunciation: () -> Unit,
     vm: HomeViewModel = viewModel(),
@@ -146,6 +148,7 @@ fun HomeScreen(
                         onSpeak = vm::speak,
                         onStop = vm::stop,
                         onChangeThreads = vm::setThreads,
+                        onGetVoiceFor = onGetVoiceFor,
                     )
                 }
                 item {
@@ -441,6 +444,7 @@ private fun TryItCard(
     onSpeak: () -> Unit,
     onStop: () -> Unit,
     onChangeThreads: (Int) -> Unit,
+    onGetVoiceFor: (String) -> Unit,
 ) {
     ElevatedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -521,6 +525,17 @@ private fun TryItCard(
             state.errorCode?.let { code ->
                 Text(stringResource(R.string.error_speak, code), color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+            }
+            state.voiceNeed?.let { need ->
+                val name = need.language?.let { TtsLocales.localeFor(it).displayLanguage }
+                Text(
+                    if (name != null) stringResource(R.string.try_need_voice, name) else stringResource(R.string.try_need_voice_none),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                )
+                if (need.language != null && name != null) {
+                    Button(onClick = { onGetVoiceFor(need.language) }) { Text(stringResource(R.string.library_language_filter, name)) }
+                }
             }
             ThreadsSetting(state.threads, onChangeThreads)
         }

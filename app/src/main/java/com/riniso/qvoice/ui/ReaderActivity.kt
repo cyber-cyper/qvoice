@@ -28,6 +28,7 @@ import com.riniso.qvoice.reader.PendingReaderLaunch
 import com.riniso.qvoice.reader.ReadAloud
 import com.riniso.qvoice.reader.ReaderLaunchPolicy
 import com.riniso.qvoice.reader.SharedText
+import com.riniso.qvoice.service.TextLanguage
 import com.riniso.qvoice.service.TtsLocales
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -111,7 +112,11 @@ class ReaderActivity : ComponentActivity() {
                     onReadClipboardAnyway = { confirmClipboard(allowSensitive = true) },
                     onClose = { finish() },
                     onOpenVoices = {
-                        startActivity(Intent(this, MainActivity::class.java).putExtra(MainActivity.EXTRA_SCREEN, MainActivity.Screen.VOICES.name))
+                        startActivity(
+                            Intent(this, MainActivity::class.java)
+                                .putExtra(MainActivity.EXTRA_SCREEN, MainActivity.Screen.VOICES.name)
+                                .putExtra(VoiceLibraryLanguage.EXTRA_LANGUAGE, languageToGet()),
+                        )
                     },
                     voicesFor = ::voicesFor,
                     onChooseVoice = { row ->
@@ -173,6 +178,14 @@ class ReaderActivity : ComponentActivity() {
         val language = TtsLocales.toIso2Language(locale.language) ?: return emptyList()
         val current = graph.selector.defaultFor(language, TtsLocales.toIso2Region(locale.country))?.name
         return VoiceRow.listFor(language, graph.exposedVoices, current, graph::speedEstimate)
+    }
+
+    /** The language to show in the library when no installed voice reads the current paragraph; null otherwise (all languages). */
+    private fun languageToGet(): String? {
+        val s = graph.readAloud.state.value
+        val paragraph = s.paragraphs.getOrNull(s.index) ?: return null
+        if (graph.readAloud.localeOf(s.index) != null) return null
+        return TextLanguage.toGet(paragraph, graph.offeredLanguages)
     }
 
     private fun handle(intent: Intent, play: Boolean) {

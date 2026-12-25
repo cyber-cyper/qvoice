@@ -33,7 +33,7 @@ jobs:
         run: |
           set -euo pipefail
           pip install -q torch==2.7.1 torchaudio==2.7.1 --index-url https://download.pytorch.org/whl/cpu
-          pip install -q everyvoice==0.4.1 huggingface_hub onnx onnxruntime sherpa-onnx==1.13.8
+          pip install -q everyvoice==0.4.1 "transformers<5" huggingface_hub onnx onnxruntime sherpa-onnx==1.13.8
           mkdir "$RUNNER_TEMP/models" && cd "$RUNNER_TEMP/models"
           sherpa=https://github.com/k2-fsa/sherpa-onnx/releases/download
           curl -fsSL $sherpa/tts-models/vits-mimic3-af_ZA-google-nwu_low.tar.bz2 | tar xj

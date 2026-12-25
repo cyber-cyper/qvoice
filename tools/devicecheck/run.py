@@ -24,7 +24,10 @@ VOICES = [
     ("hi", "Hindi (Indic Tiny)", "Download", "indic-tiny-hi"),
     ("en", "Indian English (Indic Tiny)", "Download", "indic-tiny-en"),
     ("kk", "Raya, fast (Piper)", "Download", "vits-piper-kk_KZ-raya-x_low"),
-    ("ur", "Urdu (Basic)", "Add", None),  # added on the spot, no install job
+    ("ur", "Urdu (EveryVoice)", "Download", "everyvoice-ur"),
+    ("sw", "Swahili (EveryVoice)", "Download", "everyvoice-sw"),
+    ("af", "Afrikaans (Mimic 3)", "Download", "vits-mimic3-af_ZA-google-nwu_low"),
+    ("fa", "Persian (Basic)", "Add", None),  # added on the spot, no install job
 ]
 # (id, language, part of the voice name or None for the default, text, shortest and longest plausible seconds)
 SPEECH = [
@@ -33,7 +36,10 @@ SPEECH = [
     ("hindi", "hi-IN", None, "कल doctor के साथ meeting है। सरकार ने ₹1.5 लाख करोड़ दिए। बैठक 10:30 PM पर है।", 5, 20),
     ("indianenglish", "en-IN", "indic-tiny-en", "Your SBI account was credited with ₹1,50,000 on 24/12/2026 at 10:30 AM.", 5, 20),
     ("kazakh", "kk-KZ", None, "Сәлеметсіз бе! Сізбен танысқаныма қуаныштымын.", 1, 9),
-    ("urdu", "ur", None, "آپ سے مل کر خوشی ہوئی۔", 1, 6),
+    ("urdu", "ur-PK", None, "السلام علیکم، آپ کیسے ہیں؟ اس کتاب کی قیمت 500 روپے ہے۔", 3, 12),
+    ("swahili", "sw-KE", None, "Habari! Nimefurahi kukutana nawe. Bei ni 1,500.", 2, 12),
+    ("afrikaans", "af-ZA", None, "Goeie môre, hoe gaan dit vandag met jou?", 1, 8),
+    ("persian", "fa", None, "سلام! از آشنایی با شما خوشحالم.", 1, 8),
 ]
 
 

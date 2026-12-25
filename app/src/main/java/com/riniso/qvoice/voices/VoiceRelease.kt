@@ -13,7 +13,8 @@ import com.riniso.qvoice.service.TtsLocales
  * be withdrawn from release builds in one line. Every Indic Tiny voice keeps
  * its Preview line in the library, which asks native speakers to report a
  * wrong word: with no listener check before release, that is now how
- * mistakes come in.
+ * mistakes come in. The EveryVoice languages (D-074) are released the same
+ * way (owner, 25 Dec 2026), and carry the same line.
  */
 object VoiceRelease {
 
@@ -36,5 +37,6 @@ object VoiceRelease {
     }
 
     /** Shown with a Preview badge: new voices native speakers are still checking. */
-    fun isPreview(manifest: VoiceManifest): Boolean = manifest.family == VoiceFamily.INDIC_TINY
+    fun isPreview(manifest: VoiceManifest): Boolean =
+        manifest.family == VoiceFamily.INDIC_TINY || manifest.family == VoiceFamily.EVERYVOICE
 }

@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "everyvoice-ki",
+  "family": "everyvoice",
+  "name": "Kikuyu (EveryVoice)",
+  "version": 1,
+  "sampleRate": 22050,
+  "languages": [
+    "ki-KE"
+  ],
+  "quality": "normal",
+  "espeakData": "none",
+  "files": {
+    "model": "model.onnx",
+    "vocoder": "vocoder.onnx",
+    "extra": {
+      "config": "everyvoice.json"
+    }
+  },
+  "speakers": [
+    {
+      "sid": 0,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+    },
+    {
+      "sid": 1,
+      "key": "male2",
+      "name": "Male 2",
+      "gender": "male"
+    }
+  ],
+  "defaultSpeaker": "male",
+  "license": {
+    "name": "CC BY-SA 4.0",
+    "holder": "OpenBibleTTS, changed for QVoice · recordings: Biblica, Inc. and Davar Partners International. The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible.",
+    "url": "https://huggingface.co/multilingual-tts/EveryVoice-OpenBible-Kikuyu"
+  },
+  "source": {
+    "url": "https://huggingface.co/multilingual-tts/EveryVoice-OpenBible-Kikuyu/tree/f884493380679391a6b4253181e5eb9868c30930"
+  }
+}

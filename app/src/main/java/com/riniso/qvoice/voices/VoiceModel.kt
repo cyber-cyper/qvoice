@@ -3,7 +3,7 @@ package com.riniso.qvoice.voices
 import java.io.File
 
 /**
- * Model families QVoice can run: all but [INDIC_TINY] and [ESPEAK] on sherpa-onnx. [key] is
+ * Model families QVoice can run: all but [INDIC_TINY], [EVERYVOICE] and [ESPEAK] on sherpa-onnx. [key] is
  * the spelling used in voice manifests (qvoice-voice.json) and must never
  * change once shipped.
  *
@@ -25,6 +25,13 @@ enum class VoiceFamily(val key: String) {
      * `text_encoder` and `config` (QVoice's indic-tiny.json).
      */
     INDIC_TINY("indic_tiny"),
+
+    /**
+     * EveryVoice's FastSpeech2 (OpenBibleTTS voices) with the Vocos vocoder,
+     * run on ONNX Runtime's Java API (D-074). Files: `model`, `vocoder`, and
+     * `config` in `extra` (QVoice's everyvoice.json).
+     */
+    EVERYVOICE("everyvoice"),
 
     /**
      * eSpeak NG's own synthesizer, the Basic voices (D-070), run by QVoice's

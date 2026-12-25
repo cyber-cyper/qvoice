@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "everyvoice-hne",
+  "family": "everyvoice",
+  "name": "Chhattisgarhi (EveryVoice)",
+  "version": 1,
+  "sampleRate": 22050,
+  "languages": [
+    "hne-IN"
+  ],
+  "quality": "normal",
+  "espeakData": "none",
+  "files": {
+    "model": "model.onnx",
+    "vocoder": "vocoder.onnx",
+    "extra": {
+      "config": "everyvoice.json"
+    }
+  },
+  "speakers": [
+    {
+      "sid": 0,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+    },
+    {
+      "sid": 1,
+      "key": "male2",
+      "name": "Male 2",
+      "gender": "male"
+    }
+  ],
+  "defaultSpeaker": "male",
+  "license": {
+    "name": "CC BY-SA 4.0",
+    "holder": "OpenBibleTTS, changed for QVoice · recordings: Biblica, Inc. and Davar Partners International. The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible.",
+    "url": "https://huggingface.co/multilingual-tts/EveryVoice-OpenBible-Chhattisgarhi"
+  },
+  "source": {
+    "url": "https://huggingface.co/multilingual-tts/EveryVoice-OpenBible-Chhattisgarhi/tree/f1cc5b3891e12b5f9d2533fafc7e5910e934c978"
+  }
+}

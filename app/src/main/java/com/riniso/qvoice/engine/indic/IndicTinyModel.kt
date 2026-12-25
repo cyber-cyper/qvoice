@@ -1,16 +1,14 @@
 package com.riniso.qvoice.engine.indic
 
-import ai.onnxruntime.OnnxTensor
 import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
 import com.riniso.qvoice.engine.EngineLoadException
+import com.riniso.qvoice.engine.OrtGraphs
 import com.riniso.qvoice.engine.SpeechAudioChunk
 import com.riniso.qvoice.engine.SpeechModel
 import com.riniso.qvoice.engine.TextChunker
 import com.riniso.qvoice.voices.InstalledVoice
 import java.io.File
-import java.nio.FloatBuffer
-import java.nio.LongBuffer
 import java.util.Random
 
 /**
@@ -28,7 +26,7 @@ import java.util.Random
  * - text it can't say is skipped, never refused ([IndicText]).
  */
 class IndicTinyModel private constructor(
-    private val env: OrtEnvironment,
+    private val graphs: OrtGraphs,
     private val encoder: OrtSession,
     private val decoder: OrtSession,
     private val vocoder: OrtSession,
@@ -79,14 +77,14 @@ class IndicTinyModel private constructor(
 
     override fun encode(tokens: LongArray, speaker: Long): IndicTinySynthesis.Encoded {
         val n = tokens.size.toLong()
-        val out = run(
+        val out = graphs.run(
             encoder,
             mapOf(
-                "tokens" to { longs(tokens, 1, n) },
-                "token_lengths" to { longs(longArrayOf(n), 1) },
-                "language" to { longs(longArrayOf(config.languageId), 1) },
-                "speaker" to { longs(longArrayOf(speaker), 1) },
-                "style" to { longs(longArrayOf(config.style), 1) },
+                "tokens" to { graphs.longs(tokens, 1, n) },
+                "token_lengths" to { graphs.longs(longArrayOf(n), 1) },
+                "language" to { graphs.longs(longArrayOf(config.languageId), 1) },
+                "speaker" to { graphs.longs(longArrayOf(speaker), 1) },
+                "style" to { graphs.longs(longArrayOf(config.style), 1) },
             ),
             listOf("mu_x", "logw", "cond"),
         )
@@ -96,42 +94,22 @@ class IndicTinyModel private constructor(
     override fun velocity(x: FloatArray, alignment: IndicTinySynthesis.Alignment, cond: FloatArray, t: Float): FloatArray {
         val f = alignment.paddedFrames.toLong()
         val c = config.melChannels.toLong()
-        return run(
+        return graphs.run(
             decoder,
             mapOf(
-                "x" to { floats(x, 1, c, f) },
-                "mask" to { floats(alignment.mask, 1, 1, f) },
-                "mu" to { floats(alignment.features, 1, c, f) },
-                "t" to { floats(floatArrayOf(t), 1) },
-                "cond" to { floats(cond, 1, config.condDim.toLong()) },
+                "x" to { graphs.floats(x, 1, c, f) },
+                "mask" to { graphs.floats(alignment.mask, 1, 1, f) },
+                "mu" to { graphs.floats(alignment.features, 1, c, f) },
+                "t" to { graphs.floats(floatArrayOf(t), 1) },
+                "cond" to { graphs.floats(cond, 1, config.condDim.toLong()) },
             ),
             listOf("v"),
         ).getValue("v")
     }
 
     override fun spectrum(mel: FloatArray, frames: Int): IndicTinySynthesis.Spectrum {
-        val out = run(vocoder, mapOf("mel" to { floats(mel, 1, config.melChannels.toLong(), frames.toLong()) }), listOf("real", "imag"))
+        val out = graphs.run(vocoder, mapOf("mel" to { graphs.floats(mel, 1, config.melChannels.toLong(), frames.toLong()) }), listOf("real", "imag"))
         return IndicTinySynthesis.Spectrum(out.getValue("real"), out.getValue("imag"))
-    }
-
-    private fun longs(a: LongArray, vararg shape: Long) = OnnxTensor.createTensor(env, LongBuffer.wrap(a), shape)
-    private fun floats(a: FloatArray, vararg shape: Long) = OnnxTensor.createTensor(env, FloatBuffer.wrap(a), shape)
-
-    /** Runs [session], closing every tensor it made; the outputs are copied into plain arrays. */
-    private fun run(session: OrtSession, inputs: Map<String, () -> OnnxTensor>, outputs: List<String>): Map<String, FloatArray> {
-        val tensors = LinkedHashMap<String, OnnxTensor>()
-        try {
-            for ((name, make) in inputs) tensors[name] = make()
-            session.run(tensors).use { result ->
-                return outputs.associateWith { name ->
-                    val value = result.get(name).orElseThrow { IllegalStateException("graph has no output $name") } as OnnxTensor
-                    val buffer = value.floatBuffer
-                    FloatArray(buffer.remaining()).also { buffer.get(it) }
-                }
-            }
-        } finally {
-            tensors.values.forEach { it.close() }
-        }
     }
 
     override fun release() {
@@ -182,7 +160,7 @@ class IndicTinyModel private constructor(
                     }
                     val rules = IndicText.rulesFor(m.languages.firstOrNull(), config.alphabet)
                     val english = EnglishWords.create(m.languages.firstOrNull(), pronouncer)
-                    return IndicTinyModel(env, opened[0], opened[1], opened[2], config, rules, english, m.languages.firstOrNull()?.startsWith("en") == true, m.sampleRate, m.speakers.size.coerceAtLeast(1), threads)
+                    return IndicTinyModel(OrtGraphs(env), opened[0], opened[1], opened[2], config, rules, english, m.languages.firstOrNull()?.startsWith("en") == true, m.sampleRate, m.speakers.size.coerceAtLeast(1), threads)
                 }
             } catch (t: Throwable) {
                 opened.forEach { runCatching { it.close() } }

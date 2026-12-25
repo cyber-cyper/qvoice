@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "id": "everyvoice-ny",
+  "family": "everyvoice",
+  "name": "Chichewa (EveryVoice)",
+  "version": 1,
+  "sampleRate": 22050,
+  "languages": [
+    "ny-MW"
+  ],
+  "quality": "normal",
+  "espeakData": "none",
+  "files": {
+    "model": "model.onnx",
+    "vocoder": "vocoder.onnx",
+    "extra": {
+      "config": "everyvoice.json"
+    }
+  },
+  "speakers": [
+    {
+      "sid": 0,
+      "key": "voice",
+      "name": "Voice",
+      "gender": "unknown"
+    }
+  ],
+  "defaultSpeaker": "voice",
+  "license": {
+    "name": "CC BY-SA 4.0",
+    "holder": "OpenBibleTTS, changed for QVoice · recordings: Biblica, Inc. and Davar Partners International. The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible.",
+    "url": "https://huggingface.co/multilingual-tts/EveryVoice-OpenBible-Chichewa"
+  },
+  "source": {
+    "url": "https://huggingface.co/multilingual-tts/EveryVoice-OpenBible-Chichewa/tree/116964d266fd65040b92ef6702855468cb2d90b3"
+  }
+}

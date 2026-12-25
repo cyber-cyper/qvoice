@@ -1,0 +1,801 @@
+# github.com/google/UniNum b3d9064 (Apache-2.0): number names 0-99 per language, NFC
+sw	0	sifuri
+sw	1	moja
+sw	2	mbili
+sw	3	tatu
+sw	4	nne
+sw	5	tano
+sw	6	sita
+sw	7	saba
+sw	8	nane
+sw	9	tisa
+sw	10	kumi
+sw	11	kumi na moja
+sw	12	kumi na mbili
+sw	13	kumi na tatu
+sw	14	kumi na nne
+sw	15	kumi na tano
+sw	16	kumi na sita
+sw	17	kumi na saba
+sw	18	kumi na nane
+sw	19	kumi na tisa
+sw	20	ishirini
+sw	21	ishirini na moja
+sw	22	ishirini na mbili
+sw	23	ishirini na tatu
+sw	24	ishirini na nne
+sw	25	ishirini na tano
+sw	26	ishirini na sita
+sw	27	ishirini na saba
+sw	28	ishirini na nane
+sw	29	ishirini na tisa
+sw	30	thelathini
+sw	31	thelathini na moja
+sw	32	thelathini na mbili
+sw	33	thelathini na tatu
+sw	34	thelathini na nne
+sw	35	thelathini na tano
+sw	36	thelathini na sita
+sw	37	thelathini na saba
+sw	38	thelathini na nane
+sw	39	thelathini na tisa
+sw	40	arobaini
+sw	41	arobaini na moja
+sw	42	arobaini na mbili
+sw	43	arobaini na tatu
+sw	44	arobaini na nne
+sw	45	arobaini na tano
+sw	46	arobaini na sita
+sw	47	arobaini na saba
+sw	48	arobaini na nane
+sw	49	arobaini na tisa
+sw	50	hamsini
+sw	51	hamsini na moja
+sw	52	hamsini na mbili
+sw	53	hamsini na tatu
+sw	54	hamsini na nne
+sw	55	hamsini na tano
+sw	56	hamsini na sita
+sw	57	hamsini na saba
+sw	58	hamsini na nane
+sw	59	hamsini na tisa
+sw	60	sitini
+sw	61	sitini na moja
+sw	62	sitini na mbili
+sw	63	sitini na tatu
+sw	64	sitini na nne
+sw	65	sitini na tano
+sw	66	sitini na sita
+sw	67	sitini na saba
+sw	68	sitini na nane
+sw	69	sitini na tisa
+sw	70	sabini
+sw	71	sabini na moja
+sw	72	sabini na mbili
+sw	73	sabini na tatu
+sw	74	sabini na nne
+sw	75	sabini na tano
+sw	76	sabini na sita
+sw	77	sabini na saba
+sw	78	sabini na nane
+sw	79	sabini na tisa
+sw	80	themanini
+sw	81	themanini na moja
+sw	82	themanini na mbili
+sw	83	themanini na tatu
+sw	84	themanini na nne
+sw	85	themanini na tano
+sw	86	themanini na sita
+sw	87	themanini na saba
+sw	88	themanini na nane
+sw	89	themanini na tisa
+sw	90	tisini
+sw	91	tisini na moja
+sw	92	tisini na mbili
+sw	93	tisini na tatu
+sw	94	tisini na nne
+sw	95	tisini na tano
+sw	96	tisini na sita
+sw	97	tisini na saba
+sw	98	tisini na nane
+sw	99	tisini na tisa
+ha	0	sifili
+ha	1	ɗaya
+ha	2	biyu
+ha	3	uku
+ha	4	huɗu
+ha	5	biyar
+ha	6	shida
+ha	7	bakwai
+ha	8	takwas
+ha	9	tara
+ha	10	goma
+ha	11	goma da ɗaya
+ha	12	goma da biyu
+ha	13	goma da uku
+ha	14	goma da huɗu
+ha	15	goma da biyar
+ha	16	goma da shida
+ha	17	goma da bakwai
+ha	18	goma da takwas
+ha	19	goma da tara
+ha	20	ashirin
+ha	21	ashirin da ɗaya
+ha	22	ashirin da biyu
+ha	23	ashirin da uku
+ha	24	ashirin da huɗu
+ha	25	ashirin da biyar
+ha	26	ashirin da shida
+ha	27	ashirin da bakwai
+ha	28	ashirin da takwas
+ha	29	ashirin da tara
+ha	30	talatin
+ha	31	talatin da ɗaya
+ha	32	talatin da biyu
+ha	33	talatin da uku
+ha	34	talatin da huɗu
+ha	35	talatin da biyar
+ha	36	talatin da shida
+ha	37	talatin da bakwai
+ha	38	talatin da takwas
+ha	39	talatin da tara
+ha	40	arba'in
+ha	41	arba'in da ɗaya
+ha	42	arba'in da biyu
+ha	43	arba'in da uku
+ha	44	arba'in da huɗu
+ha	45	arba'in da biyar
+ha	46	arba'in da shida
+ha	47	arba'in da bakwai
+ha	48	arba'in da takwas
+ha	49	arba'in da tara
+ha	50	hamsin
+ha	51	hamsin da ɗaya
+ha	52	hamsin da biyu
+ha	53	hamsin da uku
+ha	54	hamsin da huɗu
+ha	55	hamsin da biyar
+ha	56	hamsin da shida
+ha	57	hamsin da bakwai
+ha	58	hamsin da takwas
+ha	59	hamsin da tara
+ha	60	sittin
+ha	61	sittin da ɗaya
+ha	62	sittin da biyu
+ha	63	sittin da uku
+ha	64	sittin da huɗu
+ha	65	sittin da biyar
+ha	66	sittin da shida
+ha	67	sittin da bakwai
+ha	68	sittin da takwas
+ha	69	sittin da tara
+ha	70	saba'in
+ha	71	saba'in da ɗaya
+ha	72	saba'in da biyu
+ha	73	saba'in da uku
+ha	74	saba'in da huɗu
+ha	75	saba'in da biyar
+ha	76	saba'in da shida
+ha	77	saba'in da bakwai
+ha	78	saba'in da takwas
+ha	79	saba'in da tara
+ha	80	tamanin
+ha	81	tamanin da ɗaya
+ha	82	tamanin da biyu
+ha	83	tamanin da uku
+ha	84	tamanin da huɗu
+ha	85	tamanin da biyar
+ha	86	tamanin da shida
+ha	87	tamanin da bakwai
+ha	88	tamanin da takwas
+ha	89	tamanin da tara
+ha	90	casa'in
+ha	91	casa'in da ɗaya
+ha	92	casa'in da biyu
+ha	93	casa'in da uku
+ha	94	casa'in da huɗu
+ha	95	casa'in da biyar
+ha	96	casa'in da shida
+ha	97	casa'in da bakwai
+ha	98	casa'in da takwas
+ha	99	casa'in da tara
+yo	0	òdo
+yo	1	ọ̀kan
+yo	2	èjì
+yo	3	ẹ̀ta
+yo	4	ẹ̀rin
+yo	5	àrún
+yo	6	ẹ̀fà
+yo	7	èje
+yo	8	ẹ̀jọ
+yo	9	ẹ̀sán
+yo	10	ẹ̀wá
+yo	11	ọ̀kànlá
+yo	12	èjìlá
+yo	13	ẹ̀tàlá
+yo	14	ẹ̀rìnlá
+yo	15	ẹ̀ẹ́dógún
+yo	16	ẹ̀rìndínlógún
+yo	17	ẹ̀tàdínlógún
+yo	18	èjìdínlógún
+yo	19	ọ̀kàndínlógún
+yo	20	ogún
+yo	21	ọ̀kànlélógún
+yo	22	èjìlélógún
+yo	23	ẹ̀tàlélógún
+yo	24	ẹ̀rìnlélógún
+yo	25	árùndínlọ́gbọ̀n
+yo	26	ẹ̀rìndínlọ́gbọ̀n
+yo	27	ẹ̀tàdínlọ́gbọ̀n
+yo	28	èjìdínlọ́gbọ̀n
+yo	29	ọ̀kàndínlọ́gbọ̀n
+yo	30	ọgbọ̀n
+yo	31	ọ̀kànlélọ́gbọ̀n
+yo	32	èjìlélọ́gbọ̀n
+yo	33	ẹ̀tàlélọ́gbọ̀n
+yo	34	ẹ̀rìnlélọ́gbọ̀n
+yo	35	àrùndínlógójì
+yo	36	ẹ̀rìndínlógójì
+yo	37	ẹ̀tàdínlógójì
+yo	38	èjìdínlógójì
+yo	39	ọ̀kàndínlógójì
+yo	40	ogójì
+yo	41	ọ̀kànlélógójì
+yo	42	èjìlélógójì
+yo	43	ẹ̀tàlélógójì
+yo	44	ẹ̀rìnlélógójì
+yo	45	àrùndínlàádọ́ta
+yo	46	ẹ̀rìndínlàádọ́ta
+yo	47	ẹ̀tàdínlàádọ́ta
+yo	48	èjìdínlàádọ́ta
+yo	49	ọ̀kàndínlàádọ́ta
+yo	50	àádọ́ta
+yo	51	ọ̀kànlélàádọ́ta
+yo	52	èjìlélàádọ́ta
+yo	53	ẹ̀tàlélàádọ́ta
+yo	54	ẹ̀rìnlélàádọ́ta
+yo	55	àrùndínlọ́gọ́ta
+yo	56	ẹ̀rìndínlọ́gọ́ta
+yo	57	ẹ̀tàdínlọ́gọ́ta
+yo	58	èjìdínlọ́gọ́ta
+yo	59	ọ̀kàndínlọ́gọ́ta
+yo	60	ọgọ́ta
+yo	61	ọ̀kànlélọ́gọ́ta
+yo	62	èjìlélọ́gọ́ta
+yo	63	ẹ̀tàlélọ́gọ́ta
+yo	64	ẹ̀rìnlélọ́gọ́ta
+yo	65	àrùndínlàádọ́rìín
+yo	66	ẹ̀rìndínlàádọ́rìín
+yo	67	ẹ̀tàdínlàádọ́rìín
+yo	68	èjìdínlàádọ́rìín
+yo	69	ọ̀kàndínlàádọ́rìín
+yo	70	àádọ́rin
+yo	71	ọ̀kànléláàdọ́rin
+yo	72	èjìléláàdọ́rin
+yo	73	ẹ̀tàléláàdọ́rin
+yo	74	ẹ̀rìnléláàdọ́rin
+yo	75	àrùndínlọ́gọ́rin
+yo	76	ẹ̀rìndínlọ́gọ́rin
+yo	77	ẹ̀tàdínlọ́gọ́rin
+yo	78	èjìdínlọ́gọ́rin
+yo	79	ọ̀kàndínlọ́gọ́rin
+yo	80	ọgọ́rin
+yo	81	ọ̀kànlélọ́gọ́rin
+yo	82	èjìlélọ́gọ́rin
+yo	83	ẹ̀tàlélọ́gọ́rin
+yo	84	ẹ̀rìnlélọ́gọ́rin
+yo	85	àrùndínlàádọ́rùún
+yo	86	ẹ̀rìndínlàádọ́rùún
+yo	87	ẹ̀tàdínlàádọ́rùún
+yo	88	èjìdínlàádọ́rùún
+yo	89	ọ̀kàndínlàádọ́rùún
+yo	90	àádọ́rùún
+yo	91	ọ̀kànlélàádọ́rùún
+yo	92	èjìlélàádọ́rùún
+yo	93	ẹ̀tàlélàádọ́rùún
+yo	94	ẹ̀rìnlélàádọ́rùún
+yo	95	àrùndínlọ́gọ́rùún
+yo	96	ẹ̀rìndínlọ́gọ́rùún
+yo	97	ẹ̀tàdínlọ́gọ́rùún
+yo	98	èjìdínlọ́gọ́rùún
+yo	99	ọ̀kàndínlọ́gọ́rùún
+sn	0	hapana
+sn	1	potsi
+sn	2	piri
+sn	3	tatu
+sn	4	ina
+sn	5	shanu
+sn	6	tanhatu
+sn	7	nomwe
+sn	8	sere
+sn	9	pfumbamwe
+sn	10	gumi
+sn	11	gumi ne imwe
+sn	12	gumi ne mbiri
+sn	13	gumi ne nhatu
+sn	14	gumi ne ina
+sn	15	gumi ne shanu
+sn	16	gumi ne nhanhatu
+sn	17	gumi ne nomwe
+sn	18	gumi ne sere
+sn	19	gumi ne pfumbamwe
+sn	20	makumi maviri
+sn	21	makumi maviri ne imwe
+sn	22	makumi maviri ne mbiri
+sn	23	makumi maviri ne nhatu
+sn	24	makumi maviri ne ina
+sn	25	makumi maviri ne shanu
+sn	26	makumi maviri ne nhanhatu
+sn	27	makumi maviri ne nomwe
+sn	28	makumi maviri ne sere
+sn	29	makumi maviri ne pfumbamwe
+sn	30	makumi matatu
+sn	31	makumi matatu ne imwe
+sn	32	makumi matatu ne mbiri
+sn	33	makumi matatu ne nhatu
+sn	34	makumi matatu ne ina
+sn	35	makumi matatu ne shanu
+sn	36	makumi matatu ne nhanhatu
+sn	37	makumi matatu ne nomwe
+sn	38	makumi matatu ne sere
+sn	39	makumi matatu ne pfumbamwe
+sn	40	makumi mana
+sn	41	makumi mana ne imwe
+sn	42	makumi mana ne mbiri
+sn	43	makumi mana ne nhatu
+sn	44	makumi mana ne ina
+sn	45	makumi mana ne shanu
+sn	46	makumi mana ne nhanhatu
+sn	47	makumi mana ne nomwe
+sn	48	makumi mana ne sere
+sn	49	makumi mana ne pfumbamwe
+sn	50	makumi mashanu
+sn	51	makumi mashanu ne imwe
+sn	52	makumi mashanu ne mbiri
+sn	53	makumi mashanu ne nhatu
+sn	54	makumi mashanu ne ina
+sn	55	makumi mashanu ne shanu
+sn	56	makumi mashanu ne nhanhatu
+sn	57	makumi mashanu ne nomwe
+sn	58	makumi mashanu ne sere
+sn	59	makumi mashanu ne pfumbamwe
+sn	60	makumi matanhatu
+sn	61	makumi matanhatu ne imwe
+sn	62	makumi matanhatu ne mbiri
+sn	63	makumi matanhatu ne nhatu
+sn	64	makumi matanhatu ne ina
+sn	65	makumi matanhatu ne shanu
+sn	66	makumi matanhatu ne nhanhatu
+sn	67	makumi matanhatu ne nomwe
+sn	68	makumi matanhatu ne sere
+sn	69	makumi matanhatu ne pfumbamwe
+sn	70	makumi manomwe
+sn	71	makumi manomwe ne imwe
+sn	72	makumi manomwe ne mbiri
+sn	73	makumi manomwe ne nhatu
+sn	74	makumi manomwe ne ina
+sn	75	makumi manomwe ne shanu
+sn	76	makumi manomwe ne nhanhatu
+sn	77	makumi manomwe ne nomwe
+sn	78	makumi manomwe ne sere
+sn	79	makumi manomwe ne pfumbamwe
+sn	80	makumi masere
+sn	81	makumi masere ne imwe
+sn	82	makumi masere ne mbiri
+sn	83	makumi masere ne nhatu
+sn	84	makumi masere ne ina
+sn	85	makumi masere ne shanu
+sn	86	makumi masere ne nhanhatu
+sn	87	makumi masere ne nomwe
+sn	88	makumi masere ne sere
+sn	89	makumi masere ne pfumbamwe
+sn	90	makumi mapfumbamwe
+sn	91	makumi mapfumbamwe ne imwe
+sn	92	makumi mapfumbamwe ne mbiri
+sn	93	makumi mapfumbamwe ne nhatu
+sn	94	makumi mapfumbamwe ne ina
+sn	95	makumi mapfumbamwe ne shanu
+sn	96	makumi mapfumbamwe ne nhanhatu
+sn	97	makumi mapfumbamwe ne nomwe
+sn	98	makumi mapfumbamwe ne sere
+sn	99	makumi mapfumbamwe ne pfumbamwe
+ny	0	ziro
+ny	1	imodzi
+ny	2	ziwiri
+ny	3	zitatu
+ny	4	zinayi
+ny	5	zisanu
+ny	6	zisanu ndi imodzi
+ny	7	zisanu ndi ziwiri
+ny	8	zisanu ndi zitatu
+ny	9	zisanu ndi zinayi
+ny	10	khumi
+ny	11	khumi ndi imodzi
+ny	12	khumi ndi ziwiri
+ny	13	khumi ndi zitatu
+ny	14	khumi ndi zinayi
+ny	15	khumi ndi zisanu
+ny	16	khumi ndi zisanu ndi imodzi
+ny	17	khumi ndi zisanu ndi ziwiri
+ny	18	khumi ndi zisanu ndi zitatu
+ny	19	khumi ndi zisanu ndi zinayi
+ny	20	makumi awiri
+ny	21	makumi awiri ndi imodzi
+ny	22	makumi awiri ndi ziwiri
+ny	23	makumi awiri ndi zitatu
+ny	24	makumi awiri ndi zinayi
+ny	25	makumi awiri ndi zisanu
+ny	26	makumi awiri ndi zisanu ndi imodzi
+ny	27	makumi awiri ndi zisanu ndi ziwiri
+ny	28	makumi awiri ndi zisanu ndi zitatu
+ny	29	makumi awiri ndi zisanu ndi zinayi
+ny	30	makumi atatu
+ny	31	makumi atatu ndi imodzi
+ny	32	makumi atatu ndi ziwiri
+ny	33	makumi atatu ndi zitatu
+ny	34	makumi atatu ndi zinayi
+ny	35	makumi atatu ndi zisanu
+ny	36	makumi atatu ndi zisanu ndi imodzi
+ny	37	makumi atatu ndi zisanu ndi ziwiri
+ny	38	makumi atatu ndi zisanu ndi zitatu
+ny	39	makumi atatu ndi zisanu ndi zinayi
+ny	40	makumi anayi
+ny	41	makumi anayi ndi imodzi
+ny	42	makumi anayi ndi ziwiri
+ny	43	makumi anayi ndi zitatu
+ny	44	makumi anayi ndi zinayi
+ny	45	makumi anayi ndi zisanu
+ny	46	makumi anayi ndi zisanu ndi imodzi
+ny	47	makumi anayi ndi zisanu ndi ziwiri
+ny	48	makumi anayi ndi zisanu ndi zitatu
+ny	49	makumi anayi ndi zisanu ndi zinayi
+ny	50	makumi asanu
+ny	51	makumi asanu ndi imodzi
+ny	52	makumi asanu ndi ziwiri
+ny	53	makumi asanu ndi zitatu
+ny	54	makumi asanu ndi zinayi
+ny	55	makumi asanu ndi zisanu
+ny	56	makumi asanu ndi zisanu ndi imodzi
+ny	57	makumi asanu ndi zisanu ndi ziwiri
+ny	58	makumi asanu ndi zisanu ndi zitatu
+ny	59	makumi asanu ndi zisanu ndi zinayi
+ny	60	makumi asanu ndi limodzi
+ny	61	makumi asanu ndi limodzi ndi imodzi
+ny	62	makumi asanu ndi limodzi ndi ziwiri
+ny	63	makumi asanu ndi limodzi ndi zitatu
+ny	64	makumi asanu ndi limodzi ndi zinayi
+ny	65	makumi asanu ndi limodzi ndi zisanu
+ny	66	makumi asanu ndi limodzi ndi zisanu ndi imodzi
+ny	67	makumi asanu ndi limodzi ndi zisanu ndi ziwiri
+ny	68	makumi asanu ndi limodzi ndi zisanu ndi zitatu
+ny	69	makumi asanu ndi limodzi ndi zisanu ndi zinayi
+ny	70	makumi asanu ndi ziwiri
+ny	71	makumi asanu ndi ziwiri ndi imodzi
+ny	72	makumi asanu ndi ziwiri ndi ziwiri
+ny	73	makumi asanu ndi ziwiri ndi zitatu
+ny	74	makumi asanu ndi ziwiri ndi zinayi
+ny	75	makumi asanu ndi ziwiri ndi zisanu
+ny	76	makumi asanu ndi ziwiri ndi zisanu ndi imodzi
+ny	77	makumi asanu ndi ziwiri ndi zisanu ndi ziwiri
+ny	78	makumi asanu ndi ziwiri ndi zisanu ndi zitatu
+ny	79	makumi asanu ndi ziwiri ndi zisanu ndi zinayi
+ny	80	makumi asanu ndi atatu
+ny	81	makumi asanu ndi atatu ndi imodzi
+ny	82	makumi asanu ndi atatu ndi ziwiri
+ny	83	makumi asanu ndi atatu ndi zitatu
+ny	84	makumi asanu ndi atatu ndi zinayi
+ny	85	makumi asanu ndi atatu ndi zisanu
+ny	86	makumi asanu ndi atatu ndi zisanu ndi imodzi
+ny	87	makumi asanu ndi atatu ndi zisanu ndi ziwiri
+ny	88	makumi asanu ndi atatu ndi zisanu ndi zitatu
+ny	89	makumi asanu ndi atatu ndi zisanu ndi zinayi
+ny	90	makumi asanu ndi anayi
+ny	91	makumi asanu ndi anayi ndi imodzi
+ny	92	makumi asanu ndi anayi ndi ziwiri
+ny	93	makumi asanu ndi anayi ndi zitatu
+ny	94	makumi asanu ndi anayi ndi zinayi
+ny	95	makumi asanu ndi anayi ndi zisanu
+ny	96	makumi asanu ndi anayi ndi zisanu ndi imodzi
+ny	97	makumi asanu ndi anayi ndi zisanu ndi ziwiri
+ny	98	makumi asanu ndi anayi ndi zisanu ndi zitatu
+ny	99	makumi asanu ndi anayi ndi zisanu ndi zinayi
+ckb	0	سفر
+ckb	1	یەک
+ckb	2	دوو
+ckb	3	سێ
+ckb	4	چوار
+ckb	5	پێنج
+ckb	6	شەش
+ckb	7	حەوت
+ckb	8	هەشت
+ckb	9	نۆ
+ckb	10	دە
+ckb	11	یانزە
+ckb	12	دوانزە
+ckb	13	سیانزە
+ckb	14	چواردە
+ckb	15	پانزە
+ckb	16	شانزە
+ckb	17	حەڤدە
+ckb	18	هەژدە
+ckb	19	نۆزدە
+ckb	20	بیست
+ckb	21	بیست و یەک
+ckb	22	بیست و دوو
+ckb	23	بیست و سێ
+ckb	24	بیست و چوار
+ckb	25	بیست و پێنج
+ckb	26	بیست و شەش
+ckb	27	بیست و حەوت
+ckb	28	بیست و هەشت
+ckb	29	بیست و نۆ
+ckb	30	سی
+ckb	31	سی و یەک
+ckb	32	سی و دوو
+ckb	33	سی و سێ
+ckb	34	سی و چوار
+ckb	35	سی و پێنج
+ckb	36	سی و شەش
+ckb	37	سی و حەوت
+ckb	38	سی و هەشت
+ckb	39	سی و نۆ
+ckb	40	چل
+ckb	41	چل و یەک
+ckb	42	چل و دوو
+ckb	43	چل و سێ
+ckb	44	چل و چوار
+ckb	45	چل و پێنج
+ckb	46	چل و شەش
+ckb	47	چل و حەوت
+ckb	48	چل و هەشت
+ckb	49	چل و نۆ
+ckb	50	پەنجا
+ckb	51	پەنجا و یەک
+ckb	52	پەنجا و دوو
+ckb	53	پەنجا و سێ
+ckb	54	پەنجا و چوار
+ckb	55	پەنجا و پێنج
+ckb	56	پەنجا و شەش
+ckb	57	پەنجا و حەوت
+ckb	58	پەنجا و هەشت
+ckb	59	پەنجا و نۆ
+ckb	60	شەست
+ckb	61	شەست و یەک
+ckb	62	شەست و دوو
+ckb	63	شەست و سێ
+ckb	64	شەست و چوار
+ckb	65	شەست و پێنج
+ckb	66	شەست و شەش
+ckb	67	شەست و حەوت
+ckb	68	شەست و هەشت
+ckb	69	شەست و نۆ
+ckb	70	حەفتا
+ckb	71	حەفتا و یەک
+ckb	72	حەفتا و دوو
+ckb	73	حەفتا و سێ
+ckb	74	حەفتا و چوار
+ckb	75	حەفتا و پێنج
+ckb	76	حەفتا و شەش
+ckb	77	حەفتا و حەوت
+ckb	78	حەفتا و هەشت
+ckb	79	حەفتا و نۆ
+ckb	80	هەشتا
+ckb	81	هەشتا و یەک
+ckb	82	هەشتا و دوو
+ckb	83	هەشتا و سێ
+ckb	84	هەشتا و چوار
+ckb	85	هەشتا و پێنج
+ckb	86	هەشتا و شەش
+ckb	87	هەشتا و حەوت
+ckb	88	هەشتا و هەشت
+ckb	89	هەشتا و نۆ
+ckb	90	نەوەد
+ckb	91	نەوەد و یەک
+ckb	92	نەوەد و دوو
+ckb	93	نەوەد و سێ
+ckb	94	نەوەد و چوار
+ckb	95	نەوەد و پێنج
+ckb	96	نەوەد و شەش
+ckb	97	نەوەد و حەوت
+ckb	98	نەوەد و هەشت
+ckb	99	نەوەد و نۆ
+hil	0	sero
+hil	1	isa
+hil	2	duha
+hil	3	tatlo
+hil	4	apat
+hil	5	lima
+hil	6	anom
+hil	7	pito
+hil	8	walo
+hil	9	syam
+hil	10	pulo
+hil	11	onse
+hil	12	dose
+hil	13	trese
+hil	14	katorse
+hil	15	kinse
+hil	16	dese says
+hil	17	dese syete
+hil	18	dese otso
+hil	19	dese nwebe
+hil	20	baynte
+hil	21	baynte uno
+hil	22	baynte dos
+hil	23	baynte tres
+hil	24	baynte kwatro
+hil	25	baynte singko
+hil	26	baynte says
+hil	27	baynte syete
+hil	28	baynte otso
+hil	29	baynte nwebe
+hil	30	traynta
+hil	31	trantay uno
+hil	32	trantay dos
+hil	33	trantay tres
+hil	34	trantay kwatro
+hil	35	trantay singko
+hil	36	trantay says
+hil	37	trantay syete
+hil	38	trantay otso
+hil	39	trantay nwebe
+hil	40	kwarenta
+hil	41	kwarentay uno
+hil	42	kwarentay dos
+hil	43	kwarentay tres
+hil	44	kwarentay kwatro
+hil	45	kwarentay singko
+hil	46	kwarentay says
+hil	47	kwarentay syete
+hil	48	kwarentay otso
+hil	49	kwarentay nwebe
+hil	50	singkwenta
+hil	51	singkwentay uno
+hil	52	singkwentay dos
+hil	53	singkwentay tres
+hil	54	singkwentay kwatro
+hil	55	singkwentay singko
+hil	56	singkwentay says
+hil	57	singkwentay syete
+hil	58	singkwentay otso
+hil	59	singkwentay nwebe
+hil	60	sisenta
+hil	61	sisentay uno
+hil	62	sisentay dos
+hil	63	sisentay tres
+hil	64	sisentay kwatro
+hil	65	sisentay singko
+hil	66	sisentay says
+hil	67	sisentay syete
+hil	68	sisentay otso
+hil	69	sisentay nwebe
+hil	70	sitenta
+hil	71	sitentay uno
+hil	72	sitentay dos
+hil	73	sitentay tres
+hil	74	sitentay kwatro
+hil	75	sitentay singko
+hil	76	sitentay says
+hil	77	sitentay syete
+hil	78	sitentay otso
+hil	79	sitentay nwebe
+hil	80	otsenta
+hil	81	otsentay uno
+hil	82	otsentay dos
+hil	83	otsentay tres
+hil	84	otsentay kwatro
+hil	85	otsentay singko
+hil	86	otsentay says
+hil	87	otsentay syete
+hil	88	otsentay otso
+hil	89	otsentay nwebe
+hil	90	nobenta
+hil	91	nobentay uno
+hil	92	nobentay dos
+hil	93	nobentay tres
+hil	94	nobentay kwatro
+hil	95	nobentay singko
+hil	96	nobentay says
+hil	97	nobentay syete
+hil	98	nobentay otso
+hil	99	nobentay nwebe
+hne	0	शून्य
+hne	1	एक
+hne	2	दू
+hne	3	तीन
+hne	4	चार
+hne	5	पांच
+hne	6	छे
+hne	7	सात
+hne	8	आठ
+hne	9	नउ
+hne	10	दस
+hne	11	ग्यारा
+hne	12	बारा
+hne	13	तेरा
+hne	14	चउदा
+hne	15	पंदरा
+hne	16	सोला
+hne	17	सतरा
+hne	18	अठरा
+hne	19	उन्नीस
+hne	20	बीस
+hne	21	इक्कीस
+hne	22	बाइस
+hne	23	तेइस
+hne	24	चउबीस
+hne	25	पच्चीस
+hne	26	छब्बीस
+hne	27	सत्तइस
+hne	28	अट्ठइस
+hne	29	ऊंतीस
+hne	30	तीस
+hne	31	एकतीस
+hne	32	बत्तीस
+hne	33	तेंतीस
+hne	34	चौतीस
+hne	35	पैंतीस
+hne	36	छत्तीस
+hne	37	सैंतीस
+hne	38	अड़तीस
+hne	39	ऊंचालीस
+hne	40	चालीस
+hne	41	इकचालीस
+hne	42	बियालीस
+hne	43	तिरालीस
+hne	44	चौआलीस
+hne	45	पैंतालीस
+hne	46	छियालीस
+hne	47	सैंतालीस
+hne	48	अड़तालीस
+hne	49	उंचास
+hne	50	पचास
+hne	51	इनकावन
+hne	52	बावन
+hne	53	तीरपन
+hne	54	चउवन
+hne	55	पचपन
+hne	56	छप्पन
+hne	57	संतावन
+hne	58	अंठावन
+hne	59	उंसठ
+hne	60	साठ
+hne	61	इकसठ
+hne	62	बैसठ
+hne	63	तीरसठ
+hne	64	चउसठ
+hne	65	पैंसठ
+hne	66	छियासठ
+hne	67	सड़सठ
+hne	68	अड़सठ
+hne	69	उन्हत्तर
+hne	70	सत्तर
+hne	71	इकहत्तर
+hne	72	बहत्तर
+hne	73	तिहत्तर
+hne	74	चउहत्तर
+hne	75	पचहत्तर
+hne	76	छिहत्तर
+hne	77	ससत्तर
+hne	78	अटहत्तर
+hne	79	उन्यासी
+hne	80	अस्सी
+hne	81	इक्यासी
+hne	82	ब्यासी
+hne	83	तिरासी
+hne	84	चउरासी
+hne	85	पच्यासी
+hne	86	छियासी
+hne	87	सतियासी
+hne	88	अठियासी
+hne	89	नवासी
+hne	90	नब्बे
+hne	91	इन्कान्बे
+hne	92	बियान्बे
+hne	93	तिरान्बे
+hne	94	चउरान्बे
+hne	95	पिचान्बे
+hne	96	छियान्बे
+hne	97	सन्तान्बे
+hne	98	अन्ठान्बे
+hne	99	निनान्बे

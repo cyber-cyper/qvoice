@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "everyvoice-ig",
+  "family": "everyvoice",
+  "name": "Igbo (EveryVoice)",
+  "version": 1,
+  "sampleRate": 22050,
+  "languages": [
+    "ig-NG"
+  ],
+  "quality": "normal",
+  "espeakData": "none",
+  "files": {
+    "model": "model.onnx",
+    "vocoder": "vocoder.onnx",
+    "extra": {
+      "config": "everyvoice.json"
+    }
+  },
+  "speakers": [
+    {
+      "sid": 0,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+    },
+    {
+      "sid": 1,
+      "key": "male2",
+      "name": "Male 2",
+      "gender": "male"
+    }
+  ],
+  "defaultSpeaker": "male",
+  "license": {
+    "name": "CC BY-SA 4.0",
+    "holder": "OpenBibleTTS, changed for QVoice · recordings: Biblica, Inc., Davar Partners International and Hosanna. The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible.",
+    "url": "https://huggingface.co/multilingual-tts/EveryVoice-OpenBible-Igbo"
+  },
+  "source": {
+    "url": "https://huggingface.co/multilingual-tts/EveryVoice-OpenBible-Igbo/tree/7efabd378ee912022056ca5361696a7b4f950d30"
+  }
+}

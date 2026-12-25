@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "id": "everyvoice-ht",
+  "family": "everyvoice",
+  "name": "Haitian Creole (EveryVoice)",
+  "version": 1,
+  "sampleRate": 22050,
+  "languages": [
+    "ht-HT"
+  ],
+  "quality": "normal",
+  "espeakData": "none",
+  "files": {
+    "model": "model.onnx",
+    "vocoder": "vocoder.onnx",
+    "extra": {
+      "config": "everyvoice.json"
+    }
+  },
+  "speakers": [
+    {
+      "sid": 0,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+    }
+  ],
+  "defaultSpeaker": "male",
+  "license": {
+    "name": "CC BY-SA 4.0",
+    "holder": "OpenBibleTTS, changed for QVoice · recordings: Ron Smith (Bib Sen An). The original work is on open.bible.",
+    "url": "https://huggingface.co/multilingual-tts/EveryVoice-OpenBible-Haitian-Creole"
+  },
+  "source": {
+    "url": "https://huggingface.co/multilingual-tts/EveryVoice-OpenBible-Haitian-Creole/tree/e184d3954f44dda265b4e372ba23b137efc47516"
+  }
+}

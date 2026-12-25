@@ -34,7 +34,7 @@
   "defaultSpeaker": "male",
   "license": {
     "name": "CC BY-SA 4.0",
-    "holder": "OpenBibleTTS, changed for QVoice · recordings: Biblica, Inc. and Davar Partners International. The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible.",
+    "holder": "OpenBibleTTS, changed for QVoice · recordings: Biblica, Inc. and its audio partners. The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible.",
     "url": "https://huggingface.co/multilingual-tts/EveryVoice-OpenBible-Kikuyu"
   },
   "source": {

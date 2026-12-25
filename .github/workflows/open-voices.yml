@@ -31,7 +31,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        codes: ["sw ha yo", "sn ny lg", "ln ki luo", "nd ee", "ckb hil hne"]
+        codes: ["sw ha yo", "sn ny lg", "ln ki luo", "nd ee", "ckb hil hne", "ur ig ne", "ht tw om"]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -94,7 +94,7 @@ jobs:
         run: |
           set -euo pipefail
           cd packs && sha256sum *.tar.bz2 | tee SHA256SUMS.txt && ls -l
-          test "$(ls *.tar.bz2 | wc -l)" = 15
+          test "$(ls *.tar.bz2 | wc -l)" = 21
           gh release create "$TAG" --draft --latest=false --target main \
-            --title "Voices: 14 more languages (EveryVoice) and Afrikaans, set 5" \
+            --title "Voices: 20 more languages (EveryVoice) and Afrikaans, set 5" \
             --notes-file ../tools/packs/RELEASE-voices-5.md ./*.tar.bz2 SHA256SUMS.txt

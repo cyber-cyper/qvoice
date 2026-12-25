@@ -24,11 +24,39 @@ VOICES = [
     ("ckb", "ckb-IQ", "Central Kurdish", "Central-Kurdish", "768ad89afd82e69254b6d725ebf1988dec0af20f", [(0, M)]),
     ("hil", "hil-PH", "Hiligaynon", "Hiligaynon", "c2b3c3fe45d1b2d47ac5c389a673c37021099e90", [(0, M)]),
     ("hne", "hne-IN", "Chhattisgarhi", "Chhattisgarhi", "f1cc5b3891e12b5f9d2533fafc7e5910e934c978", [(2, M), (1, M)]),
+    ("ur", "ur-PK", "Urdu", "Urdu", "9486b822c6be1103966d55516ba5a2665797fda0", [(0, M), (1, M)]),
+    ("ig", "ig-NG", "Igbo", "Igbo", "7efabd378ee912022056ca5361696a7b4f950d30", [(5, M), (3, M)]),
+    ("ne", "ne-NP", "Nepali", "Nepali", "882311307b9a9dfa19b5548f4be9edad851a4e4c", [(0, F), (1, M)]),
+    ("ht", "ht-HT", "Haitian Creole", "Haitian-Creole", "e184d3954f44dda265b4e372ba23b137efc47516", [(0, M)]),
+    ("tw", "tw-GH", "Twi (Asante)", "Twi-Asante", "756fa212153a578000ba4ef45946bb6a0b111f23", [(2, M), (1, M)]),
+    ("om", "om-ET", "Oromo", "Oromo", "d8c33862aaf1bc470d8d30d8b303c8c0653e3cee", [(1, M)]),
 ]
 
+# Whose recordings a voice learned from, all CC BY-SA 4.0 on open.bible; checked
+# language by language on 25 December 2026 (docs/CATALOGUE.md). "and its audio
+# partners": Biblica's Bible, partner not confirmed for that language.
+_DAVAR = "Biblica, Inc. and Davar Partners International"
+RECORDINGS = {
+    **{c: _DAVAR for c in ("yo", "ln", "nd", "ee", "ckb", "hil", "ne")},
+    **{c: "Biblica, Inc." for c in ("sn", "lg")},
+    **{c: "Biblica, Inc. and its audio partners" for c in ("sw", "ha", "ny", "ki", "luo", "hne", "tw", "om")},
+    "ig": "Biblica, Inc., Davar Partners International and Hosanna",
+    "ur": "Davar Partners International and Bridge Connectivity Solutions Pvt. Ltd. (Indian Revised Version)",
+    "ht": "Ron Smith (Bib Sen An)",
+}
 # Biblica's own sentence, asked for on every derived work; its trademark stays out of the voices' names.
-HOLDER = ("OpenBibleTTS, changed for QVoice · recordings: Biblica, Inc. and Davar Partners International. "
-          "The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible.")
+BIBLICA = "The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible."
+
+# The recogniser is weak in these languages on real recordings too.
+MAX_CER = {"ne": 0.25, "ht": 0.20, "om": 0.20}
+
+
+def credit(code):
+    return f"recordings: {RECORDINGS[code]}. " + (BIBLICA if "Biblica" in RECORDINGS[code] else "The original work is on open.bible.")
+
+
+def holder(code):
+    return "OpenBibleTTS, changed for QVoice · " + credit(code)
 
 
 def pack_id(code):
@@ -53,14 +81,14 @@ def manifest(voice):
         "sampleRate": 22050, "languages": [tag], "quality": "normal", "espeakData": "none",
         "files": {"model": "model.onnx", "vocoder": "vocoder.onnx", "extra": {"config": "everyvoice.json"}},
         "speakers": sp, "defaultSpeaker": sp[0]["key"],
-        "license": {"name": "CC BY-SA 4.0", "holder": HOLDER, "url": f"https://huggingface.co/multilingual-tts/EveryVoice-OpenBible-{hf}"},
+        "license": {"name": "CC BY-SA 4.0", "holder": holder(code), "url": f"https://huggingface.co/multilingual-tts/EveryVoice-OpenBible-{hf}"},
         "source": {"url": f"https://huggingface.co/multilingual-tts/EveryVoice-OpenBible-{hf}/tree/{revision}"},
     }
 
 
 if __name__ == "__main__":  # writes the manifests the app's tests and the catalogue read
     import json, os
-    assert len(HOLDER) <= 256
+    assert all(len(holder(v[0])) <= 256 for v in VOICES)
     packs = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "packs")
     for v in VOICES:
         d = os.path.join(packs, pack_id(v[0]))

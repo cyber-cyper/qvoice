@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "id": "everyvoice-om",
+  "family": "everyvoice",
+  "name": "Oromo (EveryVoice)",
+  "version": 1,
+  "sampleRate": 22050,
+  "languages": [
+    "om-ET"
+  ],
+  "quality": "normal",
+  "espeakData": "none",
+  "files": {
+    "model": "model.onnx",
+    "vocoder": "vocoder.onnx",
+    "extra": {
+      "config": "everyvoice.json"
+    }
+  },
+  "speakers": [
+    {
+      "sid": 0,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+    }
+  ],
+  "defaultSpeaker": "male",
+  "license": {
+    "name": "CC BY-SA 4.0",
+    "holder": "OpenBibleTTS, changed for QVoice · recordings: Biblica, Inc. and its audio partners. The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible.",
+    "url": "https://huggingface.co/multilingual-tts/EveryVoice-OpenBible-Oromo"
+  },
+  "source": {
+    "url": "https://huggingface.co/multilingual-tts/EveryVoice-OpenBible-Oromo/tree/d8c33862aaf1bc470d8d30d8b303c8c0653e3cee"
+  }
+}

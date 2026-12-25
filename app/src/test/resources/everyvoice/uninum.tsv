@@ -799,3 +799,503 @@ hne	96	छियान्बे
 hne	97	सन्तान्बे
 hne	98	अन्ठान्बे
 hne	99	निनान्बे
+ig	0	adigi
+ig	1	otu
+ig	2	abụọ
+ig	3	atọ
+ig	4	anọ
+ig	5	ise
+ig	6	isii
+ig	7	asaa
+ig	8	asato
+ig	9	itoolu
+ig	10	iri
+ig	11	iri na otu
+ig	12	iri na abụọ
+ig	13	iri na atọ
+ig	14	iri na anọ
+ig	15	iri na ise
+ig	16	iri na isii
+ig	17	iri na asaa
+ig	18	iri na asato
+ig	19	iri na itoolu
+ig	20	iri abụọ
+ig	21	iri abụọ na otu
+ig	22	iri abụọ na abụọ
+ig	23	iri abụọ na atọ
+ig	24	iri abụọ na anọ
+ig	25	iri abụọ na ise
+ig	26	iri abụọ na isii
+ig	27	iri abụọ na asaa
+ig	28	iri abụọ na asato
+ig	29	iri abụọ na itoolu
+ig	30	iri atọ
+ig	31	iri atọ na otu
+ig	32	iri atọ na abụọ
+ig	33	iri atọ na atọ
+ig	34	iri atọ na anọ
+ig	35	iri atọ na ise
+ig	36	iri atọ na isii
+ig	37	iri atọ na asaa
+ig	38	iri atọ na asato
+ig	39	iri atọ na itoolu
+ig	40	iri anọ
+ig	41	iri anọ na otu
+ig	42	iri anọ na abụọ
+ig	43	iri anọ na atọ
+ig	44	iri anọ na anọ
+ig	45	iri anọ na ise
+ig	46	iri anọ na isii
+ig	47	iri anọ na asaa
+ig	48	iri anọ na asato
+ig	49	iri anọ na itoolu
+ig	50	iri ise
+ig	51	iri ise na otu
+ig	52	iri ise na abụọ
+ig	53	iri ise na atọ
+ig	54	iri ise na anọ
+ig	55	iri ise na ise
+ig	56	iri ise na isii
+ig	57	iri ise na asaa
+ig	58	iri ise na asato
+ig	59	iri ise na itoolu
+ig	60	iri isii
+ig	61	iri isii na otu
+ig	62	iri isii na abụọ
+ig	63	iri isii na atọ
+ig	64	iri isii na anọ
+ig	65	iri isii na ise
+ig	66	iri isii na isii
+ig	67	iri isii na asaa
+ig	68	iri isii na asato
+ig	69	iri isii na itoolu
+ig	70	iri asaa
+ig	71	iri asaa na otu
+ig	72	iri asaa na abụọ
+ig	73	iri asaa na atọ
+ig	74	iri asaa na anọ
+ig	75	iri asaa na ise
+ig	76	iri asaa na isii
+ig	77	iri asaa na asaa
+ig	78	iri asaa na asato
+ig	79	iri asaa na itoolu
+ig	80	iri asato
+ig	81	iri asato na otu
+ig	82	iri asato na abụọ
+ig	83	iri asato na atọ
+ig	84	iri asato na anọ
+ig	85	iri asato na ise
+ig	86	iri asato na isii
+ig	87	iri asato na asaa
+ig	88	iri asato na asato
+ig	89	iri asato na itoolu
+ig	90	iri itoolu
+ig	91	iri itoolu na otu
+ig	92	iri itoolu na abụọ
+ig	93	iri itoolu na atọ
+ig	94	iri itoolu na anọ
+ig	95	iri itoolu na ise
+ig	96	iri itoolu na isii
+ig	97	iri itoolu na asaa
+ig	98	iri itoolu na asato
+ig	99	iri itoolu na itoolu
+ne	0	शून्य
+ne	1	एक
+ne	2	दुई
+ne	3	तिन
+ne	4	चार
+ne	5	पाँच
+ne	6	छ
+ne	7	सात
+ne	8	आठ
+ne	9	नौ
+ne	10	दस
+ne	11	एघार
+ne	12	बाह्र
+ne	13	तेह्र
+ne	14	चौध
+ne	15	पन्ध्र
+ne	16	सोह्र
+ne	17	सत्र
+ne	18	अठार
+ne	19	उन्नाइस
+ne	20	बिस
+ne	21	एक्काइस
+ne	22	बाइस
+ne	23	तेइस
+ne	24	चौबिस
+ne	25	पच्चिस
+ne	26	छब्बिस
+ne	27	सत्ताइस
+ne	28	अट्ठाइस
+ne	29	उनन्तिस
+ne	30	तिस
+ne	31	एकतिस
+ne	32	बत्तिस
+ne	33	तेत्तिस
+ne	34	चौतिस
+ne	35	पैँतिस
+ne	36	छत्तिस
+ne	37	सैँतिस
+ne	38	अठ्तिस
+ne	39	उनन्चालिस
+ne	40	चालिस
+ne	41	एकचालिस
+ne	42	बयालिस
+ne	43	त्रिचालिस
+ne	44	चवालिस
+ne	45	पैँतालिस
+ne	46	छयालिस
+ne	47	सतचालिस
+ne	48	अठचालिस
+ne	49	उनन्चास
+ne	50	पचास
+ne	51	एकाउन्न
+ne	52	बाउन्न
+ne	53	त्रिपन्न
+ne	54	चवन्न
+ne	55	पचपन्न
+ne	56	छपन्न
+ne	57	सन्ताउन्न
+ne	58	अन्ठाउन्न
+ne	59	उनन्साट्ठी
+ne	60	साठी
+ne	61	एकसट्ठी
+ne	62	बैसट्ठी
+ne	63	त्रिसट्ठी
+ne	64	चौँसट्ठी
+ne	65	पैँसट्ठी
+ne	66	छैसट्ठी
+ne	67	सतसट्ठी
+ne	68	अठसट्ठी
+ne	69	उनन्सत्तरी
+ne	70	सत्तरी
+ne	71	एकहत्तर
+ne	72	बहत्तर
+ne	73	त्रिहत्तर
+ne	74	चौहत्तर
+ne	75	पचहत्तर
+ne	76	छयत्तर
+ne	77	सतहत्तर
+ne	78	अठहत्तर
+ne	79	उनासी
+ne	80	असी
+ne	81	एकासी
+ne	82	बयासी
+ne	83	त्रियासी
+ne	84	चौरासी
+ne	85	पचासी
+ne	86	छयासी
+ne	87	सतासी
+ne	88	अठासी
+ne	89	उनान्नब्बे
+ne	90	नब्बे
+ne	91	एकानब्बे
+ne	92	बयानब्बे
+ne	93	त्रियानब्बे
+ne	94	चौरानब्बे
+ne	95	पञ्चानब्बे
+ne	96	छयानब्बे
+ne	97	सन्तानब्बे
+ne	98	अन्ठानब्बे
+ne	99	उनान्सय
+ht	0	zewo
+ht	1	en
+ht	2	de
+ht	3	twa
+ht	4	kat
+ht	5	senk
+ht	6	sis
+ht	7	sèt
+ht	8	uit
+ht	9	nèf
+ht	10	dis
+ht	11	onz
+ht	12	douz
+ht	13	trèz
+ht	14	katòz
+ht	15	kenz
+ht	16	sèz
+ht	17	disèt
+ht	18	dizuit
+ht	19	diznèf
+ht	20	ven
+ht	21	venteyen
+ht	22	vennde
+ht	23	venntwa
+ht	24	vennkat
+ht	25	vennsenk
+ht	26	vennsis
+ht	27	vennsèt
+ht	28	ventuit
+ht	29	ventnèf
+ht	30	trant
+ht	31	tranteyen
+ht	32	trannde
+ht	33	tranntwa
+ht	34	trannkat
+ht	35	trannsenk
+ht	36	trannsis
+ht	37	trannsèt
+ht	38	trantuit
+ht	39	trantnèf
+ht	40	karant
+ht	41	karanteyen
+ht	42	karannde
+ht	43	karanntwa
+ht	44	karannkat
+ht	45	karannsenk
+ht	46	karannsis
+ht	47	karannsèt
+ht	48	karantuit
+ht	49	karantnèf
+ht	50	senkant
+ht	51	senkanteyen
+ht	52	senkannde
+ht	53	senkanntwa
+ht	54	senkannkat
+ht	55	senkannsenk
+ht	56	senkannsis
+ht	57	senkannsèt
+ht	58	senkantuit
+ht	59	senkantnèf
+ht	60	swasant
+ht	61	swasanteyen
+ht	62	swasannde
+ht	63	swasanntwa
+ht	64	swasannkat
+ht	65	swasannsenk
+ht	66	swasannsis
+ht	67	swasannsèt
+ht	68	swasantuit
+ht	69	swasantnèf
+ht	70	swasanndis
+ht	71	swasannonz
+ht	72	swasanndouz
+ht	73	swasanntrèz
+ht	74	swasannkatòz
+ht	75	swasannkenz
+ht	76	swasannsèz
+ht	77	swasanndisèt
+ht	78	swasanndizuit
+ht	79	swasanndiznèf
+ht	80	katreven
+ht	81	katrevenen
+ht	82	katrevende
+ht	83	katreventwa
+ht	84	katrevenkat
+ht	85	katrevensenk
+ht	86	katrevensis
+ht	87	katrevensèt
+ht	88	katrevenuit
+ht	89	katrevennèf
+ht	90	katrevendis
+ht	91	katrevenonz
+ht	92	katrevendouz
+ht	93	katreventrèz
+ht	94	katrevenkatòz
+ht	95	katrevenkenz
+ht	96	katrevensèz
+ht	97	katrevendisèt
+ht	98	katrevendizuit
+ht	99	katrevendiznèf
+tw	0	ohunu
+tw	1	baako
+tw	2	mmienu
+tw	3	mmiɛnsa
+tw	4	ɛnan
+tw	5	enum
+tw	6	nsia
+tw	7	nson
+tw	8	nwɔtwe
+tw	9	nkron
+tw	10	edu
+tw	11	du baako
+tw	12	du mmienu
+tw	13	du mmiɛnsa
+tw	14	du nnan
+tw	15	du nnum
+tw	16	du nsia
+tw	17	du nson
+tw	18	du nwɔtwe
+tw	19	du nkron
+tw	20	aduonu
+tw	21	aduonu baako
+tw	22	aduonu mmienu
+tw	23	aduonu mmiɛnsa
+tw	24	aduonu nnan
+tw	25	aduonu nnum
+tw	26	aduonu nsia
+tw	27	aduonu nson
+tw	28	aduonu nwɔtwe
+tw	29	aduonu nkron
+tw	30	aduasa
+tw	31	aduasa baako
+tw	32	aduasa mmienu
+tw	33	aduasa mmiɛnsa
+tw	34	aduasa nnan
+tw	35	aduasa nnum
+tw	36	aduasa nsia
+tw	37	aduasa nson
+tw	38	aduasa nwɔtwe
+tw	39	aduasa nkron
+tw	40	aduanan
+tw	41	aduanan baako
+tw	42	aduanan mmienu
+tw	43	aduanan mmiɛnsa
+tw	44	aduanan nnan
+tw	45	aduanan nnum
+tw	46	aduanan nsia
+tw	47	aduanan nson
+tw	48	aduanan nwɔtwe
+tw	49	aduanan nkron
+tw	50	aduonum
+tw	51	aduonum baako
+tw	52	aduonum mmienu
+tw	53	aduonum mmiɛnsa
+tw	54	aduonum nnan
+tw	55	aduonum nnum
+tw	56	aduonum nsia
+tw	57	aduonum nson
+tw	58	aduonum nwɔtwe
+tw	59	aduonum nkron
+tw	60	aduosia
+tw	61	aduosia baako
+tw	62	aduosia mmienu
+tw	63	aduosia mmiɛnsa
+tw	64	aduosia nnan
+tw	65	aduosia nnum
+tw	66	aduosia nsia
+tw	67	aduosia nson
+tw	68	aduosia nwɔtwe
+tw	69	aduosia nkron
+tw	70	aduɔson
+tw	71	aduɔson baako
+tw	72	aduɔson mmienu
+tw	73	aduɔson mmiɛnsa
+tw	74	aduɔson nnan
+tw	75	aduɔson nnum
+tw	76	aduɔson nsia
+tw	77	aduɔson nson
+tw	78	aduɔson nwɔtwe
+tw	79	aduɔson nkron
+tw	80	aduɔwɔtwe
+tw	81	aduɔwɔtwe baako
+tw	82	aduɔwɔtwe mmienu
+tw	83	aduɔwɔtwe mmiɛnsa
+tw	84	aduɔwɔtwe nnan
+tw	85	aduɔwɔtwe nnum
+tw	86	aduɔwɔtwe nsia
+tw	87	aduɔwɔtwe nson
+tw	88	aduɔwɔtwe nwɔtwe
+tw	89	aduɔwɔtwe nkron
+tw	90	aduɔkron
+tw	91	aduɔkron baako
+tw	92	aduɔkron mmienu
+tw	93	aduɔkron mmiɛnsa
+tw	94	aduɔkron nnan
+tw	95	aduɔkron nnum
+tw	96	aduɔkron nsia
+tw	97	aduɔkron nson
+tw	98	aduɔkron nwɔtwe
+tw	99	aduɔkron nkron
+om	0	duwwaa
+om	1	tokko
+om	2	lama
+om	3	sadi
+om	4	afur
+om	5	shan
+om	6	ja'a
+om	7	torba
+om	8	saddeet
+om	9	sagal
+om	10	kudhan
+om	11	kudha tokko
+om	12	kudha lama
+om	13	kudha sadi
+om	14	kudha afur
+om	15	kudha shan
+om	16	kudha ja'a
+om	17	kudha torba
+om	18	kudha saddeet
+om	19	kudha sagal
+om	20	digdama
+om	21	digdamii tokko
+om	22	digdamii lama
+om	23	digdamii sadi
+om	24	digdamii afur
+om	25	digdamii shan
+om	26	digdamii ja'a
+om	27	digdamii torba
+om	28	digdamii saddeet
+om	29	digdamii sagal
+om	30	soddoma
+om	31	soddomii tokko
+om	32	soddomii lama
+om	33	soddomii sadi
+om	34	soddomii afur
+om	35	soddomii shan
+om	36	soddomii ja'a
+om	37	soddomii torba
+om	38	soddomii saddeet
+om	39	soddomii sagal
+om	40	afurtama
+om	41	afurtamii tokko
+om	42	afurtamii lama
+om	43	afurtamii sadi
+om	44	afurtamii afur
+om	45	afurtamii shan
+om	46	afurtamii ja'a
+om	47	afurtamii torba
+om	48	afurtamii saddeet
+om	49	afurtamii sagal
+om	50	shantama
+om	51	shantamii tokko
+om	52	shantamii lama
+om	53	shantamii sadi
+om	54	shantamii afur
+om	55	shantamii shan
+om	56	shantamii ja'a
+om	57	shantamii torba
+om	58	shantamii saddeet
+om	59	shantamii sagal
+om	60	jaatama
+om	61	jaatamii tokko
+om	62	jaatamii lama
+om	63	jaatamii sadi
+om	64	jaatamii afur
+om	65	jaatamii shan
+om	66	jaatamii ja'a
+om	67	jaatamii torba
+om	68	jaatamii saddeet
+om	69	jaatamii sagal
+om	70	torbaatama
+om	71	torbaatamii tokko
+om	72	torbaatamii lama
+om	73	torbaatamii sadi
+om	74	torbaatamii afur
+om	75	torbaatamii shan
+om	76	torbaatamii ja'a
+om	77	torbaatamii torba
+om	78	torbaatamii saddeet
+om	79	torbaatamii sagal
+om	80	saddeettama
+om	81	saddeettamii tokko
+om	82	saddeettamii lama
+om	83	saddeettamii sadi
+om	84	saddeettamii afur
+om	85	saddeettamii shan
+om	86	saddeettamii ja'a
+om	87	saddeettamii torba
+om	88	saddeettamii saddeet
+om	89	saddeettamii sagal
+om	90	sagaltama
+om	91	sagaltamii tokko
+om	92	sagaltamii lama
+om	93	sagaltamii sadii
+om	94	sagaltamii afur
+om	95	sagaltamii shan
+om	96	sagaltamii ja'a
+om	97	sagaltamii torba
+om	98	sagaltamii saddeet
+om	99	sagaltamii sagal

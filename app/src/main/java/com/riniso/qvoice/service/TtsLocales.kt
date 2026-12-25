@@ -143,7 +143,7 @@ object TtsLocales {
         // The EveryVoice languages with a two-letter code (D-074); the others
         // (Central Kurdish, Hiligaynon, Chhattisgarhi, Dholuo) have only "ckb"…
         "ee" to "ewe", "ha" to "hau", "ki" to "kik", "lg" to "lug", "ln" to "lin",
-        "nd" to "nde", "ny" to "nya", "sn" to "sna",
+        "ig" to "ibo", "ht" to "hat", "nd" to "nde", "ny" to "nya", "om" to "orm", "sn" to "sna", "tw" to "twi",
     )
 
     // Alpha-3 inputs, including the ISO 639-2/B spellings some apps still send.
@@ -171,7 +171,7 @@ object TtsLocales {
         "SE" to "SWE", "SG" to "SGP", "SI" to "SVN", "SK" to "SVK", "TH" to "THA",
         "TR" to "TUR", "TW" to "TWN", "UA" to "UKR", "US" to "USA", "VN" to "VNM",
         "ZA" to "ZAF",
-        "CD" to "COD", "GH" to "GHA", "IQ" to "IRQ", "MW" to "MWI", "UG" to "UGA", "ZW" to "ZWE",
+        "CD" to "COD", "ET" to "ETH", "GH" to "GHA", "HT" to "HTI", "IQ" to "IRQ", "MW" to "MWI", "UG" to "UGA", "ZW" to "ZWE",
     )
 
     private val REGION_3_TO_2: Map<String, String> =

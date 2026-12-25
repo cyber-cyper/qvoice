@@ -10,18 +10,22 @@ class LocalNumbersTest {
 
     private fun say(n: Int, language: String) = LocalNumbers.cardinal(n, language)
 
-    /** 0–99 against Google's UniNum for the eight languages it covers. */
+    /** 0–99 against Google's UniNum for the thirteen languages it covers. */
     @Test
     fun belowAHundredAsUniNumWritesThem() {
         // Shona writes "ne" and the digit as one word ("gumi nembiri"); UniNum splits it.
         val rows = javaClass.getResourceAsStream("/everyvoice/uninum.tsv")!!.bufferedReader().readLines().filter { !it.startsWith("#") }
-        assertEquals(800, rows.size)
+        assertEquals(1300, rows.size)
         for (row in rows) {
             val (language, n, expected) = row.split('\t')
             val here = when {
                 language == "sn" -> expected.replace(" ne ", " ne")
                 // UniNum's 70 to 79 repeat its 52 ("asanu ndi ziwiri"): the seven agrees with "makumi" here.
                 language == "ny" && n.length == 2 && n[0] == '7' -> expected.replaceFirst("asanu ndi ziwiri", "asanu ndi awiri")
+                // The training text's spelling of eight.
+                language == "ig" -> expected.replace("asato", "asatọ")
+                // UniNum's 93 has "sadii"; its other nine rows ending in three have "sadi".
+                language == "om" && n == "93" -> expected.replace("sadii", "sadi")
                 else -> expected
             }
             assertEquals("$language $n", here, say(n.toInt(), language))
@@ -53,6 +57,13 @@ class LocalNumbersTest {
             Triple("luo", 930, "mia ochiko gi piero adek"), Triple("luo", 912, "mia ochiko gi apar gariyo"), Triple("luo", 905, "mia ochiko gabich"),
             Triple("luo", 46_500, "alufu piero ang'wen gauchiel gi mia abich"), Triple("luo", 45_650, "alufu piero ang'wen gabich mia auchiel gi piero abich"),
             Triple("luo", 2812, "alufu ariyo mia aboro gi apar gariyo"), Triple("luo", 1254, "alufu achiel mia ariyo gi piero abich gang'wen"),
+            Triple("ig", 1254, "otu puku na narị abụọ na iri ise na anọ"), Triple("ig", 2812, "puku abụọ na narị asatọ na iri na abụọ"),
+            Triple("ig", 45_650, "iri puku anọ na puku ise na narị isii na iri ise"), Triple("ig", 22_273, "iri puku abụọ na puku abụọ na narị abụọ na iri asaa na atọ"),
+            Triple("ne", 127, "एक सय सत्ताइस"), Triple("ne", 600, "छ सय"), Triple("ne", 175, "एक सय पचहत्तर"),
+            Triple("ht", 912, "nèf san douz"), Triple("ht", 1254, "mil de san senkant kat".replace("senkant kat", "senkannkat")), Triple("ht", 2812, "de mil ui san douz"), Triple("ht", 600, "sis san"),
+            Triple("tw", 127, "ɔha aduonu nson"), Triple("tw", 912, "aha nkron ne du mmienu"), Triple("tw", 430, "ahanan ne aduasa"), Triple("tw", 46_500, "mpem aduanan nsia ne ahanum"),
+            Triple("om", 127, "dhibba tokkoo fi digdamii torba"), Triple("om", 175, "dhibba tokkoo fi torbaatamii shan"), Triple("om", 180, "dhibba tokkoo fi saddeettama"), Triple("om", 25_000, "kuma digdamii shan"),
+            Triple("ur", 930, "नौ सौ तीस"), Triple("ur", 46_500, "छियालीस हज़ार पाँच सौ"), Triple("ur", 800_000, "आठ लाख"),
             Triple("nd", 930, "amakhulu ayisificamunwemunye lamatshumi amathathu"), Triple("nd", 912, "amakhulu ayisificamunwemunye letshumi lambili"),
             Triple("nd", 895, "amakhulu ayisificaminwembili lamatshumi ayisificamunwemunye lanhlanu"), Triple("nd", 127, "ikhulu lamatshumi amabili lesikhombisa"),
             Triple("nd", 46_500, "izinkulungwane ezingamatshumi amane lesithupha, lamakhulu amahlanu"),

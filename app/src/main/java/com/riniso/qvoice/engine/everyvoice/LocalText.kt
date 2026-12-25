@@ -219,6 +219,12 @@ internal class LocalWords private constructor(
             "ki" to LocalWords(null, "%s harĩ igana rĩmwe", money("ndora"), currencyFirst = true),
             "luo" to LocalWords(null, "%s kuom mia achiel", money("dola"), currencyFirst = true),
             "nd" to LocalWords(null, "%s ekhulwini", money("amadola"), currencyFirst = true),
+            "ig" to LocalWords(null, "pasent %s", money("dọla"), currencyFirst = true),
+            "ne" to LocalWords("दशमलव", "%s प्रतिशत", money("डलर", "युरो", "पाउन्ड", "रुपैयाँ", "नाइरा", "सेडी", "येन"), letters = null),
+            "ht" to LocalWords("vigil", "%s pou san", money("dola", euro = "ero"), letters = frenchLetters),
+            "tw" to LocalWords(null, "ɔha mu %s", money("dɔla"), currencyFirst = true),
+            "om" to LocalWords(null, "dhibbeentaa %s", money("doolaara", euro = "yuuroo"), currencyFirst = true),
+            "ur" to LocalWords("इशारिया", "%s फ़ीसद", money("डॉलर", "यूरो", "पाउंड", "रुपये", "नायरा", "सेडी", "येन"), letters = null),
         )
         private val none = LocalWords(null, "%s", emptyMap(), letters = null)
 

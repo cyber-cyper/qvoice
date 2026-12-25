@@ -117,6 +117,8 @@ object SampleTexts {
         "nd" to "Salibonani! Ngiyathokoza ukukubona.",
         "ny" to "Moni! Ndasangalala kukumana nanu.",
         "sn" to "Mhoro! Ndafara kukuona.",
+        "ig" to "Ndewo! Obi dị m ụtọ izute gị.",
+        "tw" to "Maakye! M'ani agye sɛ mahyia wo.",
         "yo" to "Ẹ n lẹ́! Inú mi dùn láti pàdé yín.",
     )
 

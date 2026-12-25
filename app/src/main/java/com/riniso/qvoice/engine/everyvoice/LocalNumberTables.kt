@@ -3,7 +3,7 @@ package com.riniso.qvoice.engine.everyvoice
 /**
  * Numbers 0–99 that follow no short rule, from Google's UniNum
  * (github.com/google/UniNum, revision b3d9064, Apache-2.0, files yor.tsv,
- * hil.tsv and hne.tsv), unchanged but for Unicode NFC.
+ * hil.tsv, hne.tsv, npi.tsv and hat.tsv), unchanged but for Unicode NFC.
  */
 internal object LocalNumberTables {
     val yoruba: List<String> = (
@@ -43,5 +43,31 @@ internal object LocalNumberTables {
         "सत्तर|इकहत्तर|बहत्तर|तिहत्तर|चउहत्तर|पचहत्तर|छिहत्तर|ससत्तर|अटहत्तर|उन्यासी|" +
         "अस्सी|इक्यासी|ब्यासी|तिरासी|चउरासी|पच्यासी|छियासी|सतियासी|अठियासी|नवासी|" +
         "नब्बे|इन्कान्बे|बियान्बे|तिरान्बे|चउरान्बे|पिचान्बे|छियान्बे|सन्तान्बे|अन्ठान्बे|निनान्बे"
+        ).split('|')
+
+    val nepali: List<String> = (
+        "शून्य|एक|दुई|तिन|चार|पाँच|छ|सात|आठ|नौ|" +
+        "दस|एघार|बाह्र|तेह्र|चौध|पन्ध्र|सोह्र|सत्र|अठार|उन्नाइस|" +
+        "बिस|एक्काइस|बाइस|तेइस|चौबिस|पच्चिस|छब्बिस|सत्ताइस|अट्ठाइस|उनन्तिस|" +
+        "तिस|एकतिस|बत्तिस|तेत्तिस|चौतिस|पैँतिस|छत्तिस|सैँतिस|अठ्तिस|उनन्चालिस|" +
+        "चालिस|एकचालिस|बयालिस|त्रिचालिस|चवालिस|पैँतालिस|छयालिस|सतचालिस|अठचालिस|उनन्चास|" +
+        "पचास|एकाउन्न|बाउन्न|त्रिपन्न|चवन्न|पचपन्न|छपन्न|सन्ताउन्न|अन्ठाउन्न|उनन्साट्ठी|" +
+        "साठी|एकसट्ठी|बैसट्ठी|त्रिसट्ठी|चौँसट्ठी|पैँसट्ठी|छैसट्ठी|सतसट्ठी|अठसट्ठी|उनन्सत्तरी|" +
+        "सत्तरी|एकहत्तर|बहत्तर|त्रिहत्तर|चौहत्तर|पचहत्तर|छयत्तर|सतहत्तर|अठहत्तर|उनासी|" +
+        "असी|एकासी|बयासी|त्रियासी|चौरासी|पचासी|छयासी|सतासी|अठासी|उनान्नब्बे|" +
+        "नब्बे|एकानब्बे|बयानब्बे|त्रियानब्बे|चौरानब्बे|पञ्चानब्बे|छयानब्बे|सन्तानब्बे|अन्ठानब्बे|उनान्सय"
+        ).split('|')
+
+    val haitian: List<String> = (
+        "zewo|en|de|twa|kat|senk|sis|sèt|uit|nèf|" +
+        "dis|onz|douz|trèz|katòz|kenz|sèz|disèt|dizuit|diznèf|" +
+        "ven|venteyen|vennde|venntwa|vennkat|vennsenk|vennsis|vennsèt|ventuit|ventnèf|" +
+        "trant|tranteyen|trannde|tranntwa|trannkat|trannsenk|trannsis|trannsèt|trantuit|trantnèf|" +
+        "karant|karanteyen|karannde|karanntwa|karannkat|karannsenk|karannsis|karannsèt|karantuit|karantnèf|" +
+        "senkant|senkanteyen|senkannde|senkanntwa|senkannkat|senkannsenk|senkannsis|senkannsèt|senkantuit|senkantnèf|" +
+        "swasant|swasanteyen|swasannde|swasanntwa|swasannkat|swasannsenk|swasannsis|swasannsèt|swasantuit|swasantnèf|" +
+        "swasanndis|swasannonz|swasanndouz|swasanntrèz|swasannkatòz|swasannkenz|swasannsèz|swasanndisèt|swasanndizuit|swasanndiznèf|" +
+        "katreven|katrevenen|katrevende|katreventwa|katrevenkat|katrevensenk|katrevensis|katrevensèt|katrevenuit|katrevennèf|" +
+        "katrevendis|katrevenonz|katrevendouz|katreventrèz|katrevenkatòz|katrevenkenz|katrevensèz|katrevendisèt|katrevendizuit|katrevendiznèf"
         ).split('|')
 }

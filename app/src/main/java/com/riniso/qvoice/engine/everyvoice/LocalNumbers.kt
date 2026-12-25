@@ -1,5 +1,7 @@
 package com.riniso.qvoice.engine.everyvoice
 
+import com.riniso.qvoice.engine.indic.IndicNumbers
+
 /**
  * Whole numbers in words for the EveryVoice languages (D-074), 0 to
  * 999,999,999.
@@ -26,6 +28,7 @@ internal object LocalNumbers {
         "sw" to ::swahili, "ha" to ::hausa, "yo" to ::yoruba, "sn" to ::shona, "ny" to ::chichewa,
         "ckb" to ::kurdish, "hil" to ::hiligaynon, "hne" to ::chhattisgarhi, "ee" to ::ewe, "ln" to ::lingala,
         "lg" to ::luganda, "ki" to ::kikuyu, "luo" to ::dholuo, "nd" to ::ndebele,
+        "ig" to ::igbo, "ne" to ::nepali, "ht" to ::haitian, "tw" to ::twi, "om" to ::oromo, "ur" to ::urdu,
     )
 
     private fun words(s: String): List<String> = s.split('|')
@@ -269,6 +272,104 @@ internal object LocalNumbers {
         n < 1_000_000 -> join("alufu ${dholuo(n / 1000)}", n % 1000, "", ::luoRest)
         else -> join("milion ${dholuo(n / 1_000_000)}", n % 1_000_000, "") { if (it < 1000) luoRest(it) else " ${dholuo(it)}" }
     }
+
+    // ---- Igbo: tens of thousands apart, "iri puku anọ na puku isii na narị ise" (46,500) ----
+
+    // UniNum's "asato" and "nnari" as the training text writes them.
+    private val igUnits = words("adigi|otu|abụọ|atọ|anọ|ise|isii|asaa|asatọ|itoolu")
+
+    private fun igScale(word: String, k: Int): String = if (k == 1) "otu $word" else "$word ${igUnits[k]}"
+
+    private fun igbo(n: Int): String {
+        if (n == 0) return igUnits[0]
+        val parts = ArrayList<String>(6)
+        val m = n / 1_000_000
+        if (m > 0) parts += if (m < 10) igScale("nde", m) else "${igbo(m)} nde"
+        val hundredThousands = n / 100_000 % 10
+        if (hundredThousands > 0) parts += if (hundredThousands == 1) "narị puku" else "narị puku ${igUnits[hundredThousands]}"
+        val tenThousands = n / 10_000 % 10
+        if (tenThousands > 0) parts += if (tenThousands == 1) "iri puku" else "iri puku ${igUnits[tenThousands]}"
+        if (n / 1000 % 10 > 0) parts += igScale("puku", n / 1000 % 10)
+        if (n / 100 % 10 > 0) parts += igScale("narị", n / 100 % 10)
+        if (n / 10 % 10 > 0) parts += if (n / 10 % 10 == 1) "iri" else "iri ${igUnits[n / 10 % 10]}"
+        if (n % 10 > 0) parts += igUnits[n % 10]
+        return parts.joinToString(" na ")
+    }
+
+    // ---- Nepali: a word for each number below a hundred (table), lakh and crore ----
+
+    private fun nepali(n: Int): String = when {
+        n < 100 -> LocalNumberTables.nepali[n]
+        n < 1000 -> join("${nepali(n / 100)} सय", n % 100, " ", ::nepali)
+        n < 100_000 -> join("${nepali(n / 1000)} हजार", n % 1000, " ", ::nepali)
+        n < 10_000_000 -> join("${nepali(n / 100_000)} लाख", n % 100_000, " ", ::nepali)
+        else -> join("${nepali(n / 10_000_000)} करोड", n % 10_000_000, " ", ::nepali)
+    }
+
+    // ---- Haitian Creole: French twenties (table), "de mil ui san douz" ----
+
+    /** The form before "san", "mil", "milyon". */
+    private fun htBefore(k: Int): String = when (k) {
+        8 -> "ui"
+        10 -> "di"
+        else -> haitian(k)
+    }
+
+    private fun haitian(n: Int): String = when {
+        n < 100 -> LocalNumberTables.haitian[n]
+        n < 1000 -> join(if (n < 200) "san" else "${htBefore(n / 100)} san", n % 100, " ", ::haitian)
+        n < 1_000_000 -> join(if (n < 2000) "mil" else "${htBefore(n / 1000)} mil", n % 1000, " ", ::haitian)
+        else -> join(if (n < 2_000_000) "yon milyon" else "${htBefore(n / 1_000_000)} milyon", n % 1_000_000, " ", ::haitian)
+    }
+
+    // ---- Asante Twi: "mpem aduanan nsia ne ahanum" ----
+
+    private val twUnits = words("ohunu|baako|mmienu|mmiɛnsa|ɛnan|enum|nsia|nson|nwɔtwe|nkron")
+    private val twAfter = words("|baako|mmienu|mmiɛnsa|nnan|nnum|nsia|nson|nwɔtwe|nkron")
+    private val twTens = words("|edu|aduonu|aduasa|aduanan|aduonum|aduosia|aduɔson|aduɔwɔtwe|aduɔkron")
+    private val twHundreds = words("|ɔha|ahanu|ahasa|ahanan|ahanum|ahansia|ahanson|ahanwɔtwe|aha nkron")
+
+    private fun twi(n: Int): String {
+        /** "ne" (and) before a last single word, nothing between longer runs. */
+        fun and(rest: Int) = if (rest <= 19 || rest % 10 == 0) " ne " else " "
+        return when {
+            n < 10 -> twUnits[n]
+            n == 10 -> twTens[1]
+            n < 20 -> "du ${twAfter[n % 10]}"
+            n < 100 -> join(twTens[n / 10], n % 10, " ") { twAfter[it] }
+            n < 1000 -> join(twHundreds[n / 100], n % 100, and(n % 100), ::twi)
+            n < 1_000_000 -> join(if (n < 2000) "apem" else "mpem ${twThousands(n / 1000)}", n % 1000, and(n % 1000), ::twi)
+            else -> join("ɔpepem ${twThousands(n / 1_000_000)}", n % 1_000_000, " ne ", ::twi)
+        }
+    }
+
+    /** Ten after "mpem" is "du", as UniNum has it. */
+    private fun twThousands(k: Int): String = if (k == 10) "du" else twi(k)
+
+    // ---- Oromo: the word before "fi" (and) grows a long vowel: "dhibba tokkoo fi digdamii torba" ----
+
+    private val omUnits = words("duwwaa|tokko|lama|sadi|afur|shan|ja'a|torba|saddeet|sagal")
+    private val omTens = words("|kudhan|digdama|soddoma|afurtama|shantama|jaatama|torbaatama|saddeettama|sagaltama")
+
+    private fun omAnd(head: String, rest: Int): String {
+        if (rest == 0) return head
+        val long = if (head.last() in "aeiou") head + head.last() else head + "ii"
+        return "$long fi ${oromo(rest)}"
+    }
+
+    private fun oromo(n: Int): String = when {
+        n < 10 -> omUnits[n]
+        n == 10 -> omTens[1]
+        n < 20 -> "kudha ${omUnits[n % 10]}"
+        n < 100 -> if (n % 10 == 0) omTens[n / 10] else "${omTens[n / 10].dropLast(1)}ii ${omUnits[n % 10]}"
+        n < 1000 -> omAnd("dhibba ${omUnits[n / 100]}", n % 100)
+        n < 1_000_000 -> omAnd("kuma ${oromo(n / 1000)}", n % 1000)
+        else -> omAnd("miliyoona ${oromo(n / 1_000_000)}", n % 1_000_000)
+    }
+
+    // ---- Urdu: this voice reads Devanagari, and the numbers are Hindi's ----
+
+    private fun urdu(n: Int): String = IndicNumbers.cardinal(n.toLong(), "hi")
 
     // ---- Northern Ndebele: "la-" (and) grows into the next word ----
 

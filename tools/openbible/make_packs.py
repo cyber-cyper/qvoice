@@ -17,10 +17,15 @@ For each language, at the revision pinned in voices.py:
 5. the finished files are run as the phone will run them, and Omnilingual ASR
    writes down what it hears: a pack that got worse stops the build.
 
+tools/packs/everyvoice-<code>/everyvoice.json is the reviewed copy of 4 that
+the app's tests read. When it exists, that very file goes into the pack; the
+build only checks that it still describes the model (a gain may differ in the
+third decimal from one processor to the next).
+
 Load the checkpoints with everyvoice 0.4.1, the version that made them: 0.5.0
 rejects or reorders their alphabets.
 """
-import glob, io, json, os, re, shutil, sys, tarfile, unicodedata
+import glob, json, os, re, shutil, sys, tarfile, traceback, unicodedata
 from collections import Counter
 import numpy as np
 import torch
@@ -30,6 +35,7 @@ from voices import BIBLICA, MAX_CER, RECORDINGS, VOICES, pack_id
 
 torch.backends.mha.set_fastpath_enabled(False)
 MARKS = ".,;:!?،؛؟।…“”‘’ʼ-–—"
+PACKS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "packs")
 LOUDNESS = -18.0  # dB RMS, about the middle of the voices as they come
 USUAL_MAX_CER = 0.16  # the weakest speaker offered had 0.13 in the first check
 
@@ -277,7 +283,10 @@ def build(voice, tools, out, hear):
             mel = voice_model.run(None, {"ids": encode(t), "speaker": np.array([sid]), "length": np.array([1.0], np.float32)})[0]
             real, imag = vocos.run(["real", "imag"], {"mel": mel})
             clips.append(istft(real[0], imag[0]))
-            errors.append(cer(t, hear(clips[-1])))
+            heard = hear(clips[-1])
+            errors.append(cer(t, heard))
+            if errors[-1] > 0.3:
+                print(f"UNCLEAR {code} {sid} {errors[-1]:.2f}: {t} ||| {heard}")
         loud = 20 * np.log10(np.mean([np.sqrt(np.mean(c**2)) for c in clips]))
         gains.append(round(float(10 ** (np.clip(LOUDNESS - loud, -4, 4) / 20)), 3))
         print(f"CHECK {code} speaker {sid} ({gender}): CER mean {np.mean(errors):.3f} median {np.median(errors):.3f}, {loud:.1f} dB, gain {gains[-1]}")
@@ -289,8 +298,17 @@ def build(voice, tools, out, hear):
         "speakers": [{"model": s, "gain": g} for (s, _), g in zip(chosen, gains)],
         "mel_channels": 80, "n_fft": 1024, "hop": 256, "sentence_pause_ms": 150,
     }
-    with open(f"{pack}/everyvoice.json", "w", encoding="utf-8") as f:
-        f.write(json.dumps(config, ensure_ascii=False, separators=(",", ":")) + "\n")
+    reviewed = f"{PACKS}/{pack_id(code)}/everyvoice.json"
+    if os.path.exists(reviewed):
+        with open(reviewed, encoding="utf-8") as f:
+            old = json.load(f)
+        assert {**old, "speakers": 0} == {**config, "speakers": 0}, f"{code}: everyvoice.json changed"
+        assert [s["model"] for s in old["speakers"]] == [s["model"] for s in config["speakers"]], f"{code}: speakers changed"
+        assert all(abs(a["gain"] - b["gain"]) <= 0.02 for a, b in zip(old["speakers"], config["speakers"])), f"{code}: gains changed"
+        shutil.copyfile(reviewed, f"{pack}/everyvoice.json")
+    else:
+        with open(f"{pack}/everyvoice.json", "w", encoding="utf-8") as f:
+            f.write(json.dumps(config, ensure_ascii=False, separators=(",", ":")) + "\n")
     with open(f"{pack}/README.txt", "w", encoding="utf-8") as f:
         f.write(README.format(name=name, hf=hf, revision=revision, recordings=RECORDINGS[code].rstrip("."),
                               original=BIBLICA if "Biblica" in RECORDINGS[code] else "The original work is on open.bible."))
@@ -312,5 +330,12 @@ if __name__ == "__main__":
     tools, out = sys.argv[1:3]
     os.makedirs(out, exist_ok=True)
     hear = recogniser(tools)
+    failed = []
     for code in sys.argv[3:]:
-        build(next(v for v in VOICES if v[0] == code), tools, out, hear)
+        try:
+            build(next(v for v in VOICES if v[0] == code), tools, out, hear)
+        except Exception:
+            traceback.print_exc()
+            failed.append(code)
+    print("FAILED:", failed or "none")
+    sys.exit(bool(failed))

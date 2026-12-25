@@ -109,6 +109,10 @@ ChatGPT's per-slice backlog (25A–32B3A4W) is in commit `8027f6b`.
     about Basic voices, and Help. L5 is complete in code. Later, with
     native listeners: drop a Basic voice that turns out unintelligible
     (Thai and Amharic were weak in the sandbox round trip).
+    **L6 (proposed 25 Dec 2026, for 1.3.0):** natural voices for about 20 more
+    languages from OpenBibleTTS, and Afrikaans from Mimic 3
+    (`CATALOGUE.md`, "Search of 25 December 2026"). The trial passed; waiting
+    for the owner's go-ahead.
 14. **Slice 50 built:** a download that Android's download service itself
     fails (seen in a second, dual-app profile) says so instead of "check
     your connection", and every failure logs its reason. Later, only if

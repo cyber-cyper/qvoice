@@ -13,8 +13,8 @@ owner build logs, limitations) are in commit `8027f6b` and on the branch
 ## 1.2.0 (versionCode 5), in progress
 
 Slices 37–62 below, with their versions set: 1.2.0, versionCode 5 (1.1.1,
-the Kokoro hotfix, is 4). Not uploaded yet: the owner's phone checks come
-first.
+the Kokoro hotfix, is 4). Bundle uploaded to Play Console by the owner on
+24 Dec 2026; roll-out not reported yet.
 
 ## After 1.2.0 — slice 64, RinisoSpeech never waits long for an engine (branch `rs-device-check`)
 

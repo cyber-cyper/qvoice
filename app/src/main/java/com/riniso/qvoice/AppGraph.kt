@@ -38,6 +38,7 @@ import com.riniso.qvoice.reader.TtsFileRenderer
 import com.riniso.qvoice.reader.TtsSpeaker
 import com.riniso.qvoice.service.ExposedVoice
 import com.riniso.qvoice.service.SpeechStats
+import com.riniso.qvoice.service.TtsLocales
 import com.riniso.qvoice.service.VoiceSelector
 import com.riniso.qvoice.service.exposeVoices
 import com.riniso.qvoice.settings.PronunciationStore

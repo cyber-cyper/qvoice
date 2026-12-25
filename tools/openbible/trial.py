@@ -42,6 +42,21 @@ LANGUAGES = {
 }
 
 
+class Attention(nn.Module):
+    """nn.MultiheadAttention for one whole text; its own code fixes the text's length when exported."""
+
+    def __init__(self, a):
+        super().__init__()
+        self.a = a
+
+    def forward(self, query, key=None, value=None, key_padding_mask=None, need_weights=False):
+        a, x = self.a, query[:, 0]
+        q, k, v = (p.reshape(-1, a.num_heads, a.head_dim).transpose(0, 1) for p in F.linear(x, a.in_proj_weight, a.in_proj_bias).chunk(3, -1))
+        w = torch.softmax(q @ k.transpose(1, 2) / a.head_dim**0.5, -1)
+        y = (w @ v).transpose(0, 1).reshape(-1, a.embed_dim)
+        return F.linear(y, a.out_proj.weight, a.out_proj.bias).unsqueeze(1), None
+
+
 class Voice(nn.Module):
     """FastSpeech2 for one text, without the training code's masks and lists."""
 
@@ -171,6 +186,9 @@ def trial(name, models, out):
     with torch.no_grad():
         batch = dict(text=ids, src_lens=torch.tensor([ids.shape[1]]), max_src_len=ids.shape[1], mel_lens=None, max_mel_len=10**6, speaker_id=spk, language_id=spk, duration=[None], energy=None, pitch=None, mel_style_reference=None, basename=["x"])
         mel_ref = fs(batch, inference=True)[fs.output_key].transpose(1, 2)
+        for conformer in (fs.encoder, fs.decoder):
+            for layer in conformer.conformer_layers:
+                layer.self_attn = Attention(layer.self_attn)
         mel = net(ids, spk, one)
     print("same mel:", tuple(mel_ref.shape), tuple(mel.shape), "max difference", float((mel_ref - mel).abs().max()) if mel.shape == mel_ref.shape else "SHAPES DIFFER")
 

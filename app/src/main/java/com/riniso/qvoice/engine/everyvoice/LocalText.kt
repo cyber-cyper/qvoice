@@ -15,7 +15,8 @@ import java.util.Locale
  * 2. numbers, amounts of money and percentages become words
  *    ([LocalNumbers]); long runs, leading zeros and codes after "OTP" or
  *    "PIN" are read digit by digit;
- * 3. initials ("SBI") become letter names;
+ * 3. initials ("SBI") become letter names; Urdu script becomes the
+ *    Devanagari its voice learned ([UrduScript]);
  * 4. letters the language doesn't write are said with the nearest one it
  *    does ("v" is "f" for the Hausa voice), accents it lacks are dropped,
  *    brackets become a pause;
@@ -25,6 +26,8 @@ class LocalText(
     private val config: EveryVoiceConfig,
     /** Writes English words in the voice's script; null: Latin letters are said as they are, or skipped. */
     private val english: EnglishWords? = null,
+    /** For the Urdu voice. */
+    private val urdu: UrduScript? = null,
 ) {
     private val language = config.language
     private val words = LocalWords.of(language)
@@ -32,7 +35,7 @@ class LocalText(
 
     /** Month names from the phone's calendar data, when it has them in this language. */
     private val months: List<String> by lazy {
-        runCatching { DateFormatSymbols.getInstance(Locale.forLanguageTag(language)).months.take(12) }.getOrDefault(emptyList())
+        runCatching { DateFormatSymbols.getInstance(Locale.forLanguageTag(language)).months.take(12).map { urdu?.convert(it) ?: it } }.getOrDefault(emptyList())
             // A phone without the language answers "M01" or in English.
             .takeIf { m -> m.size == 12 && m.none { w -> w.isBlank() || w.any(Char::isDigit) } && m != englishMonths && m.all(::speakable) }
             ?: emptyList()
@@ -45,7 +48,59 @@ class LocalText(
         if (numbers) text = numbersIn(text)
         text = initials.replace(text) { m -> spell(m.value.filter { it != '.' }) ?: m.value }
         if (english != null) text = latinWord.replace(text) { m -> " ${english.say(m.value).orEmpty()} " }
-        return clean(text)
+        if (urdu != null) text = urdu.convert(text)
+        return clean(if (syllables) inKnownSyllables(text) else text)
+    }
+
+    /**
+     * The Devanagari voices learned letters with their vowel signs as one
+     * symbol each, and only the ones their text had: "का" and "पा", but no
+     * "टॉ" or "पं". Such a syllable is written with the nearest ones there
+     * are (टॉप → टाप, पंजाब → पन्जाब) instead of losing its vowel.
+     */
+    private val syllables = "का" in config
+
+    private fun inKnownSyllables(text: String): String {
+        val out = StringBuilder(text.length + 8)
+        var last = 0
+        var i = 0
+        while (i < text.length) {
+            val n = config.symbolAt(text, i)
+            val c = text[i]
+            if (n > 0) {
+                last = out.length
+                out.append(text, i, i + n)
+                i += n
+                continue
+            }
+            i++
+            if (c !in '\u0900'..'\u097F') {
+                last = out.length
+                out.append(c)
+            } else if (isMark(c)) {
+                val base = out.substring(last)
+                val written = nearSigns(c, text.getOrNull(i)).firstOrNull { readable(base + it) } ?: continue
+                out.setLength(last)
+                out.append(base).append(written)
+                // A nasal letter written out ("न्") is a syllable of its own.
+                if (written.length > 1) last = out.length - written.length
+            } else {
+                last = out.length
+                out.append(nearLetters[c]?.firstOrNull { readable(it) } ?: continue)
+            }
+        }
+        return out.toString()
+    }
+
+    private fun readable(s: String): Boolean {
+        var i = 0
+        while (i < s.length) i += config.symbolAt(s, i).also { if (it == 0) return false }
+        return true
+    }
+
+    private fun nearSigns(sign: Char, next: Char?): List<String> = when (sign) {
+        'ं', 'ँ' -> listOf("ं", "ँ", if (next != null && next in "पफबभम") "म्" else "न्").let { if (next == null || !next.isLetter()) it.take(2) else it }
+        else -> nearSigns[sign] ?: listOf(sign.toString())
     }
 
     // ---- numbers ----
@@ -56,7 +111,7 @@ class LocalText(
 
     private fun numbersIn(raw: String): String {
         var text = raw.map { c -> Character.digit(c, 10).let { if (c > '\u007F' && it >= 0) '0' + it else c } }.joinToString("")
-            .replace('\u066B', '.').replace('\u066C', ',')
+            .replace('\u066B', '.').replace('\u066C', ',').replace('\u066A', '%')
         text = isoDate.replace(text) { m -> date(m.groupValues[3], m.groupValues[2], m.groupValues[1]) ?: m.value }
         text = dayFirstDate.replace(text) { m -> date(m.groupValues[1], m.groupValues[3], m.groupValues[4]) ?: m.value }
         text = clock.replace(text) { m ->
@@ -158,7 +213,16 @@ class LocalText(
         private val apostrophes = setOf('\'', '’', 'ʼ', '‘', '`', '´')
         private val pauses = mapOf(
             ';' to ",", ':' to ",", '–' to ",", '—' to ",", '…' to ".", '?' to ".", '!' to ".",
-            '،' to ",", '؛' to ",", '؟' to ".", '।' to ".", ',' to "،", '.' to "।", '·' to ",", '•' to ",",
+            '،' to ",", '؛' to ",", '؟' to ".", '۔' to ".", '।' to ".", ',' to "،", '.' to "।", '·' to ",", '•' to ",",
+        )
+
+        private val nearSigns = mapOf(
+            'ॉ' to listOf("ॉ", "ा", "ो"), 'ॅ' to listOf("ॅ", "े"), 'ै' to listOf("ै", "े"), 'ौ' to listOf("ौ", "ो"), 'े' to listOf("े", "ै"), 'ो' to listOf("ो", "ौ"),
+            'ि' to listOf("ि", "ी"), 'ी' to listOf("ी", "ि"), 'ु' to listOf("ु", "ू"), 'ू' to listOf("ू", "ु"), 'ृ' to listOf("ृ", "्रि", "ि"),
+        )
+        private val nearLetters = mapOf(
+            'ऑ' to listOf("आ", "ओ"), 'ऍ' to listOf("ए"), 'ऋ' to listOf("रि"), 'ऐ' to listOf("ए"), 'औ' to listOf("ओ"), 'ऊ' to listOf("उ"), 'ई' to listOf("इ"),
+            'ण' to listOf("न"), 'ष' to listOf("श", "स"), 'श' to listOf("स"), 'ङ' to listOf("न"), 'ञ' to listOf("न"), 'ळ' to listOf("ल"), '॥' to listOf("।"),
         )
 
         /** For letters a language doesn't write: the closest sounds, best first. */

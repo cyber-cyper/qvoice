@@ -13,6 +13,7 @@ import com.riniso.qvoice.engine.indic.IndicText
 import com.riniso.qvoice.engine.indic.IndicTinySynthesis
 import com.riniso.qvoice.voices.InstalledVoice
 import java.io.File
+import java.io.InputStream
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -103,7 +104,7 @@ class EveryVoiceModel private constructor(
         }
 
         /** Loads [voice] with [threads] CPU threads; any failure becomes an [EngineLoadException]. */
-        fun load(voice: InstalledVoice, threads: Int, pronouncer: EnglishPronouncer? = null): EveryVoiceModel {
+        fun load(voice: InstalledVoice, threads: Int, pronouncer: EnglishPronouncer? = null, asset: (String) -> InputStream): EveryVoiceModel {
             val m = voice.manifest
             fun file(name: String?, role: String): String {
                 val f = File(voice.dir, name ?: throw EngineLoadException("${voice.id}: manifest lacks $role"))
@@ -124,9 +125,10 @@ class EveryVoiceModel private constructor(
                     opts.setIntraOpNumThreads(threads.coerceAtLeast(1))
                     opts.setInterOpNumThreads(1)
                     for (path in listOf(file(m.files.model, "acoustic model"), file(m.files.vocoder, "vocoder"))) opened += env.createSession(path, opts)
-                    // Chhattisgarhi is written in Hindi's script, so Hindi's spelling of English words fits it.
-                    val english = if (config.language == "hne") EnglishWords.create("hi", pronouncer) else null
-                    return EveryVoiceModel(OrtGraphs(env), opened[0], opened[1], config, LocalText(config, english), m.sampleRate,
+                    // These three voices read Hindi's script, so Hindi's spelling of English words fits them.
+                    val english = if (config.language in listOf("hne", "ne", "ur")) EnglishWords.create("hi", pronouncer) else null
+                    val urdu = if (config.language == "ur") asset(UrduScript.ASSET).bufferedReader().use(::UrduScript) else null
+                    return EveryVoiceModel(OrtGraphs(env), opened[0], opened[1], config, LocalText(config, english, urdu), m.sampleRate,
                         m.speakers.size.coerceAtLeast(1), threads)
                 }
             } catch (t: Throwable) {

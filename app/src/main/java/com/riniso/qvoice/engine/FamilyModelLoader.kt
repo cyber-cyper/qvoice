@@ -6,6 +6,7 @@ import com.riniso.qvoice.engine.everyvoice.EveryVoiceModel
 import com.riniso.qvoice.engine.indic.IndicTinyModel
 import com.riniso.qvoice.voices.InstalledVoice
 import com.riniso.qvoice.voices.VoiceFamily
+import java.io.InputStream
 
 /**
  * Picks the runtime for a voice's family: Indic Tiny and EveryVoice voices run
@@ -18,6 +19,8 @@ class FamilyModelLoader(
     private val sherpa: EngineHost.ModelLoader,
     private val espeak: Espeak,
     private val threads: () -> Int,
+    /** Opens a file of the app's own assets. */
+    private val asset: (String) -> InputStream,
 ) : EngineHost.ModelLoader {
 
     // The thread count is the only setting either runtime reads at load; a
@@ -27,7 +30,7 @@ class FamilyModelLoader(
     override fun load(voice: InstalledVoice, variant: String?): SpeechModel =
         when (voice.manifest.family) {
             VoiceFamily.INDIC_TINY -> IndicTinyModel.load(voice, threads(), espeak::ipa)
-            VoiceFamily.EVERYVOICE -> EveryVoiceModel.load(voice, threads(), espeak::ipa)
+            VoiceFamily.EVERYVOICE -> EveryVoiceModel.load(voice, threads(), espeak::ipa, asset)
             VoiceFamily.ESPEAK -> EspeakModel.load(voice, espeak)
             else -> sherpa.load(voice, variant)
         }

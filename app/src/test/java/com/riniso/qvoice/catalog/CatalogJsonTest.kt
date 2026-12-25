@@ -43,11 +43,12 @@ class CatalogJsonTest {
         for (e in catalog.entries) {
             val m = e.manifest
             assertTrue("${e.id}: bundled voices are not downloadable", e.id !in bundledIds)
-            // Indian voices come from QVoice's own releases (D-069; Tamil from its second, English from its third), the rest from the copies in its fourth (D-073).
+            // Indian voices come from QVoice's own releases (D-069; Tamil from its second, English from its third), EveryVoice and Afrikaans from its fifth (D-074), the rest from the copies in its fourth (D-073).
             val base = when {
                 e.id == "indic-tiny-ta" -> CatalogJsonTestData.VOICES_2
                 e.id == "indic-tiny-en" -> CatalogJsonTestData.VOICES_3
                 m.family == VoiceFamily.INDIC_TINY -> CatalogJsonTestData.VOICES_1
+                m.family == VoiceFamily.EVERYVOICE || e.id.startsWith("vits-mimic3-af_ZA") -> CatalogJsonTestData.VOICES_5
                 else -> CatalogJsonTestData.BASE
             }
             assertTrue("${e.id}: url", e.download.url == base + e.id + ".tar.bz2")
@@ -61,7 +62,7 @@ class CatalogJsonTest {
             for (s in m.speakers) {
                 for (tag in m.languagesOf(s)) assertTrue("${e.id}#${s.key}: $tag not a model language", tag in m.languages)
             }
-            if (m.family == VoiceFamily.SUPERTONIC || m.family == VoiceFamily.INDIC_TINY) {
+            if (m.family == VoiceFamily.SUPERTONIC || m.family == VoiceFamily.INDIC_TINY || m.family == VoiceFamily.EVERYVOICE) {
                 assertEquals(EspeakData.NONE, m.espeakData)
             } else {
                 // Every espeak-based archive was checked byte-identical to the shared copy.
@@ -121,6 +122,11 @@ class CatalogJsonTest {
         assertEquals("sherpa-onnx-supertonic-3-tts-int8-2026-05-11#f1@hi-IN", selector.defaultFor("hin", "IND")?.name)
         assertEquals("sherpa-onnx-supertonic-3-tts-int8-2026-05-11#f1@ko-KR", selector.defaultFor("kor", "KOR")?.name)
         assertEquals("indic-tiny-ta#female", selector.defaultFor("tam", "IND")?.name)
+        // A request names a language's region or another country's; the one voice there is answers.
+        assertEquals("everyvoice-ur#male", selector.defaultFor("urd", "PAK")?.name)
+        assertEquals("everyvoice-ur#male", selector.defaultFor("urd", "IND")?.name)
+        assertEquals("everyvoice-sw#female", selector.defaultFor("swa", "TZA")?.name)
+        assertEquals("vits-mimic3-af_ZA-google-nwu_low#female", selector.defaultFor("afr", "ZAF")?.name)
 
         // Only the bundled voice plus one Piper voice: the download wins a tie.
         val piper = downloaded.single { it.id == "vits-piper-en_US-kristin-medium" }
@@ -211,6 +217,25 @@ class CatalogJsonTest {
         }
     }
 
+    /** The EveryVoice voices (slice 65, D-074), from tools/openbible/voices.py. Each names its own recordings' owners. */
+    @Test
+    fun everyVoiceVoicesAreTheirPacksAndCarryTheirCredits() {
+        val voices = catalog.entries.filter { it.manifest.family == VoiceFamily.EVERYVOICE }
+        assertEquals(20, voices.size)
+        for (e in voices) {
+            val m = e.manifest
+            val pack = VoiceManifestJson.parse(File("../tools/packs/${e.id}/qvoice-voice.json").readText())
+            assertEquals(e.id, pack.copy(sourceUrl = null), m)
+            assertEquals("CC BY-SA 4.0", m.license.name)
+            val holder = m.license.holder
+            assertTrue("${e.id}: $holder", holder.startsWith("OpenBibleTTS, changed for QVoice") && "recordings:" in holder)
+            // Biblica's own sentence, wherever the recordings are Biblica's, and only there.
+            assertEquals(e.id, "Biblica, Inc" in holder, "The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible." in holder)
+        }
+        assertTrue("Ron Smith" in voices.single { it.id == "everyvoice-ht" }.manifest.license.holder)
+        assertTrue("Bridge Connectivity Solutions" in voices.single { it.id == "everyvoice-ur" }.manifest.license.holder)
+    }
+
     @Test
     fun rejectsBadEntries() {
         fun mutated(change: (JSONObject) -> Unit): String {
@@ -253,4 +278,5 @@ private object CatalogJsonTestData {
     const val VOICES_1 = "https://github.com/cyber-cyper/qvoice/releases/download/voices-1/"
     const val VOICES_2 = "https://github.com/cyber-cyper/qvoice/releases/download/voices-2/"
     const val VOICES_3 = "https://github.com/cyber-cyper/qvoice/releases/download/voices-3/"
+    const val VOICES_5 = "https://github.com/cyber-cyper/qvoice/releases/download/voices-5/"
 }

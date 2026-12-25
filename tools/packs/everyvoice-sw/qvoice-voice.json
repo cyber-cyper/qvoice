@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "everyvoice-sw",
+  "family": "everyvoice",
+  "name": "Swahili (EveryVoice)",
+  "version": 1,
+  "sampleRate": 22050,
+  "languages": [
+    "sw-KE"
+  ],
+  "quality": "normal",
+  "espeakData": "none",
+  "files": {
+    "model": "model.onnx",
+    "vocoder": "vocoder.onnx",
+    "extra": {
+      "config": "everyvoice.json"
+    }
+  },
+  "speakers": [
+    {
+      "sid": 0,
+      "key": "female",
+      "name": "Female",
+      "gender": "female"
+    },
+    {
+      "sid": 1,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+    },
+    {
+      "sid": 2,
+      "key": "male2",
+      "name": "Male 2",
+      "gender": "male"
+    },
+    {
+      "sid": 3,
+      "key": "male3",
+      "name": "Male 3",
+      "gender": "male"
+    }
+  ],
+  "defaultSpeaker": "female",
+  "license": {
+    "name": "CC BY-SA 4.0",
+    "holder": "OpenBibleTTS, changed for QVoice · recordings: Biblica, Inc. and its audio partners. The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible.",
+    "url": "https://huggingface.co/multilingual-tts/EveryVoice-OpenBible-Swahili"
+  },
+  "source": {
+    "url": "https://huggingface.co/multilingual-tts/EveryVoice-OpenBible-Swahili/tree/bf38e81541f4c52b33030cb5ba567466b9f17660"
+  }
+}

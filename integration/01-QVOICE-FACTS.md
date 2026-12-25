@@ -30,6 +30,8 @@ https://play.google.com/store/apps/details?id=com.riniso.qvoice
 | `kokoro-multi-lang-v1_0` | en-US, en-GB, es, fr-FR, hi-IN, it-IT, pt-BR, zh-CN | 48 | slow (~0.2× on a Galaxy M31: starts late) | ~380 MB |
 | `sherpa-onnx-supertonic-3-tts-int8-2026-05-11` | 31 languages incl. en, hi-IN, es, fr, de, ar, ja, ko, ru, … | 10 (f1–f5, m1–m5) | medium (~0.45×) | ~145 MB |
 | `indic-tiny-<language>` (1.2.0): ta, hi, bn, mr, te, gu, kn, or, ml, pa, as, and `en` for Indian English | one each, region IN | 2 each: `#female`, `#male` | about 1.6× real time expected; first sound only after a whole sentence or clause | ~86 MB each |
+| `everyvoice-<language>` (1.3.0): ur, sw, ha, yo, ig, om, ne, ln, sn, ny, hne, tw, ht, lg, ckb, hil, ki, ee, luo, nd | one each | 1 to 4, `#male`, `#female`, … | faster than Piper medium expected; first sound after a whole sentence or clause | ~47 MB each |
+| `vits-mimic3-af_ZA-google-nwu_low` (1.3.0) | af-ZA | 3 | fast | ~80 MB |
 | `espeak-basic-<language>` (1.2.0) | some 70 languages no other QVoice voice speaks | 1, robotic | instant | nothing to download, but the user adds each one |
 
 Only the built-in voice is there for sure. All others are optional

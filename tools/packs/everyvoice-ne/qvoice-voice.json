@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "everyvoice-ne",
+  "family": "everyvoice",
+  "name": "Nepali (EveryVoice)",
+  "version": 1,
+  "sampleRate": 22050,
+  "languages": [
+    "ne-NP"
+  ],
+  "quality": "normal",
+  "espeakData": "none",
+  "files": {
+    "model": "model.onnx",
+    "vocoder": "vocoder.onnx",
+    "extra": {
+      "config": "everyvoice.json"
+    }
+  },
+  "speakers": [
+    {
+      "sid": 0,
+      "key": "female",
+      "name": "Female",
+      "gender": "female"
+    },
+    {
+      "sid": 1,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+    }
+  ],
+  "defaultSpeaker": "female",
+  "license": {
+    "name": "CC BY-SA 4.0",
+    "holder": "OpenBibleTTS, changed for QVoice · recordings: Biblica, Inc. and Davar Partners International. The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible.",
+    "url": "https://huggingface.co/multilingual-tts/EveryVoice-OpenBible-Nepali"
+  },
+  "source": {
+    "url": "https://huggingface.co/multilingual-tts/EveryVoice-OpenBible-Nepali/tree/882311307b9a9dfa19b5548f4be9edad851a4e4c"
+  }
+}

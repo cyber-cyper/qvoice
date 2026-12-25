@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "everyvoice-ur",
+  "family": "everyvoice",
+  "name": "Urdu (EveryVoice)",
+  "version": 1,
+  "sampleRate": 22050,
+  "languages": [
+    "ur-PK"
+  ],
+  "quality": "normal",
+  "espeakData": "none",
+  "files": {
+    "model": "model.onnx",
+    "vocoder": "vocoder.onnx",
+    "extra": {
+      "config": "everyvoice.json"
+    }
+  },
+  "speakers": [
+    {
+      "sid": 0,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+    },
+    {
+      "sid": 1,
+      "key": "male2",
+      "name": "Male 2",
+      "gender": "male"
+    }
+  ],
+  "defaultSpeaker": "male",
+  "license": {
+    "name": "CC BY-SA 4.0",
+    "holder": "OpenBibleTTS, changed for QVoice · recordings: Davar Partners International and Bridge Connectivity Solutions Pvt. Ltd. (Indian Revised Version). The original work is on open.bible.",
+    "url": "https://huggingface.co/multilingual-tts/EveryVoice-OpenBible-Urdu"
+  },
+  "source": {
+    "url": "https://huggingface.co/multilingual-tts/EveryVoice-OpenBible-Urdu/tree/9486b822c6be1103966d55516ba5a2665797fda0"
+  }
+}

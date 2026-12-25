@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "version": 8,
+ "version": 9,
  "voices": [
   {
    "manifest": {
@@ -1815,6 +1815,1065 @@
    "installedSize": 91018262,
    "summary": "English with an Indian accent, a female and a male voice; reads rupees, lakhs and Indian names well. Fast enough for any phone.",
    "speedHint": 1.6
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "vits-mimic3-af_ZA-google-nwu_low",
+    "family": "vits",
+    "name": "Afrikaans (Mimic 3)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "af-ZA"
+    ],
+    "quality": "low",
+    "files": {
+     "model": "af_ZA-google-nwu_low.onnx",
+     "tokens": "tokens.txt"
+    },
+    "espeakData": "shared",
+    "speakers": [
+     {
+      "sid": 2,
+      "key": "female",
+      "name": "Female",
+      "gender": "female"
+     },
+     {
+      "sid": 6,
+      "key": "female2",
+      "name": "Female 2",
+      "gender": "female"
+     },
+     {
+      "sid": 3,
+      "key": "female3",
+      "name": "Female 3",
+      "gender": "female"
+     }
+    ],
+    "defaultSpeaker": "female",
+    "license": {
+     "name": "CC BY-SA 4.0",
+     "holder": "Mycroft AI (Mimic 3 voice) · recordings: Google and North-West University (OpenSLR 32)",
+     "url": "https://github.com/MycroftAI/mimic3-voices"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-5/vits-mimic3-af_ZA-google-nwu_low.tar.bz2",
+    "sha256": "a4d2649d4b5e72e04d981c843e419b41d76845eec297a9c06f73bdd44e79ac1f",
+    "size": 79962606,
+    "format": "tar.bz2",
+    "root": "vits-mimic3-af_ZA-google-nwu_low"
+   },
+   "installedSize": 76358721,
+   "summary": "Three female Afrikaans voices, fast enough for any phone. Trained on recordings by Google and North-West University.",
+   "speedHint": 1.8
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "everyvoice-ur",
+    "family": "everyvoice",
+    "name": "Urdu (EveryVoice)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "ur-PK"
+    ],
+    "quality": "normal",
+    "espeakData": "none",
+    "files": {
+     "model": "model.onnx",
+     "vocoder": "vocoder.onnx",
+     "extra": {
+      "config": "everyvoice.json"
+     }
+    },
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+     },
+     {
+      "sid": 1,
+      "key": "male2",
+      "name": "Male 2",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "male",
+    "license": {
+     "name": "CC BY-SA 4.0",
+     "holder": "OpenBibleTTS, changed for QVoice · recordings: Davar Partners International and Bridge Connectivity Solutions Pvt. Ltd. (Indian Revised Version). The original work is on open.bible.",
+     "url": "https://huggingface.co/multilingual-tts/EveryVoice-OpenBible-Urdu"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-5/everyvoice-ur.tar.bz2",
+    "sha256": "bda3ac9f66187af2ed0eb92cc817b3d052f60f6304d9eed616c2d39cc7c52cd6",
+    "size": 46806794,
+    "format": "tar.bz2",
+    "root": "everyvoice-ur"
+   },
+   "installedSize": 52368021,
+   "summary": "Two male Urdu voices, reading Urdu script. A small model, fast enough for any phone.",
+   "speedHint": 2.2
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "everyvoice-sw",
+    "family": "everyvoice",
+    "name": "Swahili (EveryVoice)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "sw-KE"
+    ],
+    "quality": "normal",
+    "espeakData": "none",
+    "files": {
+     "model": "model.onnx",
+     "vocoder": "vocoder.onnx",
+     "extra": {
+      "config": "everyvoice.json"
+     }
+    },
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "female",
+      "name": "Female",
+      "gender": "female"
+     },
+     {
+      "sid": 1,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+     },
+     {
+      "sid": 2,
+      "key": "male2",
+      "name": "Male 2",
+      "gender": "male"
+     },
+     {
+      "sid": 3,
+      "key": "male3",
+      "name": "Male 3",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "female",
+    "license": {
+     "name": "CC BY-SA 4.0",
+     "holder": "OpenBibleTTS, changed for QVoice · recordings: Biblica, Inc. and its audio partners. The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible.",
+     "url": "https://huggingface.co/multilingual-tts/EveryVoice-OpenBible-Swahili"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-5/everyvoice-sw.tar.bz2",
+    "sha256": "4e37a6b37e5946f01518c011f1a0de77e62394e2d80a944ec650fed69f461bf0",
+    "size": 46652961,
+    "format": "tar.bz2",
+    "root": "everyvoice-sw"
+   },
+   "installedSize": 52183011,
+   "summary": "One female and three male Swahili voices. A small model, fast enough for any phone.",
+   "speedHint": 2.2
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "everyvoice-ha",
+    "family": "everyvoice",
+    "name": "Hausa (EveryVoice)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "ha-NG"
+    ],
+    "quality": "normal",
+    "espeakData": "none",
+    "files": {
+     "model": "model.onnx",
+     "vocoder": "vocoder.onnx",
+     "extra": {
+      "config": "everyvoice.json"
+     }
+    },
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+     },
+     {
+      "sid": 1,
+      "key": "male2",
+      "name": "Male 2",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "male",
+    "license": {
+     "name": "CC BY-SA 4.0",
+     "holder": "OpenBibleTTS, changed for QVoice · recordings: Biblica, Inc. and its audio partners. The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible.",
+     "url": "https://huggingface.co/multilingual-tts/EveryVoice-OpenBible-Hausa"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-5/everyvoice-ha.tar.bz2",
+    "sha256": "419271e46bd259b0a86f635523dddec1414df18562cee8ba85e1383a582aa626",
+    "size": 46594192,
+    "format": "tar.bz2",
+    "root": "everyvoice-ha"
+   },
+   "installedSize": 52189387,
+   "summary": "Two male Hausa voices. A small model, fast enough for any phone.",
+   "speedHint": 2.2
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "everyvoice-yo",
+    "family": "everyvoice",
+    "name": "Yoruba (EveryVoice)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "yo-NG"
+    ],
+    "quality": "normal",
+    "espeakData": "none",
+    "files": {
+     "model": "model.onnx",
+     "vocoder": "vocoder.onnx",
+     "extra": {
+      "config": "everyvoice.json"
+     }
+    },
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "male",
+    "license": {
+     "name": "CC BY-SA 4.0",
+     "holder": "OpenBibleTTS, changed for QVoice · recordings: Biblica, Inc. and Davar Partners International. The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible.",
+     "url": "https://huggingface.co/multilingual-tts/EveryVoice-OpenBible-Yoruba"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-5/everyvoice-yo.tar.bz2",
+    "sha256": "898bc6872bf32eeb40e4ac81b8aef38e2ae9ba7280b9116ec8e587b369d522f1",
+    "size": 46618705,
+    "format": "tar.bz2",
+    "root": "everyvoice-yo"
+   },
+   "installedSize": 52188558,
+   "summary": "One male Yoruba voice. A small model, fast enough for any phone.",
+   "speedHint": 2.2
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "everyvoice-ig",
+    "family": "everyvoice",
+    "name": "Igbo (EveryVoice)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "ig-NG"
+    ],
+    "quality": "normal",
+    "espeakData": "none",
+    "files": {
+     "model": "model.onnx",
+     "vocoder": "vocoder.onnx",
+     "extra": {
+      "config": "everyvoice.json"
+     }
+    },
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+     },
+     {
+      "sid": 1,
+      "key": "male2",
+      "name": "Male 2",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "male",
+    "license": {
+     "name": "CC BY-SA 4.0",
+     "holder": "OpenBibleTTS, changed for QVoice · recordings: Biblica, Inc., Davar Partners International and Hosanna. The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible.",
+     "url": "https://huggingface.co/multilingual-tts/EveryVoice-OpenBible-Igbo"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-5/everyvoice-ig.tar.bz2",
+    "sha256": "4b90345d366a4546f3298c655547a198d11c1d3c5509bff1b3d39bb3ef958b8e",
+    "size": 46635786,
+    "format": "tar.bz2",
+    "root": "everyvoice-ig"
+   },
+   "installedSize": 52193334,
+   "summary": "Two male Igbo voices. A small model, fast enough for any phone.",
+   "speedHint": 2.2
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "everyvoice-om",
+    "family": "everyvoice",
+    "name": "Oromo (EveryVoice)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "om-ET"
+    ],
+    "quality": "normal",
+    "espeakData": "none",
+    "files": {
+     "model": "model.onnx",
+     "vocoder": "vocoder.onnx",
+     "extra": {
+      "config": "everyvoice.json"
+     }
+    },
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "male",
+    "license": {
+     "name": "CC BY-SA 4.0",
+     "holder": "OpenBibleTTS, changed for QVoice · recordings: Biblica, Inc. and its audio partners. The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible.",
+     "url": "https://huggingface.co/multilingual-tts/EveryVoice-OpenBible-Oromo"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-5/everyvoice-om.tar.bz2",
+    "sha256": "8a2514745c2970e9cc669d56e051d2798ead38d1f52bdd61a53ce3ab817c4575",
+    "size": 46609719,
+    "format": "tar.bz2",
+    "root": "everyvoice-om"
+   },
+   "installedSize": 52186276,
+   "summary": "One male Oromo voice. A small model, fast enough for any phone.",
+   "speedHint": 2.2
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "everyvoice-ne",
+    "family": "everyvoice",
+    "name": "Nepali (EveryVoice)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "ne-NP"
+    ],
+    "quality": "normal",
+    "espeakData": "none",
+    "files": {
+     "model": "model.onnx",
+     "vocoder": "vocoder.onnx",
+     "extra": {
+      "config": "everyvoice.json"
+     }
+    },
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "female",
+      "name": "Female",
+      "gender": "female"
+     },
+     {
+      "sid": 1,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "female",
+    "license": {
+     "name": "CC BY-SA 4.0",
+     "holder": "OpenBibleTTS, changed for QVoice · recordings: Biblica, Inc. and Davar Partners International. The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible.",
+     "url": "https://huggingface.co/multilingual-tts/EveryVoice-OpenBible-Nepali"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-5/everyvoice-ne.tar.bz2",
+    "sha256": "49f39aed5d76445b44f1cb0a3d4f742f0e13ddc8ff333aabc9a50f1795b0d38e",
+    "size": 46766838,
+    "format": "tar.bz2",
+    "root": "everyvoice-ne"
+   },
+   "installedSize": 52328475,
+   "summary": "One female and one male Nepali voice. A small model, fast enough for any phone.",
+   "speedHint": 2.2
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "everyvoice-ln",
+    "family": "everyvoice",
+    "name": "Lingala (EveryVoice)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "ln-CD"
+    ],
+    "quality": "normal",
+    "espeakData": "none",
+    "files": {
+     "model": "model.onnx",
+     "vocoder": "vocoder.onnx",
+     "extra": {
+      "config": "everyvoice.json"
+     }
+    },
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+     },
+     {
+      "sid": 1,
+      "key": "male2",
+      "name": "Male 2",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "male",
+    "license": {
+     "name": "CC BY-SA 4.0",
+     "holder": "OpenBibleTTS, changed for QVoice · recordings: Biblica, Inc. and Davar Partners International. The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible.",
+     "url": "https://huggingface.co/multilingual-tts/EveryVoice-OpenBible-Lingala"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-5/everyvoice-ln.tar.bz2",
+    "sha256": "6b1ff8cffd52f76b52e35e9f04baa17f7a7d7a541b2d664c66705a88567e6bb5",
+    "size": 46706885,
+    "format": "tar.bz2",
+    "root": "everyvoice-ln"
+   },
+   "installedSize": 52182658,
+   "summary": "Two male Lingala voices. A small model, fast enough for any phone.",
+   "speedHint": 2.2
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "everyvoice-sn",
+    "family": "everyvoice",
+    "name": "Shona (EveryVoice)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "sn-ZW"
+    ],
+    "quality": "normal",
+    "espeakData": "none",
+    "files": {
+     "model": "model.onnx",
+     "vocoder": "vocoder.onnx",
+     "extra": {
+      "config": "everyvoice.json"
+     }
+    },
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "male",
+    "license": {
+     "name": "CC BY-SA 4.0",
+     "holder": "OpenBibleTTS, changed for QVoice · recordings: Biblica, Inc.. The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible.",
+     "url": "https://huggingface.co/multilingual-tts/EveryVoice-OpenBible-Shona"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-5/everyvoice-sn.tar.bz2",
+    "sha256": "9f9dad23f12aa7ebc2c1b51e3933d639cb8a818a0a64edc7248e758c9c63e4fa",
+    "size": 46665409,
+    "format": "tar.bz2",
+    "root": "everyvoice-sn"
+   },
+   "installedSize": 52178283,
+   "summary": "One male Shona voice. A small model, fast enough for any phone.",
+   "speedHint": 2.2
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "everyvoice-ny",
+    "family": "everyvoice",
+    "name": "Chichewa (EveryVoice)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "ny-MW"
+    ],
+    "quality": "normal",
+    "espeakData": "none",
+    "files": {
+     "model": "model.onnx",
+     "vocoder": "vocoder.onnx",
+     "extra": {
+      "config": "everyvoice.json"
+     }
+    },
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "voice",
+      "name": "Voice",
+      "gender": "unknown"
+     }
+    ],
+    "defaultSpeaker": "voice",
+    "license": {
+     "name": "CC BY-SA 4.0",
+     "holder": "OpenBibleTTS, changed for QVoice · recordings: Biblica, Inc. and its audio partners. The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible.",
+     "url": "https://huggingface.co/multilingual-tts/EveryVoice-OpenBible-Chichewa"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-5/everyvoice-ny.tar.bz2",
+    "sha256": "5c1a106ea50c24753b36154b560da52e70b2d63c1c7d3eabe2f51cd4a0650b49",
+    "size": 46661957,
+    "format": "tar.bz2",
+    "root": "everyvoice-ny"
+   },
+   "installedSize": 52181640,
+   "summary": "One Chichewa voice. A small model, fast enough for any phone.",
+   "speedHint": 2.2
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "everyvoice-hne",
+    "family": "everyvoice",
+    "name": "Chhattisgarhi (EveryVoice)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "hne-IN"
+    ],
+    "quality": "normal",
+    "espeakData": "none",
+    "files": {
+     "model": "model.onnx",
+     "vocoder": "vocoder.onnx",
+     "extra": {
+      "config": "everyvoice.json"
+     }
+    },
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+     },
+     {
+      "sid": 1,
+      "key": "male2",
+      "name": "Male 2",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "male",
+    "license": {
+     "name": "CC BY-SA 4.0",
+     "holder": "OpenBibleTTS, changed for QVoice · recordings: Biblica, Inc. and its audio partners. The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible.",
+     "url": "https://huggingface.co/multilingual-tts/EveryVoice-OpenBible-Chhattisgarhi"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-5/everyvoice-hne.tar.bz2",
+    "sha256": "85ec6e1fd6ad76218f2eaf108296c016345e806d86837a64ff9e7d8bb44d2067",
+    "size": 46742544,
+    "format": "tar.bz2",
+    "root": "everyvoice-hne"
+   },
+   "installedSize": 52307342,
+   "summary": "Two male Chhattisgarhi voices. A small model, fast enough for any phone.",
+   "speedHint": 2.2
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "everyvoice-tw",
+    "family": "everyvoice",
+    "name": "Twi (Asante) (EveryVoice)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "tw-GH"
+    ],
+    "quality": "normal",
+    "espeakData": "none",
+    "files": {
+     "model": "model.onnx",
+     "vocoder": "vocoder.onnx",
+     "extra": {
+      "config": "everyvoice.json"
+     }
+    },
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+     },
+     {
+      "sid": 1,
+      "key": "male2",
+      "name": "Male 2",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "male",
+    "license": {
+     "name": "CC BY-SA 4.0",
+     "holder": "OpenBibleTTS, changed for QVoice · recordings: Biblica, Inc. and its audio partners. The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible.",
+     "url": "https://huggingface.co/multilingual-tts/EveryVoice-OpenBible-Twi-Asante"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-5/everyvoice-tw.tar.bz2",
+    "sha256": "ae0996535ffe776f298b1ae6d8b216cf5202227de2fee93d0994e747ad19d515",
+    "size": 46595881,
+    "format": "tar.bz2",
+    "root": "everyvoice-tw"
+   },
+   "installedSize": 52182736,
+   "summary": "Two male Twi voices. A small model, fast enough for any phone.",
+   "speedHint": 2.2
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "everyvoice-ht",
+    "family": "everyvoice",
+    "name": "Haitian Creole (EveryVoice)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "ht-HT"
+    ],
+    "quality": "normal",
+    "espeakData": "none",
+    "files": {
+     "model": "model.onnx",
+     "vocoder": "vocoder.onnx",
+     "extra": {
+      "config": "everyvoice.json"
+     }
+    },
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "male",
+    "license": {
+     "name": "CC BY-SA 4.0",
+     "holder": "OpenBibleTTS, changed for QVoice · recordings: Ron Smith (Bib Sen An). The original work is on open.bible.",
+     "url": "https://huggingface.co/multilingual-tts/EveryVoice-OpenBible-Haitian-Creole"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-5/everyvoice-ht.tar.bz2",
+    "sha256": "fb351593a562d2dd498a5daca55233f37d999493c3b8c79a33e049ad1ee9da2f",
+    "size": 46625705,
+    "format": "tar.bz2",
+    "root": "everyvoice-ht"
+   },
+   "installedSize": 52185306,
+   "summary": "One male Haitian Creole voice. A small model, fast enough for any phone.",
+   "speedHint": 2.2
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "everyvoice-lg",
+    "family": "everyvoice",
+    "name": "Luganda (EveryVoice)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "lg-UG"
+    ],
+    "quality": "normal",
+    "espeakData": "none",
+    "files": {
+     "model": "model.onnx",
+     "vocoder": "vocoder.onnx",
+     "extra": {
+      "config": "everyvoice.json"
+     }
+    },
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "male",
+    "license": {
+     "name": "CC BY-SA 4.0",
+     "holder": "OpenBibleTTS, changed for QVoice · recordings: Biblica, Inc.. The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible.",
+     "url": "https://huggingface.co/multilingual-tts/EveryVoice-OpenBible-Luganda"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-5/everyvoice-lg.tar.bz2",
+    "sha256": "4b743d80813328831168212c28a45a38b5c16f954ab930b913b61fb268774ad4",
+    "size": 46662917,
+    "format": "tar.bz2",
+    "root": "everyvoice-lg"
+   },
+   "installedSize": 52180819,
+   "summary": "One male Luganda voice. A small model, fast enough for any phone.",
+   "speedHint": 2.2
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "everyvoice-ckb",
+    "family": "everyvoice",
+    "name": "Central Kurdish (EveryVoice)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "ckb-IQ"
+    ],
+    "quality": "normal",
+    "espeakData": "none",
+    "files": {
+     "model": "model.onnx",
+     "vocoder": "vocoder.onnx",
+     "extra": {
+      "config": "everyvoice.json"
+     }
+    },
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "male",
+    "license": {
+     "name": "CC BY-SA 4.0",
+     "holder": "OpenBibleTTS, changed for QVoice · recordings: Biblica, Inc. and Davar Partners International. The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible.",
+     "url": "https://huggingface.co/multilingual-tts/EveryVoice-OpenBible-Central-Kurdish"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-5/everyvoice-ckb.tar.bz2",
+    "sha256": "bf0696a6f3e0c745753fe732e19471b6250a303fb12f160064e3a255a9cb7251",
+    "size": 46677213,
+    "format": "tar.bz2",
+    "root": "everyvoice-ckb"
+   },
+   "installedSize": 52191692,
+   "summary": "One male Central Kurdish voice. A small model, fast enough for any phone.",
+   "speedHint": 2.2
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "everyvoice-hil",
+    "family": "everyvoice",
+    "name": "Hiligaynon (EveryVoice)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "hil-PH"
+    ],
+    "quality": "normal",
+    "espeakData": "none",
+    "files": {
+     "model": "model.onnx",
+     "vocoder": "vocoder.onnx",
+     "extra": {
+      "config": "everyvoice.json"
+     }
+    },
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "male",
+    "license": {
+     "name": "CC BY-SA 4.0",
+     "holder": "OpenBibleTTS, changed for QVoice · recordings: Biblica, Inc. and Davar Partners International. The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible.",
+     "url": "https://huggingface.co/multilingual-tts/EveryVoice-OpenBible-Hiligaynon"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-5/everyvoice-hil.tar.bz2",
+    "sha256": "5e85f5189d995aa5fa1d841a53f967348325ad72cde6334774fb372cce3a5861",
+    "size": 46645918,
+    "format": "tar.bz2",
+    "root": "everyvoice-hil"
+   },
+   "installedSize": 52188098,
+   "summary": "One male Hiligaynon voice. A small model, fast enough for any phone.",
+   "speedHint": 2.2
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "everyvoice-ki",
+    "family": "everyvoice",
+    "name": "Kikuyu (EveryVoice)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "ki-KE"
+    ],
+    "quality": "normal",
+    "espeakData": "none",
+    "files": {
+     "model": "model.onnx",
+     "vocoder": "vocoder.onnx",
+     "extra": {
+      "config": "everyvoice.json"
+     }
+    },
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+     },
+     {
+      "sid": 1,
+      "key": "male2",
+      "name": "Male 2",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "male",
+    "license": {
+     "name": "CC BY-SA 4.0",
+     "holder": "OpenBibleTTS, changed for QVoice · recordings: Biblica, Inc. and its audio partners. The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible.",
+     "url": "https://huggingface.co/multilingual-tts/EveryVoice-OpenBible-Kikuyu"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-5/everyvoice-ki.tar.bz2",
+    "sha256": "43afddc29d75f00278e8ab7c8f45df3ce5c394b3d1cfef8a37fc7a6c66ae92a5",
+    "size": 46643424,
+    "format": "tar.bz2",
+    "root": "everyvoice-ki"
+   },
+   "installedSize": 52183231,
+   "summary": "Two male Kikuyu voices. A small model, fast enough for any phone.",
+   "speedHint": 2.2
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "everyvoice-ee",
+    "family": "everyvoice",
+    "name": "Ewe (EveryVoice)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "ee-GH"
+    ],
+    "quality": "normal",
+    "espeakData": "none",
+    "files": {
+     "model": "model.onnx",
+     "vocoder": "vocoder.onnx",
+     "extra": {
+      "config": "everyvoice.json"
+     }
+    },
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+     },
+     {
+      "sid": 1,
+      "key": "male2",
+      "name": "Male 2",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "male",
+    "license": {
+     "name": "CC BY-SA 4.0",
+     "holder": "OpenBibleTTS, changed for QVoice · recordings: Biblica, Inc. and Davar Partners International. The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible.",
+     "url": "https://huggingface.co/multilingual-tts/EveryVoice-OpenBible-Ewe"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-5/everyvoice-ee.tar.bz2",
+    "sha256": "4946059d933ed7481f9acc32baadc14e6fc7831da192e8e569a6325b1f211fb6",
+    "size": 46636475,
+    "format": "tar.bz2",
+    "root": "everyvoice-ee"
+   },
+   "installedSize": 52195974,
+   "summary": "Two male Ewe voices. A small model, fast enough for any phone.",
+   "speedHint": 2.2
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "everyvoice-luo",
+    "family": "everyvoice",
+    "name": "Dholuo (EveryVoice)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "luo-KE"
+    ],
+    "quality": "normal",
+    "espeakData": "none",
+    "files": {
+     "model": "model.onnx",
+     "vocoder": "vocoder.onnx",
+     "extra": {
+      "config": "everyvoice.json"
+     }
+    },
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "male",
+    "license": {
+     "name": "CC BY-SA 4.0",
+     "holder": "OpenBibleTTS, changed for QVoice · recordings: Biblica, Inc. and its audio partners. The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible.",
+     "url": "https://huggingface.co/multilingual-tts/EveryVoice-OpenBible-Dholuo"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-5/everyvoice-luo.tar.bz2",
+    "sha256": "7c3328e43c59c94ae2158d601467b40075d3f58df66a486b4f3d50b8c6d2d7eb",
+    "size": 46685959,
+    "format": "tar.bz2",
+    "root": "everyvoice-luo"
+   },
+   "installedSize": 52182931,
+   "summary": "One male Dholuo voice. A small model, fast enough for any phone.",
+   "speedHint": 2.2
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "everyvoice-nd",
+    "family": "everyvoice",
+    "name": "Northern Ndebele (EveryVoice)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "nd-ZW"
+    ],
+    "quality": "normal",
+    "espeakData": "none",
+    "files": {
+     "model": "model.onnx",
+     "vocoder": "vocoder.onnx",
+     "extra": {
+      "config": "everyvoice.json"
+     }
+    },
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "female",
+      "name": "Female",
+      "gender": "female"
+     },
+     {
+      "sid": 1,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+     },
+     {
+      "sid": 2,
+      "key": "male2",
+      "name": "Male 2",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "female",
+    "license": {
+     "name": "CC BY-SA 4.0",
+     "holder": "OpenBibleTTS, changed for QVoice · recordings: Biblica, Inc. and Davar Partners International. The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible.",
+     "url": "https://huggingface.co/multilingual-tts/EveryVoice-OpenBible-Ndebele"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-5/everyvoice-nd.tar.bz2",
+    "sha256": "a3bf86b7cd60fcacf11ca1475776395cb8404f457719a16461a8c590d143877b",
+    "size": 46671705,
+    "format": "tar.bz2",
+    "root": "everyvoice-nd"
+   },
+   "installedSize": 52187381,
+   "summary": "One female and two male Northern Ndebele voices. A small model, fast enough for any phone.",
+   "speedHint": 2.2
   }
  ]
 }

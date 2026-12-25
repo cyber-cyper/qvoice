@@ -103,6 +103,23 @@ object SampleTexts {
         "ug" to "ياخشىمۇسىز!",
         "uz" to "Salom, tanishganimdan xursandman.",
         "yue" to "你好，好高興識到你。",
+        // EveryVoice voices (D-074): "Hello, pleased to meet you", to be
+        // confirmed by native speakers like the voices themselves.
+        "ckb" to "سڵاو! خۆشحاڵم بە ناسینت.",
+        "ee" to "Woezɔ! Edzi dzɔm be medo go wò.",
+        "ha" to "Sannu! Ina farin cikin haɗuwa da kai.",
+        "hil" to "Kamusta! Nalipay ako nga nakilala ka.",
+        "hne" to "जोहार! आप ले मिलके बने लागिस।",
+        "ki" to "Wĩ mwega! Nĩndakena gũkuona.",
+        "lg" to "Gyebale! Nsanyuse okukulaba.",
+        "ln" to "Mbote! Nasepeli mingi ya kokutana na yo.",
+        "luo" to "Amosi! Amor neni.",
+        "nd" to "Salibonani! Ngiyathokoza ukukubona.",
+        "ny" to "Moni! Ndasangalala kukumana nanu.",
+        "sn" to "Mhoro! Ndafara kukuona.",
+        "ig" to "Ndewo! Obi dị m ụtọ izute gị.",
+        "tw" to "Maakye! M'ani agye sɛ mahyia wo.",
+        "yo" to "Ẹ n lẹ́! Inú mi dùn láti pàdé yín.",
     )
 
     /** Languages with their own sample (the rest get English). */

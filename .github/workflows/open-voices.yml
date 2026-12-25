@@ -1,0 +1,105 @@
+# Builds the EveryVoice packs (D-074) from OpenBibleTTS's checkpoints and, when
+# asked, puts them with the Afrikaans voice into QVoice's release voices-5 as a
+# DRAFT for the owner to publish. A published release is never changed.
+#
+# Runs when tools/openbible/ changes on the branch "more-languages" (build and
+# check only; with "[release]" in the commit message also the draft), or by hand.
+name: Open voices
+
+on:
+  push:
+    branches: [more-languages]
+    paths: ["tools/openbible/**", ".github/workflows/open-voices.yml"]
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Create the draft release
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: open-voices
+  cancel-in-progress: true
+
+jobs:
+  packs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        codes: ["sw ha yo", "sn ny lg", "ln ki luo", "nd ee", "ckb hil hne", "ur ig ne", "ht tw om"]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          set -euo pipefail
+          pip install -q torch==2.7.1 torchaudio==2.7.1 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q everyvoice==0.4.1 huggingface_hub onnx onnxruntime sherpa-onnx==1.13.8
+          mkdir "$RUNNER_TEMP/tools" && cd "$RUNNER_TEMP/tools"
+          sherpa=https://github.com/k2-fsa/sherpa-onnx/releases/download
+          curl -fsSL $sherpa/asr-models/sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12.tar.bz2 | tar xj
+          curl -fsSLO $sherpa/vocoder-models/vocos-22khz-univ.onnx
+          echo "0574a135aa1db2de6e181050db2ec528496cacd4a4701fc5d7faf9f9804c0081  vocos-22khz-univ.onnx" | sha256sum -c -
+      - name: Build and check
+        run: python tools/openbible/make_packs.py "$RUNNER_TEMP/tools" out ${{ matrix.codes }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packs-${{ strategy.job-index }}
+          path: out/*.tar.bz2
+          compression-level: 0
+          retention-days: 14
+
+  release:
+    needs: packs
+    if: ${{ inputs.release || contains(github.event.head_commit.message, '[release]') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: voices-5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Stop if the release exists
+        run: |
+          set -euo pipefail
+          state=$(gh api "repos/$GH_REPO/releases?per_page=100" --paginate \
+            --jq ".[] | select(.tag_name == \"$TAG\") | if .draft then \"draft\" else \"published\" end")
+          if [ "$state" = "published" ]; then echo "::error::$TAG is published and never changes."; exit 1; fi
+          if [ -n "$state" ]; then echo "::error::A draft of $TAG exists. Delete it on the Releases page, then run this again."; exit 1; fi
+      - uses: actions/download-artifact@v8
+        with:
+          path: packs
+          merge-multiple: true
+      - name: Add the Afrikaans voice, unchanged
+        run: |
+          set -euo pipefail
+          f=vits-mimic3-af_ZA-google-nwu_low.tar.bz2
+          curl -fsSL --retry 5 -o packs/$f https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/$f
+          echo "a4d2649d4b5e72e04d981c843e419b41d76845eec297a9c06f73bdd44e79ac1f  packs/$f" | sha256sum -c -
+      - name: Put them into a draft release
+        run: |
+          set -euo pipefail
+          cd packs && sha256sum *.tar.bz2 | tee SHA256SUMS.txt && ls -l
+          test "$(ls *.tar.bz2 | wc -l)" = 21
+          # For tools/catalog/make_catalog.py --measured; also checks each new archive as the catalogue will
+          # describe it. (Afrikaans is an unchanged file, checked by hash above and once in the sandbox.)
+          mkdir ../new && ln everyvoice-*.tar.bz2 ../new/
+          python3 ../tools/catalog/make_catalog.py --measure ../new > ../measured.jsonl
+          sed 's/^/MEASURED /' ../measured.jsonl; test "$(wc -l < ../measured.jsonl)" = 20
+          gh release create "$TAG" --draft --latest=false --target main \
+            --title "Voices: 20 more languages (EveryVoice) and Afrikaans, set 5" \
+            --notes-file ../tools/packs/RELEASE-voices-5.md ./*.tar.bz2 SHA256SUMS.txt

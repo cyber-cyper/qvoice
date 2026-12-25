@@ -417,7 +417,8 @@ class QVoiceTtsService : TextToSpeechService() {
         // Indic Tiny generates a whole chunk (a sentence or clause) before its
         // first sound, like Supertonic: apps that need an instant start
         // (RinisoSpeech's fastStart, alarms) should prefer another voice.
-        VoiceFamily.KOKORO, VoiceFamily.MATCHA, VoiceFamily.SUPERTONIC, VoiceFamily.POCKET, VoiceFamily.INDIC_TINY -> Voice.LATENCY_HIGH
+        VoiceFamily.KOKORO, VoiceFamily.MATCHA, VoiceFamily.SUPERTONIC, VoiceFamily.POCKET, VoiceFamily.INDIC_TINY,
+        VoiceFamily.EVERYVOICE -> Voice.LATENCY_HIGH
     }
 
     /**

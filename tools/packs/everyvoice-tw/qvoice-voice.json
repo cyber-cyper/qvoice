@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "everyvoice-tw",
+  "family": "everyvoice",
+  "name": "Twi (Asante) (EveryVoice)",
+  "version": 1,
+  "sampleRate": 22050,
+  "languages": [
+    "tw-GH"
+  ],
+  "quality": "normal",
+  "espeakData": "none",
+  "files": {
+    "model": "model.onnx",
+    "vocoder": "vocoder.onnx",
+    "extra": {
+      "config": "everyvoice.json"
+    }
+  },
+  "speakers": [
+    {
+      "sid": 0,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+    },
+    {
+      "sid": 1,
+      "key": "male2",
+      "name": "Male 2",
+      "gender": "male"
+    }
+  ],
+  "defaultSpeaker": "male",
+  "license": {
+    "name": "CC BY-SA 4.0",
+    "holder": "OpenBibleTTS, changed for QVoice · recordings: Biblica, Inc. and its audio partners. The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible.",
+    "url": "https://huggingface.co/multilingual-tts/EveryVoice-OpenBible-Twi-Asante"
+  },
+  "source": {
+    "url": "https://huggingface.co/multilingual-tts/EveryVoice-OpenBible-Twi-Asante/tree/756fa212153a578000ba4ef45946bb6a0b111f23"
+  }
+}

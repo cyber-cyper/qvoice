@@ -10,11 +10,38 @@ The detailed notes ChatGPT wrote for each of slices 25A–32B3A4W (test counts,
 owner build logs, limitations) are in commit `8027f6b` and on the branch
 `research/tamil-32B3A4W`, in this file and in `docs/TESTING.md`.
 
+## 1.3.0 (versionCode 6), in progress — slice 65, 21 more languages with natural voices
+
+Branch `more-languages`, pull request 8. `voices-5` published by the owner on
+25 Dec 2026. "Device check" passed the same day (run 51767838368): Urdu, Swahili
+and Afrikaans downloaded, installed and spoken in the shrunk build. Not heard by
+a person yet.
+
+- QVoice now speaks 125 languages, 66 of them with natural voices (1.2.0:
+  110 and 45).
+- **New in the library:** Urdu, Swahili, Hausa, Yoruba, Igbo, Oromo, Nepali,
+  Lingala, Shona, Chichewa, Chhattisgarhi, Twi, Haitian Creole, Luganda,
+  Central Kurdish, Hiligaynon, Kikuyu, Ewe, Dholuo and Northern Ndebele
+  (about 47 MB each) and Afrikaans (80 MB). The first 20 carry the Preview
+  line, like the Indian voices.
+- They come from OpenBibleTTS (McGill University and Mila, 2026; CC BY-SA 4.0),
+  converted for phones: a new voice family, EveryVoice (D-074).
+- **Numbers, money, percent, dates and times** are read in each of these
+  languages. The number words follow Google's UniNum, the Unicode CLDR and the
+  voices' own training text.
+- **Urdu script** (D-075): the voice learned Devanagari, so QVoice rewrites
+  Urdu first, short vowels included: 33,000 words from a list, the rest by
+  rules. Rare words and names can come out with a wrong vowel.
+- Nepali, Chhattisgarhi and Urdu say English words with Hindi's spelling of them.
+- Sentences end at "؟" and "۔" too, for every voice.
+- About lists whose number names and word frequencies these are; the licence
+  screen shows CC BY-SA 4.0.
+
 ## 1.2.0 (versionCode 5), in progress
 
 Slices 37–62 below, with their versions set: 1.2.0, versionCode 5 (1.1.1,
-the Kokoro hotfix, is 4). Not uploaded yet: the owner's phone checks come
-first.
+the Kokoro hotfix, is 4). Bundle uploaded to Play Console by the owner on
+24 Dec 2026; roll-out not reported yet.
 
 ## After 1.2.0 — slice 64, RinisoSpeech never waits long for an engine (branch `rs-device-check`)
 

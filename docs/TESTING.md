@@ -279,6 +279,23 @@ this file. On the phone, in QVoice debug:
 
 Report only what went wrong, if anything.
 
+## Slice 65 — 21 more languages (branch `more-languages`) — about 5 minutes, on Wi-Fi
+
+`voices-5` must be published first. Then, in the library, download Urdu
+(47 MB) and play these; anyone who knows Hindi can judge them:
+
+- `السلام علیکم، آپ کیسے ہیں؟ آج موسم بہت خوبصورت ہے۔`
+- `اس کتاب کی قیمت 500 روپے ہے۔ میں کل صبح 9:30 بجے آؤں گا۔`
+
+Right: every word understandable, "500" and "9:30" as words, a pause at each
+"،", "؟" and "۔". Unknown names may have a wrong vowel. The other languages
+need someone who speaks them; the Preview line asks for that.
+
+Automatic: `UrduScriptTest` (the app writes 1,300 words exactly as
+`make_urdu.py`), `LocalNumbersTest` (against UniNum and the training text),
+`EveryVoicePacksTest` (each pack's real alphabet can say that language's
+numbers, sample sentence and currencies).
+
 ## Slices 38–62 — what still needs the phone, in `releaseCheck`
 
 The "Device check" workflow (slice 62) covers the rest in the shrunk build:

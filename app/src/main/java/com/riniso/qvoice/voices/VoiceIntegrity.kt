@@ -33,6 +33,7 @@ internal object VoiceIntegrity {
             VoiceFamily.SUPERTONIC -> listOf("duration_predictor", "text_encoder", "vector_estimator", "vocoder", "tts_json", "unicode_indexer", "voice_style").map { it to f.extra[it] }
             VoiceFamily.POCKET -> listOf("lm_flow", "lm_main", "encoder", "decoder", "text_conditioner", "vocab_json", "token_scores_json").map { it to f.extra[it] }
             VoiceFamily.INDIC_TINY -> listOf("vocoder" to f.vocoder) + listOf("text_encoder", "config").map { it to f.extra[it] }
+            VoiceFamily.EVERYVOICE -> listOf("vocoder" to f.vocoder, "config" to f.extra["config"])
             // Only `model`, the file naming its eSpeak NG voice (BasicVoices).
             VoiceFamily.ESPEAK -> emptyList()
         }.firstOrNull { it.second.isNullOrBlank() }

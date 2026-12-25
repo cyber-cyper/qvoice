@@ -93,6 +93,7 @@ What can ship is limited by licences, not by the engine (licence check of
 | **L3** | Piper Kazakh, Catalan (slice 41, built); Icelandic and Urdu if their sources check out. Each with the ASR round trip (`CATALOGUE.md`). | As every catalogue voice. |
 | **L4** | A library for 45+ languages: a language search with native names, the phone's languages first (slice 42, built). | Finding a language takes one search. |
 | **L5** | eSpeak NG (GPL) for the 100+ languages no neural voice covers: robotic, but better than nothing. Needs a native build step. | Owner chose it, 23 Dec 2026 (D-070). |
+| **L6** | OpenBibleTTS (CC BY-SA 4.0) for 20 languages from Urdu and Swahili to Hiligaynon, and Mimic 3 Afrikaans, in 1.3.0. | Owner agreed, 25 Dec 2026 (D-074, D-075; `CATALOGUE.md`). |
 
 **Sister apps meanwhile:**
 - **LifeCue stays on RinisoSpeech 1.1.0** (A-C3). 1.1.2 has its

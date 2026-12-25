@@ -12,7 +12,7 @@ package com.riniso.qvoice.engine
  * it), so chunk length is also how long Stop can take.
  *
  * Rules, deliberately simple and language-neutral:
- * - a sentence ends at . ! ? … (and the Devanagari danda । ॥, CJK 。！？)
+ * - a sentence ends at . ! ? … (and the Devanagari danda । ॥, Arabic ؟ and Urdu ۔, CJK 。！？)
  *   followed by a space, a line break or the end — so "3.45" doesn't split.
  *   CJK marks end a sentence even without a following space;
  * - it does not end where the next word starts with a lower-case letter
@@ -64,7 +64,7 @@ object TextChunker {
     /** Neither side of an opening cut may be shorter than this ("However," stays attached). */
     const val MIN_CLAUSE_CHARS = 12
 
-    private val TERMINATORS = setOf('.', '!', '?', '…', '।', '॥', '。', '！', '？')
+    private val TERMINATORS = setOf('.', '!', '?', '…', '।', '॥', '؟', '۔', '。', '！', '？')
 
     // CJK full stops end a sentence even without a following space.
     private val SPACELESS_TERMINATORS = setOf('。', '！', '？')

@@ -26,6 +26,8 @@ internal object RemoteCatalogueSchema {
      * The only origin since every archive is in them (D-073). */
     private val OWN_DOWNLOAD = Regex("https://github\\.com/cyber-cyper/qvoice/releases/download/voices-[1-9][0-9]{0,3}/")
     private val INDIC = setOf("text_encoder", "config")
+    private val EVERYVOICE = setOf("config")
+    private val withoutEspeak = setOf(VoiceFamily.SUPERTONIC, VoiceFamily.INDIC_TINY, VoiceFamily.EVERYVOICE)
     private val ID = Regex("[A-Za-z0-9][A-Za-z0-9_.-]{0,119}")
     private val TAG = Regex("[A-Za-z]{2,3}(?:-[A-Za-z]{4})?(?:-(?:[A-Za-z]{2}|[0-9]{3}))?")
     private val SHA = Regex("[0-9a-f]{64}")
@@ -73,7 +75,7 @@ internal object RemoteCatalogueSchema {
         val id = identifier(o.str("id"))
         if (id.lowercase(Locale.ROOT) in reserved) invalid("reserved pack ID")
         val family = VoiceFamily.fromKey(o.str("family")) ?: invalid("family")
-        if (family !in setOf(VoiceFamily.KOKORO, VoiceFamily.VITS, VoiceFamily.SUPERTONIC, VoiceFamily.INDIC_TINY)) invalid("unreviewed remote family")
+        if (family !in setOf(VoiceFamily.KOKORO, VoiceFamily.VITS, VoiceFamily.SUPERTONIC, VoiceFamily.INDIC_TINY, VoiceFamily.EVERYVOICE)) invalid("unreviewed remote family")
         val langs = languages(o.list("languages", 1, 64))
         val speakers = o.list("speakers", 1, 256).map { speaker(obj(it, "speaker"), langs) }
         if (speakers.map { it.sid }.toSet().size != speakers.size || speakers.map { it.key.lowercase(Locale.ROOT) }.toSet().size != speakers.size) invalid("duplicate speaker")
@@ -81,7 +83,7 @@ internal object RemoteCatalogueSchema {
         if (speakers.none { it.key == default }) invalid("default speaker")
         if (langs.any { l -> speakers.none { it.languages.isEmpty() || l in it.languages } }) invalid("language without speaker")
         val espeak = o.str("espeakData")
-        val requiredEspeak = if (family == VoiceFamily.SUPERTONIC || family == VoiceFamily.INDIC_TINY) EspeakData.NONE else EspeakData.SHARED
+        val requiredEspeak = if (family in withoutEspeak) EspeakData.NONE else EspeakData.SHARED
         if (espeak != requiredEspeak.key) invalid("espeak policy")
         val files = files(o.obj("files"), family)
         val config = o.optionalObject("languageConfig")?.let { c ->
@@ -126,12 +128,16 @@ internal object RemoteCatalogueSchema {
             VoiceFamily.KOKORO -> common + setOf("tokens", "voices")
             VoiceFamily.VITS -> common + "tokens"
             VoiceFamily.SUPERTONIC -> common + "extra"
-            VoiceFamily.INDIC_TINY -> common + setOf("vocoder", "extra")
+            VoiceFamily.INDIC_TINY, VoiceFamily.EVERYVOICE -> common + setOf("vocoder", "extra")
             else -> invalid("family")
         }
-        o.fields(required, if (family == VoiceFamily.SUPERTONIC || family == VoiceFamily.INDIC_TINY) emptySet() else optional)
+        o.fields(required, if (family in withoutEspeak) emptySet() else optional)
         val extra = o.optionalObject("extra")?.let { e ->
-            e.fields(if (family == VoiceFamily.INDIC_TINY) INDIC else SUPER)
+            e.fields(when (family) {
+                VoiceFamily.INDIC_TINY -> INDIC
+                VoiceFamily.EVERYVOICE -> EVERYVOICE
+                else -> SUPER
+            })
             e.values.mapValues { (k, _) -> path(e.str(k)) }
         }.orEmpty()
         val model = path(o.str("model"))

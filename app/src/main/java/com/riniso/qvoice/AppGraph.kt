@@ -106,7 +106,7 @@ class AppGraph(context: Context) {
     fun engineThreads(): Int = settings.engineThreads.takeIf { it > 0 } ?: autoThreads
 
     val engineHost = EngineHost(
-        loader = FamilyModelLoader(SherpaModelLoader(paths.espeakDataDir, assets) { engineThreads() }, espeak) { engineThreads() },
+        loader = FamilyModelLoader(SherpaModelLoader(paths.espeakDataDir, assets) { engineThreads() }, espeak, { engineThreads() }, assets::open),
         maxBytes = EngineHost.budgetFor(totalRamBytes(appContext)),
         sizeOf = { voice -> ModelFootprint.estimate(voice, assets) },
     )

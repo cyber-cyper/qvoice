@@ -69,10 +69,10 @@ class BasicVoicesTest {
         }
         val debug = offered(experimental = true)
         val release = offered(experimental = false)
-        for (covered in listOf("en", "hi", "zh", "de", "fr", "es", "ar", "ru", "ja", "ko", "kk", "ca", "is")) {
+        for (covered in listOf("en", "hi", "zh", "de", "fr", "es", "ar", "ru", "ja", "ko", "kk", "ca", "is", "ur", "sw", "ne", "ht", "om", "af")) {
             assertFalse("$covered has a better voice", covered in debug || covered in release)
         }
-        for (only in listOf("ur", "fa", "sw", "ne", "si", "my", "am", "th", "he", "yue")) {
+        for (only in listOf("fa", "si", "my", "am", "th", "he", "yue", "ku")) {
             assertTrue("$only has no other voice", only in debug && only in release)
         }
         // The Indian voices are released (owner, 24 Dec 2026), so no Basic Bengali in either build.

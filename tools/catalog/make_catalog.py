@@ -494,6 +494,8 @@ def measure(path, voice, shared):
     missing = [f for f in required_files(m) if f not in names] + sorted(set(voice.get("same_as", {})) - checked)
     if missing:
         sys.exit(f"{voice['archive']}: archive lacks {missing}")
+    if m["espeakData"] == "shared" and shared is None:
+        sys.exit(f"{voice['archive']}: {os.path.relpath(SHARED_ESPEAK_ZIP, ROOT)} is needed to check it")
     if m["espeakData"] == "shared" and espeak != shared:
         diff = sorted(set(espeak.items()) ^ set(shared.items()))[:5]
         sys.exit(f"{voice['archive']}: espeak-ng-data differs from the shared copy, e.g. {diff}")
@@ -506,7 +508,8 @@ def main():
     ap.add_argument("--measured", help="what --measure printed about archives that aren't here")
     ap.add_argument("--measure", metavar="DIR", help="only check and measure the archives in DIR")
     args = ap.parse_args()
-    shared = shared_espeak_hashes()
+    # Not in the repository (tools/get-binaries.ps1 fetches it), and an EveryVoice archive doesn't need it.
+    shared = shared_espeak_hashes() if os.path.isfile(SHARED_ESPEAK_ZIP) else None
 
     def archive_in(folder, voice):
         path = os.path.join(folder, voice["archive"] + ".tar.bz2")

@@ -1921,7 +1921,7 @@
    },
    "installedSize": 52368021,
    "summary": "Two male Urdu voices, reading Urdu script. A small model, fast enough for any phone.",
-   "speedHint": 1.6
+   "speedHint": 2.2
   },
   {
    "manifest": {
@@ -1985,7 +1985,7 @@
    },
    "installedSize": 52183011,
    "summary": "One female and three male Swahili voices. A small model, fast enough for any phone.",
-   "speedHint": 1.6
+   "speedHint": 2.2
   },
   {
    "manifest": {
@@ -2037,7 +2037,7 @@
    },
    "installedSize": 52189387,
    "summary": "Two male Hausa voices. A small model, fast enough for any phone.",
-   "speedHint": 1.6
+   "speedHint": 2.2
   },
   {
    "manifest": {
@@ -2083,7 +2083,7 @@
    },
    "installedSize": 52188558,
    "summary": "One male Yoruba voice. A small model, fast enough for any phone.",
-   "speedHint": 1.6
+   "speedHint": 2.2
   },
   {
    "manifest": {
@@ -2135,7 +2135,7 @@
    },
    "installedSize": 52193334,
    "summary": "Two male Igbo voices. A small model, fast enough for any phone.",
-   "speedHint": 1.6
+   "speedHint": 2.2
   },
   {
    "manifest": {
@@ -2181,7 +2181,7 @@
    },
    "installedSize": 52186276,
    "summary": "One male Oromo voice. A small model, fast enough for any phone.",
-   "speedHint": 1.6
+   "speedHint": 2.2
   },
   {
    "manifest": {
@@ -2233,7 +2233,7 @@
    },
    "installedSize": 52328475,
    "summary": "One female and one male Nepali voice. A small model, fast enough for any phone.",
-   "speedHint": 1.6
+   "speedHint": 2.2
   },
   {
    "manifest": {
@@ -2285,7 +2285,7 @@
    },
    "installedSize": 52182658,
    "summary": "Two male Lingala voices. A small model, fast enough for any phone.",
-   "speedHint": 1.6
+   "speedHint": 2.2
   },
   {
    "manifest": {
@@ -2331,7 +2331,7 @@
    },
    "installedSize": 52178283,
    "summary": "One male Shona voice. A small model, fast enough for any phone.",
-   "speedHint": 1.6
+   "speedHint": 2.2
   },
   {
    "manifest": {
@@ -2377,7 +2377,7 @@
    },
    "installedSize": 52181640,
    "summary": "One Chichewa voice. A small model, fast enough for any phone.",
-   "speedHint": 1.6
+   "speedHint": 2.2
   },
   {
    "manifest": {
@@ -2429,7 +2429,7 @@
    },
    "installedSize": 52307342,
    "summary": "Two male Chhattisgarhi voices. A small model, fast enough for any phone.",
-   "speedHint": 1.6
+   "speedHint": 2.2
   },
   {
    "manifest": {
@@ -2481,7 +2481,7 @@
    },
    "installedSize": 52182736,
    "summary": "Two male Twi voices. A small model, fast enough for any phone.",
-   "speedHint": 1.6
+   "speedHint": 2.2
   },
   {
    "manifest": {
@@ -2527,7 +2527,7 @@
    },
    "installedSize": 52185306,
    "summary": "One male Haitian Creole voice. A small model, fast enough for any phone.",
-   "speedHint": 1.6
+   "speedHint": 2.2
   },
   {
    "manifest": {
@@ -2573,7 +2573,7 @@
    },
    "installedSize": 52180819,
    "summary": "One male Luganda voice. A small model, fast enough for any phone.",
-   "speedHint": 1.6
+   "speedHint": 2.2
   },
   {
    "manifest": {
@@ -2619,7 +2619,7 @@
    },
    "installedSize": 52191692,
    "summary": "One male Central Kurdish voice. A small model, fast enough for any phone.",
-   "speedHint": 1.6
+   "speedHint": 2.2
   },
   {
    "manifest": {
@@ -2665,7 +2665,7 @@
    },
    "installedSize": 52188098,
    "summary": "One male Hiligaynon voice. A small model, fast enough for any phone.",
-   "speedHint": 1.6
+   "speedHint": 2.2
   },
   {
    "manifest": {
@@ -2717,7 +2717,7 @@
    },
    "installedSize": 52183231,
    "summary": "Two male Kikuyu voices. A small model, fast enough for any phone.",
-   "speedHint": 1.6
+   "speedHint": 2.2
   },
   {
    "manifest": {
@@ -2769,7 +2769,7 @@
    },
    "installedSize": 52195974,
    "summary": "Two male Ewe voices. A small model, fast enough for any phone.",
-   "speedHint": 1.6
+   "speedHint": 2.2
   },
   {
    "manifest": {
@@ -2815,7 +2815,7 @@
    },
    "installedSize": 52182931,
    "summary": "One male Dholuo voice. A small model, fast enough for any phone.",
-   "speedHint": 1.6
+   "speedHint": 2.2
   },
   {
    "manifest": {
@@ -2873,7 +2873,7 @@
    },
    "installedSize": 52187381,
    "summary": "One female and two male Northern Ndebele voices. A small model, fast enough for any phone.",
-   "speedHint": 1.6
+   "speedHint": 2.2
   }
  ]
 }

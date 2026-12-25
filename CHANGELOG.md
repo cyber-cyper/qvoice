@@ -12,7 +12,10 @@ owner build logs, limitations) are in commit `8027f6b` and on the branch
 
 ## 1.3.0 (versionCode 6), in progress — slice 65, 21 more languages with natural voices
 
-Branch `more-languages`. Needs the release `voices-5` published first.
+Branch `more-languages`, pull request 8. `voices-5` published by the owner on
+25 Dec 2026. "Device check" passed the same day (run 51767838368): Urdu, Swahili
+and Afrikaans downloaded, installed and spoken in the shrunk build. Not heard by
+a person yet.
 
 - QVoice now speaks 125 languages, 66 of them with natural voices (1.2.0:
   110 and 45).

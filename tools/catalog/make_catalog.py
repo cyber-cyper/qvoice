@@ -321,10 +321,11 @@ def indic_tiny(code, name):
 # tools/openbible/voices.py by way of tools/packs/everyvoice-<code>/.
 # By number of speakers, roughly.
 #
-# speedHint 1.6 is an estimate, not a measurement: the runs of 25 December
-# 2026 had 0.02-0.05 of real time on a 4-core server, the vocoder is the same
-# kind as the Indian voices' and the letter model runs once, not in steps, so
-# they should be no slower than those (1.6). The phone measures the real speed.
+# speedHint 2.2: sandbox RTF (2 threads), published Urdu and Swahili packs
+# against Piper LJ medium (hint 1.8) in four alternating runs, 25 December 2026:
+# 0.045-0.054 against 0.071-0.086, so 1.6 times as fast -> 2.9; lowered because
+# the inverse STFT, partly left out there, runs in Kotlin on a phone (as for the
+# Indian voices). The phone measures the real speed after the first sentence.
 # ---------------------------------------------------------------------------
 EVERYVOICE_LANGUAGES = [
     ("ur", "Urdu"), ("sw", "Swahili"), ("ha", "Hausa"), ("yo", "Yoruba"), ("ig", "Igbo"), ("om", "Oromo"), ("ne", "Nepali"), ("ln", "Lingala"),
@@ -351,7 +352,7 @@ def everyvoice(code, name):
         "base": VOICES_5_URL,
         "manifest": manifest,
         "summary": who + (", reading Urdu script" if code == "ur" else "") + ". A small model, fast enough for any phone.",
-        "speedHint": 1.6,
+        "speedHint": 2.2,
         "same_as": {"everyvoice.json": os.path.join(pack, "everyvoice.json")},
     }
 

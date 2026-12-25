@@ -21,7 +21,7 @@ jobs:
           - Nepali Shona Lingala Haitian-Creole
           - Igbo Oromo Central-Kurdish Chichewa
           - Luganda Twi-Asante Ewe Kikuyu
-          - Dholuo Ndebele Hiligaynon Chhattisgarhi
+          - Dholuo Ndebele Hiligaynon Chhattisgarhi Afrikaans
     steps:
       - uses: actions/checkout@v7
         with:
@@ -36,11 +36,11 @@ jobs:
           pip install -q everyvoice==0.4.1 huggingface_hub onnx onnxruntime sherpa-onnx==1.13.8
           mkdir "$RUNNER_TEMP/models" && cd "$RUNNER_TEMP/models"
           sherpa=https://github.com/k2-fsa/sherpa-onnx/releases/download
-          curl -fsSL $sherpa/asr-models/sherpa-onnx-whisper-turbo.tar.bz2 | tar xj
+          curl -fsSL $sherpa/tts-models/vits-mimic3-af_ZA-google-nwu_low.tar.bz2 | tar xj
           curl -fsSL $sherpa/asr-models/sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12.tar.bz2 | tar xj
           curl -fsSLO $sherpa/vocoder-models/vocos-22khz-univ.onnx
       - name: Trial
-        run: python tools/openbible/trial.py "$RUNNER_TEMP/models" out ${{ matrix.languages }}
+        run: python tools/openbible/inspect_voices.py "$RUNNER_TEMP/models" ${{ matrix.languages }}
       - uses: actions/upload-artifact@v7
         if: always()
         with:

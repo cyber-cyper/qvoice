@@ -273,10 +273,12 @@ def build(voice, tools, out, hear):
             i += max(n, 1)
         return np.array([r], np.int64)
 
-    # The pack must read text as the toolkit did in training; only what the table leaves out on purpose may be missing.
-    known = set(table.values())
+    # The pack must read text as the toolkit did in training. What the table leaves out on purpose
+    # (hardly trained) may be missing or, for a cluster of letters, be read in its parts.
+    tp, known = fs.text_processor, set(table.values())
     for t in verses:
-        assert list(encode(t)[0]) == [i for i in fs.text_processor.encode_text(t) if i in known], f"{code}: reads {t} differently"
+        toolkit = [j for i in tp.encode_text(t) for j in ([i] if i in known else encode(tp._id_to_symbol[i])[0])]
+        assert list(encode(t)[0]) == toolkit, f"{code}: reads {t} differently"
     assert "," in table or "،" in table, f"{code}: no comma"
     assert any(s in table for s in ".।۔"), f"{code}: no full stop"
 

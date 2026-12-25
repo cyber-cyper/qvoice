@@ -95,6 +95,9 @@ jobs:
           set -euo pipefail
           cd packs && sha256sum *.tar.bz2 | tee SHA256SUMS.txt && ls -l
           test "$(ls *.tar.bz2 | wc -l)" = 21
+          # For tools/catalog/make_catalog.py --measured; also checks every archive as the catalogue will describe it.
+          python3 ../tools/catalog/make_catalog.py --measure . > ../measured.jsonl
+          sed 's/^/MEASURED /' ../measured.jsonl; test "$(wc -l < ../measured.jsonl)" = 21
           gh release create "$TAG" --draft --latest=false --target main \
             --title "Voices: 20 more languages (EveryVoice) and Afrikaans, set 5" \
             --notes-file ../tools/packs/RELEASE-voices-5.md ./*.tar.bz2 SHA256SUMS.txt

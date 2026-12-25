@@ -10,15 +10,24 @@ comes from the real archive, never from typing: run
 where DIR holds the downloaded .tar.bz2 files of QVoice's own releases (D-069):
 https://github.com/cyber-cyper/qvoice/releases/tag/voices-4 (unchanged copies of
 sherpa-onnx's tts-models archives, D-073) and, for the Indian voices, https://github.com/cyber-cyper/qvoice/releases/tag/voices-1
-voices-2 (Tamil) and voices-3 (Indian English). For every voice the script also checks,
+voices-2 (Tamil), voices-3 (Indian English) and voices-5 (the EveryVoice languages
+and Afrikaans, D-074). An archive that isn't in DIR keeps its numbers from the
+present catalogue when its address is the same (a published release never
+changes), or takes them from
+
+    python tools/catalog/make_catalog.py --measure DIR > measured.jsonl
+    python tools/catalog/make_catalog.py --measured measured.jsonl
+
+--measure reads and checks the archives where they are (the job that builds a
+release prints it) and writes nothing. For every voice the script also checks,
 inside the archive:
 
   * every file the manifest names exists (what the app checks after install);
   * the bundled espeak-ng-data is byte-identical to the copy QVoice ships
     (app/src/main/assets/bundled/espeak-ng-data.zip) when the voice is marked
     espeakData "shared" — otherwise sharing it would change pronunciation;
-  * an Indian voice's indic-tiny.json is byte-identical to the one in
-    tools/packs/ that the app's tests read.
+  * an Indian voice's indic-tiny.json and an EveryVoice voice's everyvoice.json
+    are byte-identical to the ones in tools/packs/ that the app's tests read.
 
 What it cannot check is how a voice sounds: that is the sandbox validation
 (ASR round trip, pitch, speed) recorded in docs/CATALOGUE.md. Add a voice here
@@ -46,10 +55,11 @@ BASE_URL = "https://github.com/cyber-cyper/qvoice/releases/download/voices-4/"
 VOICES_1_URL = "https://github.com/cyber-cyper/qvoice/releases/download/voices-1/"
 VOICES_2_URL = "https://github.com/cyber-cyper/qvoice/releases/download/voices-2/"  # Tamil (slice 54)
 VOICES_3_URL = "https://github.com/cyber-cyper/qvoice/releases/download/voices-3/"  # Indian English (slice 57)
+VOICES_5_URL = "https://github.com/cyber-cyper/qvoice/releases/download/voices-5/"  # EveryVoice languages, Afrikaans (slice 65)
 PACKS = os.path.join(ROOT, "tools", "packs")
 
 # Bump whenever the catalogue content changes.
-CATALOG_VERSION = 8
+CATALOG_VERSION = 9
 
 # speedHint: how fast a voice runs relative to the built-in voice (Kitten nano
 # fp32 = 1.0), measured on a Galaxy M31 (Exynos 9611, 4 threads) in the
@@ -305,6 +315,69 @@ def indic_tiny(code, name):
     }
 
 
+# ---------------------------------------------------------------------------
+# EveryVoice voices (OpenBibleTTS, McGill/Mila; roadmap L6, D-074), one pack
+# per language in voices-5. Manifest, speakers and credits come from
+# tools/openbible/voices.py by way of tools/packs/everyvoice-<code>/.
+# By number of speakers, roughly.
+#
+# speedHint 1.6 is an estimate, not a measurement: the runs of 25 December
+# 2026 had 0.02-0.05 of real time on a 4-core server, the vocoder is the same
+# kind as the Indian voices' and the letter model runs once, not in steps, so
+# they should be no slower than those (1.6). The phone measures the real speed.
+# ---------------------------------------------------------------------------
+EVERYVOICE_LANGUAGES = [
+    ("ur", "Urdu"), ("sw", "Swahili"), ("ha", "Hausa"), ("yo", "Yoruba"), ("ig", "Igbo"), ("om", "Oromo"), ("ne", "Nepali"), ("ln", "Lingala"),
+    ("sn", "Shona"), ("ny", "Chichewa"), ("hne", "Chhattisgarhi"), ("tw", "Twi"), ("ht", "Haitian Creole"), ("lg", "Luganda"), ("ckb", "Central Kurdish"),
+    ("hil", "Hiligaynon"), ("ki", "Kikuyu"), ("ee", "Ewe"), ("luo", "Dholuo"), ("nd", "Northern Ndebele"),
+]
+COUNT = {1: "One", 2: "Two", 3: "Three", 4: "Four"}
+
+
+def everyvoice(code, name):
+    pack = os.path.join(PACKS, f"everyvoice-{code}")
+    with open(os.path.join(pack, "qvoice-voice.json"), encoding="utf-8") as fh:
+        manifest = json.load(fh)
+    manifest.pop("source")
+    assert manifest["id"] == f"everyvoice-{code}" and manifest["languages"][0].split("-")[0] == code, code
+    genders = [s.get("gender") for s in manifest["speakers"]]
+    f, m, n = genders.count("female"), genders.count("male"), len(genders)
+    if f and m:
+        who = f"{COUNT[f]} female and {COUNT[m].lower()} male {name} voice{'s' if m > 1 else ''}"
+    else:
+        who = f"{COUNT[n]} {'male ' if m == n else 'female ' if f == n else ''}{name} voice{'s' if n > 1 else ''}"
+    return {
+        "archive": manifest["id"],
+        "base": VOICES_5_URL,
+        "manifest": manifest,
+        "summary": who + (", reading Urdu script" if code == "ur" else "") + ". A small model, fast enough for any phone.",
+        "speedHint": 1.6,
+        "same_as": {"everyvoice.json": os.path.join(pack, "everyvoice.json")},
+    }
+
+
+def afrikaans():
+    """Mimic 3's Afrikaans voice (roadmap L6): the three clearest of its nine speakers, all women (docs/CATALOGUE.md).
+    The model card names Google and North-West University's recordings (OpenSLR 32), CC BY-SA 4.0."""
+    archive = "vits-mimic3-af_ZA-google-nwu_low"
+    return {
+        "archive": archive,
+        "base": VOICES_5_URL,
+        "manifest": {
+            "schema": 1, "id": archive, "family": "vits", "name": "Afrikaans (Mimic 3)", "version": 1,
+            "sampleRate": 22050, "languages": ["af-ZA"], "quality": "low",
+            "files": {"model": "af_ZA-google-nwu_low.onnx", "tokens": "tokens.txt"},
+            "espeakData": "shared",
+            "speakers": [{"sid": sid, "key": f"female{i or ''}", "name": f"Female{f' {i}' if i else ''}", "gender": "female"} for sid, i in ((2, 0), (6, 2), (3, 3))],
+            "defaultSpeaker": "female",
+            "license": {"name": "CC BY-SA 4.0", "holder": "Mycroft AI (Mimic 3 voice) · recordings: Google and North-West University (OpenSLR 32)",
+                        "url": "https://github.com/MycroftAI/mimic3-voices"},
+        },
+        "summary": "Three female Afrikaans voices, fast enough for any phone. Trained on recordings by Google and North-West University.",
+        "speedHint": 1.8,
+    }
+
+
 def talromur_license(voice):
     """Talrómur 1's recordings are CC BY 4.0 on CLARIN-IS (handle 20.500.12537/104), and so are the
     Piper models trained on them that Reykjavík University published there (/312); checked 23 Dec 2026.
@@ -370,7 +443,7 @@ VOICES = [
         "steinn", talromur_license("steinn"),
         "An Icelandic male voice, fast enough for any phone. Trained on the Talrómur recordings.",
         1.8),
-] + [indic_tiny(code, name) for code, name in INDIC_TINY_LANGUAGES]
+] + [indic_tiny(code, name) for code, name in INDIC_TINY_LANGUAGES] + [afrikaans()] + [everyvoice(code, name) for code, name in EVERYVOICE_LANGUAGES]
 
 
 def required_files(m):
@@ -429,18 +502,38 @@ def measure(path, voice, shared):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--archives", required=True, help="folder with the downloaded .tar.bz2 files")
+    ap.add_argument("--archives", help="folder with downloaded .tar.bz2 files")
+    ap.add_argument("--measured", help="what --measure printed about archives that aren't here")
+    ap.add_argument("--measure", metavar="DIR", help="only check and measure the archives in DIR")
     args = ap.parse_args()
     shared = shared_espeak_hashes()
+
+    def archive_in(folder, voice):
+        path = os.path.join(folder, voice["archive"] + ".tar.bz2")
+        return path if os.path.isfile(path) else None
+
+    if args.measure:
+        for voice in VOICES:
+            path = archive_in(args.measure, voice)
+            if path:
+                print(json.dumps({"archive": voice["archive"], **measure(path, voice, shared)}))
+        return
+    measured = {}
+    if args.measured:
+        with open(args.measured, encoding="utf-8") as fh:
+            measured = {m.pop("archive"): m for m in map(json.loads, fh)}
+    with open(OUT, encoding="utf-8") as fh:
+        published = {e["download"]["url"]: {**e["download"], "installed": e["installedSize"]} for e in json.load(fh)["voices"]}
     entries = []
     for voice in VOICES:
-        path = os.path.join(args.archives, voice["archive"] + ".tar.bz2")
-        if not os.path.isfile(path):
-            sys.exit(f"missing {path}")
-        got = measure(path, voice, shared)
+        url = voice.get("base", BASE_URL) + voice["archive"] + ".tar.bz2"
+        path = args.archives and archive_in(args.archives, voice)
+        got = measure(path, voice, shared) if path else measured.get(voice["archive"]) or published.get(url)
+        if got is None:
+            sys.exit(f"{voice['archive']}: neither its archive nor its numbers are here")
         entry = {
             "manifest": voice["manifest"],
-            "download": {"url": voice.get("base", BASE_URL) + voice["archive"] + ".tar.bz2", "sha256": got["sha256"],
+            "download": {"url": url, "sha256": got["sha256"],
                          "size": got["size"], "format": "tar.bz2", "root": got["root"]},
             "installedSize": got["installed"],
             "summary": voice["summary"],

@@ -208,7 +208,8 @@ def check_writing(out):
     line = speak(("writing", "en-US", "kitten-nano-en", "कल मिलेंगे, फिर आराम से बात करेंगे।", 1, 10), out)
     if line.startswith("FAIL"):
         raise RuntimeError(line)
-    spoke = wait_log(rf"Spoke \d+ chars for {re.escape(CLIENT)} with indic-tiny-hi\S* \([^)]*\)", 5)
+    # The caller is "uid 10123" here: Android hides this client's name from QVoice.
+    spoke = wait_log(r"Spoke \d+ chars for .+ with indic-tiny-hi\S* \(the text is in hi's writing\)", 5)
     if not spoke:
         raise RuntimeError("the Hindi voice didn't read it")
     return spoke

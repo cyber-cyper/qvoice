@@ -162,7 +162,7 @@ def symbols(fs, texts):
     for s in sorted(set(tp.symbols) | set(tp.punctuation_characters)):
         if s.startswith("<") or s == "\x80":
             continue
-        i = tp._symbol_to_id[tp.punctuation_to_internal_id.get(s, s)]
+        i = tp._symbol_to_id[s]  # its own id, also for marks: training did not merge them into <PERIOD>, <COMMA>…
         letters = all(unicodedata.category(c)[0] in "LM" or c in "\u200c\u200d" for c in s) and unicodedata.category(s[0]) != "Mn"
         # Hebrew letters head some psalms; nobody reads them out.
         if seen[i] >= 20 and (s == " " or s in MARKS or letters) and not any("\u0590" <= c <= "\u05ff" for c in s):
@@ -272,6 +272,13 @@ def build(voice, tools, out, hear):
             r += [table[t[i : i + n]]] if n else []
             i += max(n, 1)
         return np.array([r], np.int64)
+
+    # The pack must read text as the toolkit did in training; only what the table leaves out on purpose may be missing.
+    known = set(table.values())
+    for t in verses:
+        assert list(encode(t)[0]) == [i for i in fs.text_processor.encode_text(t) if i in known], f"{code}: reads {t} differently"
+    assert "," in table or "،" in table, f"{code}: no comma"
+    assert any(s in table for s in ".।۔"), f"{code}: no full stop"
 
     options = ort.SessionOptions()
     options.intra_op_num_threads = 4

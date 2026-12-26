@@ -106,6 +106,81 @@ class ReaderTest {
         assertNull(ReaderLanguage.pick("வணக்கம், எப்படி இருக்கிறீர்கள்?", india, voices))
     }
 
+    // ---- The language of Latin letters (D-077) ----
+
+    private val latin = voices + setOf("es", "sw", "id", "ta")
+
+    private fun found(vararg guesses: Pair<String, Float>) = guesses.map { LanguageGuess(it.first, it.second) }
+
+    @Test
+    fun aDetectedLanguageReadsLatinTextWhenAVoiceSpeaksIt() {
+        val spanish = "Buenos días a todos, hoy vamos a leer un cuento."
+        val detected = ReadingLanguage(detected = found("es" to 0.97f, "pt" to 0.02f))
+        assertEquals("es", ReaderLanguage.pick(spanish, india, latin, detected)?.language)
+        // No Spanish voice: as before, the phone's language.
+        assertEquals(india, ReaderLanguage.pick(spanish, india, setOf("en", "hi"), detected))
+        // The phone's own region is kept when its language is the one found.
+        val mexico = Locale.forLanguageTag("es-MX")
+        assertEquals(mexico, ReaderLanguage.pick(spanish, mexico, latin, detected))
+        // English text on that phone: English, although Spanish could "read" it.
+        assertEquals("en", ReaderLanguage.pick("Good morning, everyone.", mexico, latin, ReadingLanguage(detected = found("en" to 0.9f)))?.language)
+        // Android calls Indonesian "in" (newer JVMs "id"); the voices call it "id".
+        val indonesia = Locale.forLanguageTag("id-ID")
+        assertEquals(indonesia, ReaderLanguage.pick("Selamat pagi, apa kabar?", indonesia, latin))
+    }
+
+    @Test
+    fun aDetectionIsOnlyFollowedWhenLikely() {
+        fun read(vararg guesses: Pair<String, Float>) =
+            ReaderLanguage.pick("Selamat pagi semua.", india, latin, ReadingLanguage(detected = found(*guesses)))?.language
+        assertEquals("a close second whose voice is installed", "id", read("ms" to 0.55f, "id" to 0.4f))
+        assertEquals("a faint suspicion", "en", read("ms" to 0.9f, "id" to 0.05f))
+        assertEquals("nothing likely", "en", read("es" to 0.25f, "sw" to 0.2f))
+        assertEquals("en", read())
+    }
+
+    @Test
+    fun detectionSaysNothingAboutOtherWritings() {
+        val detected = ReadingLanguage(detected = found("es" to 0.97f))
+        assertEquals("hi", ReaderLanguage.pick("नमस्ते, आप कैसे हैं?", india, latin, detected)?.language)
+        assertEquals("ta", ReaderLanguage.pick("வணக்கம், எப்படி இருக்கிறீர்கள்?", india, latin, detected)?.language)
+    }
+
+    @Test
+    fun theUsersChoiceGoesFirstWhereItCanRead() {
+        val chosen = ReadingLanguage(chosen = "sw", detected = found("es" to 0.97f))
+        assertEquals("sw", ReaderLanguage.pick("Habari za asubuhi", india, latin, chosen)?.language)
+        assertEquals("hi", ReaderLanguage.pick("नमस्ते, आप कैसे हैं?", india, latin, chosen)?.language)
+        // Also among languages of one script, against the phone's and the guess.
+        assertEquals("mr", ReaderLanguage.pick("आप कैसे हैं?", Locale.forLanguageTag("hi-IN"), latin + "mr", ReadingLanguage(chosen = "mr"))?.language)
+        // Its voice was deleted since: back to finding out.
+        assertEquals("es", ReaderLanguage.pick("Buenos días", india, latin - "sw", chosen)?.language)
+        assertEquals(setOf("en", "es", "sw", "id"), ReaderLanguage.choices("Habari", setOf("en", "es", "sw", "id", "hi", "ta")).toSet())
+        assertEquals(listOf("hi"), ReaderLanguage.choices("नमस्ते", setOf("en", "es", "hi")))
+    }
+
+    @Test
+    fun aMissingLanguageIsToldOnlyWhenCertainAndOffered() {
+        val offered = { setOf("es", "sw", "en") }
+        val spanish = ReadingLanguage(detected = found("es" to 0.97f))
+        assertEquals("es", spanish.missing(setOf("en"), offered))
+        assertNull("installed", spanish.missing(setOf("en", "es")) { throw AssertionError("the catalogue isn't needed") })
+        assertNull("not certain", ReadingLanguage(detected = found("es" to 0.6f)).missing(setOf("en"), offered))
+        assertNull("not in the library", ReadingLanguage(detected = found("ceb" to 0.97f)).missing(setOf("en"), offered))
+        assertNull("the user knows", spanish.copy(chosen = "en").missing(setOf("en"), offered))
+        assertNull(ReadingLanguage().missing(setOf("en"), offered))
+    }
+
+    @Test
+    fun theSampleIsTheLatinPartOfTheText() {
+        assertEquals("Capítulo 1\nHabía una vez un rey.", ReaderLanguage.sample(listOf("Capítulo 1", "नमस्ते दुनिया", "Había una vez un rey.")))
+        assertNull("no Latin letters", ReaderLanguage.sample(listOf("नमस्ते, आप कैसे हैं?")))
+        assertNull("a word says too little", ReaderLanguage.sample(listOf("Internationalization")))
+        assertNull(ReaderLanguage.sample(listOf("OK go")))
+        assertNull(ReaderLanguage.sample(emptyList()))
+        assertEquals(1_000, ReaderLanguage.sample(List(50) { "palabra ".repeat(20) })!!.length)
+    }
+
     // ---- ReadAloud ----
 
     private data class Call(val text: String, val id: String, val flush: Boolean, val rate: Float, val locale: Locale, val ahead: Boolean)
@@ -157,7 +232,7 @@ class ReaderTest {
     private val reader = ReadAloud(
         speaker,
         guard,
-        localeFor = { p -> if (p == unreadable) null else Locale.US },
+        localeFor = { p, _ -> if (p == unreadable) null else Locale.US },
         onRateChanged = { savedRates += it },
         clock = { now },
     )
@@ -405,7 +480,7 @@ class ReaderTest {
         // Queued only when the one before ended (a screen reader's turn, or a
         // late queue): someone waits for it.
         val talkBackSpeaker = FakeSpeaker()
-        val withTalkBack = ReadAloud(talkBackSpeaker, FakeGuard(), localeFor = { Locale.US }, screenReaderOn = { true })
+        val withTalkBack = ReadAloud(talkBackSpeaker, FakeGuard(), localeFor = { _, _ -> Locale.US }, screenReaderOn = { true })
         withTalkBack.load(sentences, play = true)
         withTalkBack.onStart(talkBackSpeaker.calls.single().id)
         withTalkBack.onDone(talkBackSpeaker.calls.single().id)
@@ -570,6 +645,89 @@ class ReaderTest {
         assertNull(reader.localeOf(9))
     }
 
+    // ---- Waiting for the text's language ----
+
+    /** Detection answered by hand; English until a language is known or chosen. */
+    private val asked = ArrayList<Pair<String, (List<LanguageGuess>) -> Unit>>()
+    private val finder = ReadAloud(
+        speaker,
+        guard,
+        localeFor = { p, language -> ReaderLanguage.pick(p, Locale.US, setOf("en", "es", "sw"), language) },
+        detectLanguage = { sample, done -> asked += sample to done },
+    )
+    private val cuento = "Había una vez un rey. Tenía tres hijas."
+
+    @Test
+    fun playWaitsForTheLanguageAndSpeaksOnce() {
+        finder.load(cuento, play = true)
+        assertEquals(cuento, asked.single().first)
+        assertEquals(0, speaker.calls.size)
+        assertEquals(ReadAloud.Status.PLAYING, finder.state.value.status)
+        assertTrue("shown as preparing", finder.state.value.preparing)
+        asked.single().second(listOf(LanguageGuess("es", 0.98f)))
+        assertEquals(listOf("es"), speaker.calls.map { it.locale.language })
+        assertEquals("es", finder.localeOf(0)?.language)
+    }
+
+    @Test
+    fun aLateAnswerSaysTheSentenceAgainOnlyInAnotherLanguage() {
+        finder.load(cuento, play = true)
+        asked.single().second(emptyList()) // too slow
+        assertEquals(listOf("en"), speaker.calls.map { it.locale.language })
+        asked.single().second(listOf(LanguageGuess("es", 0.98f)))
+        assertEquals(listOf("en", "es"), speaker.calls.map { it.locale.language })
+        assertEquals(speaker.calls[0].text, speaker.calls[1].text)
+        asked.single().second(listOf(LanguageGuess("es", 0.9f)))
+        assertEquals(2, speaker.calls.size)
+    }
+
+    @Test
+    fun pausingWhileWaitingStaysPaused() {
+        finder.load(cuento, play = true)
+        finder.pause()
+        asked.single().second(listOf(LanguageGuess("es", 0.98f)))
+        assertEquals(0, speaker.calls.size)
+        assertEquals(ReadAloud.Status.PAUSED, finder.state.value.status)
+        finder.play()
+        assertEquals(listOf("es"), speaker.calls.map { it.locale.language })
+    }
+
+    @Test
+    fun anAnswerAboutAnEarlierTextIsIgnored() {
+        finder.load(cuento, play = true)
+        finder.load("Good morning, everyone.", play = true)
+        asked[0].second(listOf(LanguageGuess("es", 0.98f)))
+        assertEquals(0, speaker.calls.size)
+        asked[1].second(listOf(LanguageGuess("en", 0.98f)))
+        assertEquals(listOf("en"), speaker.calls.map { it.locale.language })
+        finder.load("", play = false)
+        asked[1].second(listOf(LanguageGuess("es", 0.98f)))
+        assertTrue(finder.state.value.language.detected.isEmpty())
+    }
+
+    @Test
+    fun aChosenLanguageIsHeardAtOnceAndEndsWithTheText() {
+        finder.load(cuento, play = true)
+        finder.chooseLanguage("sw") // needs no answer
+        assertEquals(listOf("sw"), speaker.calls.map { it.locale.language })
+        asked.single().second(listOf(LanguageGuess("es", 0.98f)))
+        assertEquals(1, speaker.calls.size)
+        finder.chooseLanguage(null)
+        assertEquals(listOf("sw", "es"), speaker.calls.map { it.locale.language })
+        finder.chooseLanguage("sw")
+        finder.load("Good morning, everyone.", play = false)
+        assertNull(finder.state.value.language.chosen)
+        finder.load("", play = false)
+        finder.restore(listOf(cuento), index = 0, sentence = 1, truncated = false, language = "sw")
+        assertEquals("sw", finder.localeOf(0)?.language)
+    }
+
+    @Test
+    fun textInOtherLettersWaitsForNothing() {
+        finder.load("नमस्ते, आप कैसे हैं?", play = false)
+        assertEquals(0, asked.size)
+    }
+
     // ---- The sleep timer ----
 
     @Test
@@ -705,7 +863,7 @@ class ReaderTest {
     @Test
     fun aScreenReaderGetsATurnAfterEverySentence() {
         val talkBackSpeaker = FakeSpeaker()
-        val withTalkBack = ReadAloud(talkBackSpeaker, FakeGuard(), localeFor = { Locale.US }, screenReaderOn = { true })
+        val withTalkBack = ReadAloud(talkBackSpeaker, FakeGuard(), localeFor = { _, _ -> Locale.US }, screenReaderOn = { true })
         val sentence = "This sentence has exactly fifty characters in it."
         val long = "$sentence ".repeat(20).trim()
         withTalkBack.load("$long\n\nLast.", play = true)

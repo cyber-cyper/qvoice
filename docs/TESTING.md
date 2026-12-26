@@ -279,6 +279,21 @@ this file. On the phone, in QVoice debug:
 
 Report only what went wrong, if anything.
 
+## Slice 67 — the reader recognises the language — 2 minutes
+
+On a phone set to English:
+
+1. Copy `Buenos días. Hoy vamos a leer un cuento muy bonito para los niños.`, open
+   **Read aloud** on Home and paste it. Right: a line above the controls says "This
+   looks like Spanish", and **Voices for Spanish** opens the library there. Get one
+   of the voices, go back and tap Play: it reads Spanish.
+2. Tap the voice button in the reader (the head with sound waves). **Language of
+   this text** says "Automatic (Spanish)". Choose English, then Automatic again:
+   each is heard at once.
+
+Automatic: `ReaderTest`, `ReaderMemoryTest`, and "Device check" (a Swahili text
+read by the Swahili voice, English chosen instead, a Spanish text without a voice).
+
 ## Slice 66 — text in another writing — 1 minute
 
 Needs nothing downloaded. On Home, replace the text in "Try it" with a language

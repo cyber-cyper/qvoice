@@ -118,6 +118,8 @@ class ReaderActivity : ComponentActivity() {
                                 .putExtra(VoiceLibraryLanguage.EXTRA_LANGUAGE, languageToGet()),
                         )
                     },
+                    voiceLanguages = graph.voiceLanguages,
+                    missingLanguage = { language -> language.missing(graph.voiceLanguages.value, graph::offeredLanguages) },
                     voicesFor = ::voicesFor,
                     onChooseVoice = { row ->
                         graph.settings.makeDefault(row.voiceName, row.languageTag, row.language)
@@ -180,11 +182,15 @@ class ReaderActivity : ComponentActivity() {
         return VoiceRow.listFor(language, graph.exposedVoices, current, graph::speedEstimate)
     }
 
-    /** The language to show in the library when no installed voice reads the current paragraph; null otherwise (all languages). */
+    /**
+     * The language to show in the library: what the current paragraph is in
+     * when no installed voice reads it, or what the text is in when only
+     * voices of other languages do; null otherwise (all languages).
+     */
     private fun languageToGet(): String? {
         val s = graph.readAloud.state.value
         val paragraph = s.paragraphs.getOrNull(s.index) ?: return null
-        if (graph.readAloud.localeOf(s.index) != null) return null
+        if (graph.readAloud.localeOf(s.index) != null) return s.language.missing(graph.voiceLanguages.value, graph::offeredLanguages)
         return TextLanguage.toGet(paragraph, graph.offeredLanguages)
     }
 

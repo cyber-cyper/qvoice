@@ -47,14 +47,15 @@ class ReaderMemory(
 
     class Parts(val text: String?, val place: String?)
 
-    /** The text, and the place: sentence [sentence] of paragraph [index]. */
-    data class Saved(val paragraphs: List<String>, val index: Int, val sentence: Int, val truncated: Boolean)
+    /** The text, the place: sentence [sentence] of paragraph [index], and the language the user chose for the text, if any. */
+    data class Saved(val paragraphs: List<String>, val index: Int, val sentence: Int, val truncated: Boolean, val language: String? = null)
 
     // What the store holds now, as far as this object knows: the paragraph
     // list instance (ReadAloud keeps one per text), its id and the place.
     private var savedParagraphs: List<String>? = null
     private var savedId = 0L
     private var savedPlace: Pair<Int, Int>? = null
+    private var savedLanguage: String? = null
 
     /** The remembered text, if any; a damaged one is deleted rather than kept. */
     fun restore(): Saved? {
@@ -65,9 +66,10 @@ class ReaderMemory(
             return null
         }
         val place = text.legacyPlace ?: decodePlace(parts.place, text.id) ?: (0 to 0)
-        val saved = Saved(text.paragraphs, place.first.coerceIn(0, text.paragraphs.lastIndex), place.second.coerceAtLeast(0), text.truncated)
+        val saved = Saved(text.paragraphs, place.first.coerceIn(0, text.paragraphs.lastIndex), place.second.coerceAtLeast(0), text.truncated, decodeLanguage(parts.place, text.id))
         savedParagraphs = saved.paragraphs
         savedPlace = saved.index to saved.sentence
+        savedLanguage = saved.language
         if (text.legacyPlace != null) {
             // Written by slices 18 to 23 (one file, the place inside): rewrite
             // it as two parts now, so later place changes take effect.
@@ -81,7 +83,7 @@ class ReaderMemory(
 
     /**
      * Follows the reader (every state it publishes): saves a new text with
-     * its place, or only a new place, deletes the memory when the reader is
+     * its place, or only a new place or language choice, deletes the memory when the reader is
      * emptied, and does nothing for the many changes that touch neither
      * (play, pause, speed, problems, the sleep timer).
      */
@@ -96,16 +98,19 @@ class ReaderMemory(
         }
         // A finished text starts over next time, as Play does (ReadAloud.play).
         val place = if (state.status == ReadAloud.Status.FINISHED) 0 to 0 else state.index to state.sentence
+        val language = state.language.chosen
         if (state.paragraphs === savedParagraphs) {
-            if (place == savedPlace) return
+            if (place == savedPlace && language == savedLanguage) return
             savedPlace = place
-            store.write(null, encodePlace(savedId, place))
+            savedLanguage = language
+            store.write(null, encodePlace(savedId, place, language))
             return
         }
         savedParagraphs = state.paragraphs
         savedId = newId()
         savedPlace = place
-        store.write(encodeText(savedId, state.paragraphs, state.truncated), encodePlace(savedId, place))
+        savedLanguage = language
+        store.write(encodeText(savedId, state.paragraphs, state.truncated), encodePlace(savedId, place, language))
     }
 
     /** A decoded text part; [legacyPlace] only for the single-file version 1. */
@@ -136,8 +141,9 @@ class ReaderMemory(
             }
         }
 
-        /** "<text id> <paragraph> <sentence>". */
-        fun encodePlace(id: Long, place: Pair<Int, Int>): String = "$id ${place.first} ${place.second}"
+        /** "<text id> <paragraph> <sentence>", and the chosen language after them if there is one (1.4.0). */
+        fun encodePlace(id: Long, place: Pair<Int, Int>, language: String? = null): String =
+            "$id ${place.first} ${place.second}" + if (language == null) "" else " $language"
 
         /** The text part, or null if it isn't one this or the previous version wrote. */
         fun decodeText(text: String): Text? {
@@ -168,10 +174,16 @@ class ReaderMemory(
         /** The place, if [place] is one and belongs to the text with [id]. */
         fun decodePlace(place: String?, id: Long): Pair<Int, Int>? {
             val parts = place?.trim()?.split(' ') ?: return null
-            if (parts.size != 3 || parts[0].toLongOrNull() != id) return null
+            if (parts.size !in 3..4 || parts[0].toLongOrNull() != id) return null
             val paragraph = parts[1].toIntOrNull() ?: return null
             val sentence = parts[2].toIntOrNull() ?: return null
             return paragraph to sentence
+        }
+
+        /** The language chosen for the text with [id], if [place] names one. */
+        fun decodeLanguage(place: String?, id: Long): String? {
+            if (decodePlace(place, id) == null) return null
+            return place?.trim()?.split(' ')?.getOrNull(3)?.takeIf { code -> code.length in 2..3 && code.all { it in 'a'..'z' } }
         }
     }
 }

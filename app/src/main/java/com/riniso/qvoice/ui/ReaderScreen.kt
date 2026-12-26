@@ -28,6 +28,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
@@ -50,6 +51,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -57,6 +59,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -81,9 +84,15 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.riniso.qvoice.R
 import com.riniso.qvoice.reader.AudioExport
 import com.riniso.qvoice.reader.ReadAloud
+import com.riniso.qvoice.reader.ReaderLanguage
 import com.riniso.qvoice.reader.ReaderText
+import com.riniso.qvoice.reader.ReadingLanguage
 import com.riniso.qvoice.reader.formatSleepTime
+import com.riniso.qvoice.service.TtsLocales
 import com.riniso.qvoice.settings.ReaderTextSize
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.withContext
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -106,6 +115,10 @@ fun ReaderScreen(
     onConfirmClipboard: () -> Unit,
     onClose: () -> Unit,
     onOpenVoices: () -> Unit,
+    /** The languages the installed voices speak, for the language choice. */
+    voiceLanguages: StateFlow<Set<String>>,
+    /** The text's language when no installed voice speaks it but the library has one; may read the catalogue, so not on the main thread. */
+    missingLanguage: (ReadingLanguage) -> String?,
     /** The voices for a language, the one reading it marked (VoiceRow.listFor). */
     voicesFor: (Locale) -> List<VoiceRow>,
     /** Makes the voice its language's default and restarts the paragraph with it. */
@@ -117,6 +130,14 @@ fun ReaderScreen(
     export: AudioExport,
 ) {
     val state by reader.state.collectAsStateWithLifecycle()
+    val languages by voiceLanguages.collectAsStateWithLifecycle()
+    val missing by produceState<String?>(null, state.language, languages) {
+        val language = state.language
+        value = withContext(Dispatchers.Default) { missingLanguage(language) }
+    }
+    // The text whose "no voice speaks this language" was dismissed, by its hash: it survives a rotation, not a new text.
+    val textHash = remember(state.paragraphs) { state.paragraphs.hashCode() }
+    var missingDismissed by rememberSaveable { mutableStateOf<Int?>(null) }
     val saveAsAudio = rememberSaveAsAudio(reader, export)
     AudioExportDialog(export)
     // "Read something else" forgets the text (ReaderMemory deletes it); until
@@ -135,7 +156,15 @@ fun ReaderScreen(
                 },
                 actions = {
                     if (state.paragraphs.isNotEmpty()) {
-                        VoiceButton(reader.localeOf(state.index), voicesFor, onChooseVoice, onOpenVoices)
+                        VoiceButton(
+                            reader.localeOf(state.index),
+                            voicesFor,
+                            onChooseVoice,
+                            onOpenVoices,
+                            languages = ReaderLanguage.choices(state.paragraphs[state.index], languages),
+                            chosenLanguage = state.language.chosen,
+                            onChooseLanguage = reader::chooseLanguage,
+                        )
                         SleepTimerButton(state.sleepAt, onSet = reader::setSleepTimer)
                         ReaderMenu(
                             textScale = textScale,
@@ -153,7 +182,17 @@ fun ReaderScreen(
                 },
             )
         },
-        bottomBar = { if (state.paragraphs.isNotEmpty()) ReaderControls(state, reader) },
+        bottomBar = {
+            if (state.paragraphs.isNotEmpty()) {
+                Column {
+                    // Here and not above the text, which scrolls away as soon as reading starts.
+                    missing?.takeIf { missingDismissed != textHash }?.let { language ->
+                        MissingVoice(language, onOpenVoices, onDismiss = { missingDismissed = textHash })
+                    }
+                    ReaderControls(state, reader)
+                }
+            }
+        },
     ) { padding ->
         if (state.paragraphs.isEmpty()) {
             PasteBox(
@@ -169,7 +208,7 @@ fun ReaderScreen(
                 onDismissNotice = onDismissNotice,
                 onBackToPrevious = cleared?.let { previous ->
                     {
-                        reader.restore(previous.paragraphs, previous.index, previous.sentence, previous.truncated)
+                        reader.restore(previous.paragraphs, previous.index, previous.sentence, previous.truncated, previous.language.chosen)
                         cleared = null
                     }
                 },
@@ -346,6 +385,31 @@ private fun Notice(
     }
 }
 
+/**
+ * The text is in a language no installed voice speaks, so a voice of another
+ * language reads it, with its own pronunciation: says so, and where to get
+ * the right one (D-077). Never in the way of reading: some people know, and
+ * dismiss it.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun MissingVoice(language: String, onGet: () -> Unit, onDismiss: () -> Unit) {
+    val name = TtsLocales.localeFor(language).displayName
+    Surface(color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp)) {
+            Text(
+                stringResource(R.string.reader_missing_voice, name),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            )
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(onClick = onGet) { Text(stringResource(R.string.library_language_filter, name)) }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_dismiss)) }
+            }
+        }
+    }
+}
+
 @Composable
 private fun ReaderControls(state: ReadAloud.State, reader: ReadAloud) {
     val playing = state.status == ReadAloud.Status.PLAYING
@@ -424,7 +488,8 @@ private fun SpeedButton(rate: Float, onPick: (Float) -> Unit) {
  * The voices that can read the current paragraph's language, as on Home
  * (speed on this phone included); picking one makes it that language's
  * default and the paragraph starts over in it. [locale] null: no installed
- * voice reads the paragraph, so the choice offers the voice library.
+ * voice reads the paragraph, so the choice offers the voice library. Above
+ * the voices, the language of this text ([LanguageChoice]).
  */
 @Composable
 private fun VoiceButton(
@@ -432,6 +497,9 @@ private fun VoiceButton(
     voicesFor: (Locale) -> List<VoiceRow>,
     onChoose: (VoiceRow) -> Unit,
     onOpenVoices: () -> Unit,
+    languages: List<String>,
+    chosenLanguage: String?,
+    onChooseLanguage: (String?) -> Unit,
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
     IconButton(onClick = { open = true }) {
@@ -462,6 +530,16 @@ private fun VoiceButton(
                 if (rows.isEmpty() || language == null) {
                     Text(stringResource(R.string.reader_voice_none), style = MaterialTheme.typography.bodyMedium)
                 } else {
+                    LanguageChoice(
+                        languages,
+                        chosen = chosenLanguage,
+                        current = locale.displayLanguage,
+                        onChoose = onChooseLanguage,
+                        onMore = {
+                            open = false
+                            onOpenVoices()
+                        },
+                    )
                     Text(
                         stringResource(R.string.reader_voice_note, language),
                         style = MaterialTheme.typography.bodySmall,
@@ -481,6 +559,67 @@ private fun VoiceButton(
             }
         },
     )
+}
+
+/**
+ * "Language of this text": found out by QVoice, or one the user picks, of
+ * the installed voices' [languages] that can read the paragraph (D-077). The
+ * dialog stays open: its voices are then the new language's.
+ */
+@Composable
+private fun LanguageChoice(
+    languages: List<String>,
+    chosen: String?,
+    current: String,
+    onChoose: (String?) -> Unit,
+    onMore: () -> Unit,
+) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    val label = stringResource(R.string.reader_language)
+    val automatic = stringResource(R.string.reader_language_automatic)
+    // A choice made for another part of the text (Spanish, while this
+    // paragraph is in Hindi) doesn't apply here.
+    val applies = chosen?.takeIf { it in languages }
+    val value = if (applies != null) TtsLocales.localeFor(applies).displayName else stringResource(R.string.reader_language_automatic_is, current)
+    val selected = stringResource(R.string.reader_language_selected)
+    Column(Modifier.padding(bottom = 12.dp)) {
+        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Box { // the menu opens at the button
+            OutlinedButton(
+                onClick = { open = true },
+                modifier = Modifier.semantics { contentDescription = "$label: $value" },
+            ) {
+                Text(value, modifier = Modifier.weight(1f, fill = false))
+                Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
+            }
+            DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                val names = languages.map { it to TtsLocales.localeFor(it).displayName }.sortedBy { it.second }
+                for ((code, name) in listOf<Pair<String?, String>>(null to automatic) + names) {
+                    val isCurrent = code == applies
+                    DropdownMenuItem(
+                        text = { Text(name) },
+                        onClick = {
+                            open = false
+                            if (!isCurrent) onChoose(code)
+                        },
+                        leadingIcon = {
+                            if (isCurrent) Icon(Icons.Filled.Check, contentDescription = null) else Spacer(Modifier.size(24.dp))
+                        },
+                        modifier = Modifier.semantics { if (isCurrent) stateDescription = selected },
+                    )
+                }
+                HorizontalDivider()
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.reader_language_more)) },
+                    onClick = {
+                        open = false
+                        onMore()
+                    },
+                    leadingIcon = { Spacer(Modifier.size(24.dp)) },
+                )
+            }
+        }
+    }
 }
 
 /** One voice in the choice: radio, initial, name, gender and pack, speed. The whole row is the target. */

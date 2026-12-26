@@ -87,10 +87,11 @@ android {
         // have been uploaded, so the next release takes 3: Play only needs
         // the number to go up, and a skipped number is harmless. 3 = 1.1.0
         // (18 Dec 2026), 4 = 1.1.1 (the Kokoro hotfix, branch hotfix-1.1.1),
-        // 5 = 1.2.0 (24 Dec 2026), so this, more languages, is 6. It also keeps a debug build of
+        // 5 = 1.2.0 (24 Dec 2026), 6 = 1.3.0 (more languages, prepared 26 Dec 2026), so this is 7.
+        // It also keeps a debug build of
         // this branch installable over the 1.1.1 one (Android refuses a lower
         // code: INSTALL_FAILED_VERSION_DOWNGRADE).
-        versionCode = 6
+        versionCode = 7
         // What Play and the About screen show; its last number goes up with
         // every upload, so testers and feedback emails tell builds apart.
         // 1.1.0, not 1.0.2: slices 21-33 are a major update (reader, Quick
@@ -98,7 +99,8 @@ android {
         // Debug builds add the slice (buildTypes.debug below).
         // 1.2.0: pronunciation, Save as audio, more languages (slices 37-42).
         // 1.3.0: natural voices for 21 more languages (slice 65).
-        versionName = "1.3.0"
+        // 1.4.0: the reader recognises a text's language (slice 67).
+        versionName = "1.4.0"
 
         buildConfigField("String", "SOURCE_CODE_URL", "\"$sourceUrl\"")
 
@@ -114,7 +116,7 @@ android {
         debug {
             // Which development slice a test build is ("1.1.0-slice33");
             // release builds show the versionName alone.
-            versionNameSuffix = "-slice66"
+            versionNameSuffix = "-slice67"
             // Voice families still on trial (Indic Tiny Tamil, roadmap R4-R6):
             // listed in debug builds only (D-063).
             buildConfigField("boolean", "EXPERIMENTAL_VOICES", "true")
@@ -144,7 +146,7 @@ android {
         create("releaseCheck") {
             initWith(getByName("release"))
             applicationIdSuffix = ".debug"
-            versionNameSuffix = "-slice66-release"
+            versionNameSuffix = "-slice67-release"
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += "release"
         }

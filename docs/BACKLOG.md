@@ -111,11 +111,10 @@ ChatGPT's per-slice backlog (25A–32B3A4W) is in commit `8027f6b`.
     (Thai and Amharic were weak in the sandbox round trip).
     **Slice 66 built (26 Dec 2026, for 1.3.0):** text in another writing goes to a
     voice that reads it, or to the library (D-076).
-    **L8, next: the language of texts in Latin letters.** On a phone set to English
-    the reader reads a Spanish, Swahili or Indonesian text with an English voice, and
-    its voice button only lists English ones. Plan: Android's own language detection
-    (`TextClassifier`, API 29+) to choose, and a language choice in the reader's
-    voice dialog for when it's wrong or missing.
+    **L8, slice 67 built (26 Dec 2026, for 1.4.0): the language of texts in Latin
+    letters** (D-077): Android's language detection, a language choice in the reader's
+    voice dialog, and a line when no installed voice speaks the text's language.
+    Later, only if users ask: the same on Home's "Try it"; Hindi typed in Latin letters.
     **L6, slice 65 built (25 Dec 2026, for 1.3.0; owner's phone check passed 26 Dec):** natural
     voices for 20 more languages from OpenBibleTTS and Afrikaans from Mimic 3
     (D-074, D-075). Later, only if users report it: native listeners' corrections

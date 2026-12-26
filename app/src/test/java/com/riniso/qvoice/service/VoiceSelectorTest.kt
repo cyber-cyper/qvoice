@@ -184,6 +184,40 @@ class VoiceSelectorTest {
         assertEquals("ta-voice", (r as VoiceSelector.Resolution.Speak).voice.name)
     }
 
+    private fun spokenBy(s: VoiceSelector, voice: String?, language: String, region: String, text: String) =
+        (s.resolve(voice, language, region, text) as VoiceSelector.Resolution.Speak).voice.name
+
+    /** Phones set to English ask for English even for Tamil text, by language or by the default voice's name (D-076). */
+    @Test
+    fun textInAnotherWritingGoesToAVoiceThatReadsIt() {
+        val s = selector(listOf(kitten, voice("ta-voice", listOf("ta-IN")), voice("hi-voice", listOf("hi-IN"))))
+        assertEquals("ta-voice", spokenBy(s, "kitten-nano-en#rosie", "eng", "IND", "வணக்கம், எப்படி இருக்கிறீர்கள்?"))
+        assertEquals("hi-voice", spokenBy(s, null, "eng", "IND", "कल मिलेंगे"))
+        // Not a voice for the language asked for, but one for the writing.
+        assertEquals("hi-voice", spokenBy(s, null, "mar", "IND", "मी घरी आहे"))
+        // Nobody installed reads Bengali: the asked-for voice, as before.
+        assertEquals("kitten-nano-en#rosie", spokenBy(s, "kitten-nano-en#rosie", "eng", "IND", "আমি ভালো আছি"))
+        // Mostly English with a Hindi word stays English.
+        assertEquals("kitten-nano-en#rosie", spokenBy(s, "kitten-nano-en#rosie", "eng", "IND", "The word नमस्ते means hello in Hindi."))
+    }
+
+    /** An all-English line in a Hindi or Tamil app belongs to the voice reading the rest. */
+    @Test
+    fun latinTextStaysWithTheVoiceAskedFor() {
+        val s = selector(listOf(kitten, voice("ta-voice", listOf("ta-IN"))))
+        assertEquals("ta-voice", spokenBy(s, "ta-voice", "tam", "IND", "SBI OTP"))
+        assertEquals("ta-voice", spokenBy(s, null, "tam", "IND", "Project report"))
+    }
+
+    @Test
+    fun arabicLettersGoToTheLanguageTheyWrite() {
+        val s = selector(listOf(kitten, voice("ar-voice", listOf("ar")), voice("ur-voice", listOf("ur-PK"))))
+        assertEquals("ur-voice", spokenBy(s, "kitten-nano-en", "eng", "IND", "آپ کیسے ہیں؟"))
+        assertEquals("ar-voice", spokenBy(s, "kitten-nano-en", "eng", "IND", "كيف حالك؟"))
+        // An app that asked for Arabic by name gets it: that voice knows the letters.
+        assertEquals("ar-voice", spokenBy(s, "ar-voice", "ara", "", "آپ کیسے ہیں؟"))
+    }
+
     @Test
     fun resolveWithNoVoicesRefuses() {
         assertTrue(selector(emptyList()).resolve(null, "eng", "USA", "hi") is VoiceSelector.Resolution.Refuse)

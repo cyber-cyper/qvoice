@@ -279,7 +279,18 @@ this file. On the phone, in QVoice debug:
 
 Report only what went wrong, if anything.
 
-## Slice 65 — 21 more languages (branch `more-languages`) — about 5 minutes, on Wi-Fi
+## Slice 66 — text in another writing — 1 minute
+
+Needs nothing downloaded. On Home, replace the text in "Try it" with a language
+you have no voice for, for example Telugu `నమస్కారం, మీరు ఎలా ఉన్నారు?`, and tap
+**Speak**. Right: nothing is spelled out; a line says the text looks like Telugu,
+and **Voices for Telugu** opens the library there.
+
+Automatic: `TextLanguageTest`, `VoiceSelectorTest`, `ReaderTest`, and "Device
+check" (Urdu on Home and Hindi in the reader before any download; Hindi text
+from an app that asked for the English voice).
+
+## Slice 65 — 21 more languages: passed on the owner's phone, 26 Dec 2026
 
 `voices-5` must be published first. Then, in the library, download Urdu
 (47 MB) and play these; anyone who knows Hindi can judge them:

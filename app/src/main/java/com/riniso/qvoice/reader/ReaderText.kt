@@ -2,6 +2,7 @@ package com.riniso.qvoice.reader
 
 import com.riniso.qvoice.engine.TextChunker
 import com.riniso.qvoice.service.ScriptDetector
+import com.riniso.qvoice.service.TextLanguage
 import java.util.Locale
 
 /**
@@ -87,7 +88,9 @@ object ReaderLanguage {
 
     /**
      * @param phone the phone's locale; used whenever its language has a voice
-     *   and can read [paragraph] (the region then picks the accent).
+     *   and can read [paragraph] (the region then picks the accent), unless
+     *   the paragraph is clearly in another installed language of the same
+     *   script (Urdu text on an Arabic phone, TextLanguage).
      * @param voiceLanguages the languages (ISO 639-1) installed voices speak.
      * @return the phone's locale; else an installed language written in the
      *   paragraph's script (English first for Latin text: every install has
@@ -95,7 +98,10 @@ object ReaderLanguage {
      */
     fun pick(paragraph: String, phone: Locale, voiceLanguages: Collection<String>): Locale? {
         val phoneLanguage = phone.language
+        val guess = TextLanguage.guess(paragraph)
+        guess.sure?.takeIf { it != phoneLanguage && it in voiceLanguages }?.let { return Locale.forLanguageTag(it) }
         if (phoneLanguage in voiceLanguages && ScriptDetector.canRead(phoneLanguage, paragraph)) return phone
+        guess.possible.firstOrNull { it in voiceLanguages }?.let { return Locale.forLanguageTag(it) }
         val script = ScriptDetector.dominantScript(paragraph)
         val candidates = (listOf("en") + voiceLanguages.sorted()).distinct().filter { it in voiceLanguages }
         // Written in exactly that script first: Han-only text is Chinese far

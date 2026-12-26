@@ -84,6 +84,23 @@ class ReaderTest {
         assertEquals("en", ReaderLanguage.pick("See you tomorrow.", Locale.forLanguageTag("ta-IN"), voices)?.language)
     }
 
+    /** Several languages share Arabic letters and Devanagari (TextLanguage). */
+    @Test
+    fun theLanguageAmongThoseOfOneScript() {
+        val many = setOf("en", "ar", "ur", "ckb", "hi", "mr", "ne", "ja", "zh")
+        fun read(text: String, phone: Locale = india) = ReaderLanguage.pick(text, phone, many)?.language
+        assertEquals("ur", read("آج موسم بہت خوبصورت ہے۔"))
+        assertEquals("ar", read("الطقس جميل اليوم."))
+        assertEquals("mr", read("मी आज घरी आहे."))
+        assertEquals("ne", read("म घर जान्छु र काम पनि गर्छु।"))
+        assertEquals("ja", read("東京は日本の首都です。"))
+        // Also when the phone is set to another language of the same script.
+        assertEquals("ur", read("آپ کیسے ہیں؟", Locale.forLanguageTag("ar-EG")))
+        assertEquals("hi", read("आप कैसे हैं?", Locale.forLanguageTag("mr-IN")))
+        // Nothing tells: the phone's language.
+        assertEquals("mr", read("नमस्कार", Locale.forLanguageTag("mr-IN")))
+    }
+
     @Test
     fun noLocaleWhenNoVoiceReadsTheScript() {
         assertNull(ReaderLanguage.pick("வணக்கம், எப்படி இருக்கிறீர்கள்?", india, voices))

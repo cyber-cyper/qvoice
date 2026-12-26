@@ -64,6 +64,10 @@ class MainActivity : ComponentActivity() {
                     Screen.HOME -> HomeScreen(
                         onOpenAbout = { screen = Screen.ABOUT },
                         onOpenVoices = openVoices,
+                        onGetVoiceFor = { language ->
+                            voiceLanguage = language
+                            screen = Screen.VOICES
+                        },
                         onOpenHelp = { openHelp(Screen.HOME) },
                         onOpenPronunciation = { screen = Screen.PRONUNCIATION },
                     )

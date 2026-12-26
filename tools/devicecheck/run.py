@@ -175,6 +175,46 @@ def find(match, tries=12, scroll=False):
                        f"seen: {[n[0][:60] for n in seen]}")
 
 
+def check_no_voice_yet(out):
+    """Before anything is downloaded: a text the built-in voice can't read is offered a voice, not spelled out (D-076)."""
+    urdu = "السلام علیکم، آپ کیسے ہیں؟ آج موسم بہت خوبصورت ہے۔ " * 4
+    adb("shell", f"am start -n {CLIENT}/.Check --es clip '{urdu}'")
+    if not wait_log(r"QVCHECK.*: clip done", 20):
+        raise RuntimeError("nothing copied")
+    time.sleep(8)  # Android shows what was copied on top of the screen for a moment
+    adb("shell", "am", "force-stop", APP)
+    adb("shell", "am", "start", "-W", "-n", f"{APP}/com.riniso.qvoice.ui.MainActivity")
+    time.sleep(4)
+    tap(find(lambda t: t.startswith("Hello! This is QVoice"), scroll=True))
+    adb("shell", "input", "keyevent", "279")  # paste
+    adb("shell", "input", "keyevent", "111")  # Escape: the keyboard goes, the screen stays
+    time.sleep(1)
+    tap(find("Speak", scroll=True))
+    said = find(lambda t: t.startswith("This looks like Urdu"), scroll=True)[0]
+    tap(find("Voices for Urdu", scroll=True))
+    find("Urdu (EveryVoice)", scroll=True)
+    # The reader, with Hindi.
+    adb("shell", f"am start -W -a android.intent.action.SEND -t text/plain -n {APP}/com.riniso.qvoice.ui.ReaderActivity "
+                 f"--es android.intent.extra.TEXT 'कल मिलेंगे, फिर आराम से बात करेंगे।'")
+    time.sleep(4)
+    find(lambda t: t.startswith("No installed voice reads"))
+    tap(find("Voices"))
+    find("Hindi (Indic Tiny)", scroll=True)
+    return f"{said} Home opened the library at Urdu, the reader at Hindi"
+
+
+def check_writing(out):
+    """An app that speaks English gets its Hindi text read in Hindi."""
+    line = speak(("writing", "en-US", "kitten-nano-en", "कल मिलेंगे, फिर आराम से बात करेंगे।", 1, 10), out)
+    if line.startswith("FAIL"):
+        raise RuntimeError(line)
+    # The caller is "uid 10123" here: Android hides this client's name from QVoice.
+    spoke = wait_log(r"Spoke \d+ chars for .+ with indic-tiny-hi\S* \(the text is in hi's writing\)", 5)
+    if not spoke:
+        raise RuntimeError("the Hindi voice didn't read it")
+    return spoke
+
+
 def check_licence(out):
     """An Indian voice's licence dialog opens with the credit CC BY asks for."""
     adb("shell", "am", "force-stop", APP)
@@ -416,6 +456,11 @@ def main():
     adb("shell", "am", "start", "-W", "-n", f"{APP}/com.riniso.qvoice.ui.MainActivity")
     time.sleep(8)
     print("Home shows:", [n[0] for n in screen()][:12], flush=True)
+    try:
+        results.append(f"PASS no voice yet: {check_no_voice_yet(out)}")
+    except Exception as e:
+        results.append(f"FAIL no voice yet: {e}")
+    print(results[-1], flush=True)
     for language, card, button, voice_id in VOICES:
         try:
             add(language, card, button)
@@ -442,7 +487,7 @@ def main():
             results.append(f"FAIL {case[0]}: {e}")
         print(results[-1], flush=True)
     CRASHES.extend(crash_lines())
-    for name, check in (("licence dialog", check_licence), ("pronunciation", check_pronunciation),
+    for name, check in (("Hindi text for the English voice", check_writing), ("licence dialog", check_licence), ("pronunciation", check_pronunciation),
                         ("save as audio", check_save_as_audio),
                         ("client: speaks with QVoice", client_plain), ("client: alarm while QVoice is busy", client_alarm),
                         ("client: QVoice crashes", client_crash), ("client: QVoice freezes", client_frozen),

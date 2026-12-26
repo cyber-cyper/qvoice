@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 import sherpa_onnx
 
-LANGUAGE = {"builtin": "en", "tamil": "ta", "hindi": "hi", "indianenglish": "en", "kazakh": "kk", "urdu": "ur", "swahili": "sw", "afrikaans": "af", "persian": "fa"}
+LANGUAGE = {"builtin": "en", "tamil": "ta", "hindi": "hi", "indianenglish": "en", "kazakh": "kk", "urdu": "ur", "swahili": "sw", "afrikaans": "af", "persian": "fa", "writing": "hi"}
 model, folder = Path(sys.argv[1]), Path(sys.argv[2])
 part = lambda name: str(next(model.glob(f"*-{name}")))
 for path in sorted(folder.glob("*.wav")):

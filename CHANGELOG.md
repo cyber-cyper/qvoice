@@ -10,12 +10,12 @@ The detailed notes ChatGPT wrote for each of slices 25A–32B3A4W (test counts,
 owner build logs, limitations) are in commit `8027f6b` and on the branch
 `research/tamil-32B3A4W`, in this file and in `docs/TESTING.md`.
 
-## 1.3.0 (versionCode 6), in progress — slice 65, 21 more languages with natural voices
+## 1.3.0 (versionCode 6), in progress — slices 65 and 66, 21 more languages with natural voices
 
-Branch `more-languages`, pull request 8. `voices-5` published by the owner on
+Slice 65: pull request 8, merged 26 Dec 2026. `voices-5` published by the owner on
 25 Dec 2026. "Device check" passed the same day (run 51767838368): Urdu, Swahili
-and Afrikaans downloaded, installed and spoken in the shrunk build. Not heard by
-a person yet.
+and Afrikaans downloaded, installed and spoken in the shrunk build. The owner
+listened to Urdu, Hindi and Tamil on his phone on 26 Dec 2026: all sound right.
 
 - QVoice now speaks 125 languages, 66 of them with natural voices (1.2.0:
   110 and 45).
@@ -34,6 +34,17 @@ a person yet.
   rules. Rare words and names can come out with a wrong vowel.
 - Nepali, Chhattisgarhi and Urdu say English words with Hindi's spelling of them.
 - Sentences end at "؟" and "۔" too, for every voice.
+- **Text in another writing is no longer spelled out** (slice 66, D-076; found by
+  the owner: Speak on Home read Urdu as "Arabic alef, Arabic lam…"). If an
+  installed voice reads the writing, it speaks, also when an app asked for
+  English, as apps on phones set to English do for Hindi or Tamil text. If none
+  does, Home says which language it looks like and opens the library there; the
+  reader's "Voices" button now opens the library at the language too.
+- With voices for several languages of one script (Urdu, Arabic and Kurdish;
+  Hindi, Marathi and Nepali; Russian and Ukrainian), the reader picks the one the
+  text is in, not the first by alphabet. Chinese characters with kana are Japanese.
+- Amharic, Cherokee, Tatar, Bashkir and other Basic voices are found for texts in
+  their own writing (their scripts weren't known to the reader).
 - About lists whose number names and word frequencies these are; the licence
   screen shows CC BY-SA 4.0.
 

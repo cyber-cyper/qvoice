@@ -38,6 +38,7 @@ import com.riniso.qvoice.reader.TtsFileRenderer
 import com.riniso.qvoice.reader.TtsSpeaker
 import com.riniso.qvoice.service.ExposedVoice
 import com.riniso.qvoice.service.SpeechStats
+import com.riniso.qvoice.service.TtsLocales
 import com.riniso.qvoice.service.VoiceSelector
 import com.riniso.qvoice.service.exposeVoices
 import com.riniso.qvoice.settings.PronunciationStore
@@ -156,6 +157,10 @@ class AppGraph(context: Context) {
             Catalog.EMPTY
         }
     }
+
+    /** Every language the voice library has a voice for, Basic ones included. */
+    val offeredLanguages: Set<String>
+        get() = catalog.entries.flatMapTo(HashSet()) { e -> e.manifest.languages.mapNotNull { TtsLocales.parseTag(it)?.first } }
 
     /** For main-thread work that lasts as long as the app (see [readAloud]). */
     private val mainScope = MainScope()

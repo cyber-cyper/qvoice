@@ -123,10 +123,16 @@ interface VoiceDefaults {
  * 1. The voice the client asked for by name, if it exists.
  * 2. The default for the request's language (user choice, else the best
  *    voice that keeps up on this phone — see [defaultFor]).
- * 3. If QVoice has no voice for that language: the English default, but only
- *    when the text is in a script English can read (see [ScriptDetector]);
- *    otherwise refuse, so the client can fall back to another engine
- *    instead of hearing gibberish.
+ *    Either way, if that voice can't read the text's writing and an installed
+ *    one can, that one speaks (D-076): Hindi text an English phone's app asks
+ *    for in English is read in Hindi, not spelled "Devanagari letter ka".
+ *    A voice name is no sign that anyone chose the voice: setLanguage() sets
+ *    one too. With no such voice the asked-for one speaks, as before.
+ * 3. If QVoice has no voice for that language: an installed voice that reads
+ *    the text's writing; else the English default, but only when the text is
+ *    in a script English can read (see [ScriptDetector]); otherwise refuse,
+ *    so the client can fall back to another engine instead of hearing
+ *    gibberish.
  */
 class VoiceSelector(
     private val voices: () -> List<ExposedVoice>,
@@ -203,16 +209,25 @@ class VoiceSelector(
         ).first().value
     }
 
+    /**
+     * The voice for a text by its writing alone: of the languages it may be
+     * in, the likeliest with an installed voice. Null for Latin text (it
+     * doesn't tell) and when no installed voice reads the writing.
+     */
+    fun voiceForWriting(text: CharSequence, region: String?): ExposedVoice? =
+        TextLanguage.guess(text).possible.firstNotNullOfOrNull { defaultFor(it, region) }
+
     private fun keepsUp(v: ExposedVoice): Boolean =
         speedOf(v.voice.id)?.let { it >= SpeedEstimate.KEEPS_UP_AT } ?: true
 
     fun resolve(voiceName: String?, language: String?, region: String?, text: CharSequence): Resolution {
-        findByName(voiceName)?.let { return Resolution.Speak(it, "requested voice") }
-
         val lang = TtsLocales.toIso2Language(language)
-        if (lang != null) {
-            defaultFor(lang, region)?.let { return Resolution.Speak(it, "default for $lang") }
+        val asked = findByName(voiceName)?.let { Resolution.Speak(it, "requested voice") }
+            ?: lang?.let { defaultFor(it, region) }?.let { Resolution.Speak(it, "default for $lang") }
+        if (asked == null || ScriptDetector.isForeignTo(asked.voice.language, text)) {
+            voiceForWriting(text, region)?.let { return Resolution.Speak(it, "the text is in ${it.language}'s writing") }
         }
+        if (asked != null) return asked
 
         val fallback = defaultFor(FALLBACK_LANGUAGE, null) ?: voices().firstOrNull()
             ?: return Resolution.Refuse("no voices installed")

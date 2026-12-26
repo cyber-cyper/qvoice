@@ -43,12 +43,13 @@ class CatalogJsonTest {
         for (e in catalog.entries) {
             val m = e.manifest
             assertTrue("${e.id}: bundled voices are not downloadable", e.id !in bundledIds)
-            // Indian voices come from QVoice's own releases (D-069; Tamil from its second, English from its third), EveryVoice and Afrikaans from its fifth (D-074), the rest from the copies in its fourth (D-073).
+            // Indian voices come from QVoice's own releases (D-069; Tamil from its second, English from its third), EveryVoice and Afrikaans from its fifth (D-074), its own Piper packs from its sixth (D-078), the rest from the copies in its fourth (D-073).
             val base = when {
                 e.id == "indic-tiny-ta" -> CatalogJsonTestData.VOICES_2
                 e.id == "indic-tiny-en" -> CatalogJsonTestData.VOICES_3
                 m.family == VoiceFamily.INDIC_TINY -> CatalogJsonTestData.VOICES_1
                 m.family == VoiceFamily.EVERYVOICE || e.id.startsWith("vits-mimic3-af_ZA") -> CatalogJsonTestData.VOICES_5
+                e.id.startsWith("piper-") -> CatalogJsonTestData.VOICES_6
                 else -> CatalogJsonTestData.BASE
             }
             assertTrue("${e.id}: url", e.download.url == base + e.id + ".tar.bz2")
@@ -183,6 +184,11 @@ class CatalogJsonTest {
         // (0.45 -> 0.7x) and Kokoro's Hindi don't, so speed beats Supertonic's
         // higher quality label (slice 45).
         assertEquals("indic-tiny-hi#female", selector.defaultFor("hin", "IND")?.name)
+        // The big European languages: the small Piper voices, not Supertonic (D-078).
+        assertEquals("piper-es_ES-sharvard-medium#female", selector.defaultFor("spa", "MEX")?.name)
+        assertEquals("piper-fr_FR-siwis-medium#siwis", selector.defaultFor("fra", "FRA")?.name)
+        assertEquals("piper-nl_NL-pim-medium#pim", selector.defaultFor("nld", "NLD")?.name)
+        assertEquals("piper-nl_BE-nathalie-medium#nathalie", selector.defaultFor("nld", "BEL")?.name)
         // Without it Hindi has only slow voices on that phone: the better one still speaks.
         val withoutIndian = selectorOf(downloaded.filter { it.manifest.family != VoiceFamily.INDIC_TINY })
         assertEquals("sherpa-onnx-supertonic-3-tts-int8-2026-05-11#f1@hi-IN", withoutIndian.defaultFor("hin", "IND")?.name)
@@ -236,6 +242,27 @@ class CatalogJsonTest {
         assertTrue("Bridge Connectivity Solutions" in voices.single { it.id == "everyvoice-ur" }.manifest.license.holder)
     }
 
+    /** QVoice's own Piper packs (slice 68, D-078), from tools/piper/voices.py: whom each licence asks to name. */
+    @Test
+    fun pipersCleanVoicesCarryTheirCredits() {
+        val voices = catalog.entries.filter { it.id.startsWith("piper-") }
+        assertEquals(32, voices.size)
+        assertEquals(25, voices.map { it.manifest.languages.single().substringBefore('-') }.toSet().size)
+        for (e in voices) {
+            val license = e.manifest.license
+            assertEquals(e.id, VoiceFamily.VITS, e.manifest.family)
+            assertTrue("${e.id}: ${license.holder}", "changed for QVoice" in license.holder)
+            // CC0 asks for nothing; every other licence for a name.
+            if (license.name != "CC0 1.0") {
+                assertTrue("${e.id}: ${license.holder}", "ecordings" in license.holder || "Hi-Fi TTS (NVIDIA" in license.holder)
+            }
+            if ("Hi-Fi TTS" in license.holder) assertTrue(e.id, license.name != "CC0 1.0")
+            // The exact version packed, model card included.
+            assertTrue(e.id, Regex("https://huggingface.co/(rhasspy/piper-voices|alifthi/persian-TTS)/tree/[0-9a-f]{40}.*").matches(license.url))
+        }
+        assertEquals("CC BY-SA 4.0", voices.single { it.id == "piper-si_LK-google-medium" }.manifest.license.name)
+    }
+
     @Test
     fun rejectsBadEntries() {
         fun mutated(change: (JSONObject) -> Unit): String {
@@ -279,4 +306,5 @@ private object CatalogJsonTestData {
     const val VOICES_2 = "https://github.com/cyber-cyper/qvoice/releases/download/voices-2/"
     const val VOICES_3 = "https://github.com/cyber-cyper/qvoice/releases/download/voices-3/"
     const val VOICES_5 = "https://github.com/cyber-cyper/qvoice/releases/download/voices-5/"
+    const val VOICES_6 = "https://github.com/cyber-cyper/qvoice/releases/download/voices-6/"
 }

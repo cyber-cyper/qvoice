@@ -27,7 +27,9 @@ VOICES = [
     ("ur", "Urdu (EveryVoice)", "Download", "everyvoice-ur"),
     ("sw", "Swahili (EveryVoice)", "Download", "everyvoice-sw"),
     ("af", "Afrikaans (Mimic 3)", "Download", "vits-mimic3-af_ZA-google-nwu_low"),
-    ("fa", "Persian (Basic)", "Add", None),  # added on the spot, no install job
+    ("es", "Spanish (Piper)", "Download", "piper-es_ES-sharvard-medium"),
+    ("fa", "Persian (Piper)", "Download", "piper-fa_IR-alifthi"),
+    ("sr", "Serbian (Basic)", "Add", None),  # added on the spot, no install job
 ]
 # (id, language, part of the voice name or None for the default, text, shortest and longest plausible seconds)
 SPEECH = [
@@ -39,6 +41,8 @@ SPEECH = [
     ("urdu", "ur-PK", None, "السلام علیکم، آپ کیسے ہیں؟ اس کتاب کی قیمت 500 روپے ہے۔", 3, 12),
     ("swahili", "sw-KE", None, "Habari! Nimefurahi kukutana nawe. Bei ni 1,500.", 2, 12),
     ("afrikaans", "af-ZA", None, "Goeie môre, hoe gaan dit vandag met jou?", 1, 8),
+    ("spanish", "es-MX", "piper-es_ES-sharvard", "Hola, encantado de conocerte. Son 25 euros.", 2, 9),
+    ("serbian", "sr", None, "Здраво! Драго ми је што смо се упознали.", 1, 9),
     ("persian", "fa", None, "سلام! از آشنایی با شما خوشحالم.", 1, 8),
 ]
 
@@ -232,7 +236,7 @@ def reader_spoke(voice):
 
 
 def check_language(out):
-    """On this English phone the reader reads Swahili with the Swahili voice, and offers a voice for Spanish (D-077)."""
+    """On this English phone the reader reads Swahili with the Swahili voice, and offers a voice for Turkish (D-077)."""
     share("Habari za asubuhi. Leo tutasoma hadithi fupi kuhusu mfalme na binti zake watatu. "
           "Mfalme aliishi katika nyumba kubwa karibu na mto. " * 3)
     reader_spoke("everyvoice-sw")
@@ -245,11 +249,11 @@ def check_language(out):
     find(lambda t: t.startswith("Voice for English"))
     reader_spoke("kitten-nano-en")
     tap(find("Close"))
-    # No Spanish voice here: it says so and opens the library at Spanish.
-    share("Buenos días a todos. Hoy vamos a leer un cuento muy bonito sobre un rey y sus tres hijas. " * 3)
-    said = find(lambda t: t.startswith("This looks like Spanish"))[0]
+    # No Turkish voice here: it says so and opens the library at Turkish.
+    share("Herkese günaydın. Bugün bir kral ve üç kızı hakkında çok güzel bir masal okuyacağız. " * 3)
+    said = find(lambda t: t.startswith("This looks like Turkish"))[0]
     reader_spoke("kitten-nano-en")
-    tap(find("Voices for Spanish"))
+    tap(find("Voices for Turkish"))
     find("Includes regional variants and multilingual packs.", scroll=True)
     return f"{detected}; {said}"
 

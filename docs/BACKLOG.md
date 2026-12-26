@@ -111,6 +111,15 @@ ChatGPT's per-slice backlog (25A–32B3A4W) is in commit `8027f6b`.
     (Thai and Amharic were weak in the sandbox round trip).
     **Slice 66 built (26 Dec 2026, for 1.3.0):** text in another writing goes to a
     voice that reads it, or to the library (D-076).
+    **L9, slice 68 built (26 Dec 2026, for 1.5.0; `voices-6` waits to be published):**
+    Piper voices with a clean licence chain: fast ones for 19 languages, natural ones for
+    Persian, Norwegian, Sinhala, Basque, Welsh and Tatar (D-078). **Next candidates,
+    in this order:** (1) a fast Arabic voice (`ar_JO-clartts`, CC BY 4.0, clean chain):
+    needs short vowels added to the text first, Piper uses libtashkeel; (2) Xhosa, Sesotho
+    and Setswana (clean chain): need Piper's rule tables (`phonemize_rules.py`, GPL-3.0)
+    in Kotlin; (3) Khmer ("Bopha", CC BY-SA 4.0, from LJ Speech): needs kh-phonemizer.
+    Watch Piper's list for Turkish, Danish, Indonesian, Croatian, Serbian and Thai. Checked and
+    unusable today: Thai and Khmer from Meta's MMS (non-commercial), Filipino (from lessac).
     **L8, slice 67 built (26 Dec 2026, for 1.4.0): the language of texts in Latin
     letters** (D-077): Android's language detection, a language choice in the reader's
     voice dialog, and a line when no installed voice speaks the text's language.

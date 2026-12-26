@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "version": 9,
+ "version": 10,
  "voices": [
   {
    "manifest": {
@@ -2874,6 +2874,1424 @@
    "installedSize": 52187381,
    "summary": "One female and two male Northern Ndebele voices. A small model, fast enough for any phone.",
    "speedHint": 2.2
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "piper-fa_IR-alifthi",
+    "family": "vits",
+    "name": "Persian (Piper)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "fa-IR"
+    ],
+    "quality": "normal",
+    "files": {
+     "model": "fa_IR-alifthi.onnx",
+     "tokens": "tokens.txt"
+    },
+    "espeakData": "shared",
+    "speakers": [
+     {
+      "sid": 2,
+      "key": "female",
+      "name": "Female",
+      "gender": "female"
+     },
+     {
+      "sid": 1,
+      "key": "female2",
+      "name": "Female 2",
+      "gender": "female"
+     }
+    ],
+    "defaultSpeaker": "female",
+    "license": {
+     "name": "CC BY 4.0",
+     "holder": "Ali Fathi (github.com/alifthi) · recordings: ManaTTS and GPTInformal (CC0), FLEURS (Google) · base: LibriTTS-R (Google) · voice: alifthi/persian-TTS, changed for QVoice",
+     "url": "https://huggingface.co/alifthi/persian-TTS/tree/6187d7638c4f22ec8b1ab79a07f7f369ffd94661"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-6/piper-fa_IR-alifthi.tar.bz2",
+    "sha256": "373f7bbab27b3694b88b5ca07a791144a316b17a78c2192e65136b2d4ea9e225",
+    "size": 72379958,
+    "format": "tar.bz2",
+    "root": "piper-fa_IR-alifthi"
+   },
+   "installedSize": 75727732,
+   "summary": "Two Persian female voices, clear and fast enough for any phone.",
+   "speedHint": 1.8
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "piper-no_NO-talesyntese-medium",
+    "family": "vits",
+    "name": "Norwegian (Piper)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "nb-NO"
+    ],
+    "quality": "normal",
+    "files": {
+     "model": "no_NO-talesyntese-medium.onnx",
+     "tokens": "tokens.txt"
+    },
+    "espeakData": "shared",
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "male",
+    "license": {
+     "name": "CC0 1.0",
+     "holder": "Recordings: National Library of Norway (Språkbanken) · voice: rhasspy/piper-voices, changed for QVoice",
+     "url": "https://huggingface.co/rhasspy/piper-voices/tree/6992629d6fdfcf57cbf19cae34e747a532a390f6/no/no_NO/talesyntese/medium"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-6/piper-no_NO-talesyntese-medium.tar.bz2",
+    "sha256": "f78cf87a7042132b3f97d699b87e57b4571431c2efaf01fad60ce3b15ae7470d",
+    "size": 59788946,
+    "format": "tar.bz2",
+    "root": "piper-no_NO-talesyntese-medium"
+   },
+   "installedSize": 63224162,
+   "summary": "A Norwegian male voice, clear and fast enough for any phone.",
+   "speedHint": 1.8
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "piper-si_LK-google-medium",
+    "family": "vits",
+    "name": "Sinhala (Piper)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "si-LK"
+    ],
+    "quality": "normal",
+    "files": {
+     "model": "si_LK-google-medium.onnx",
+     "tokens": "tokens.txt"
+    },
+    "espeakData": "shared",
+    "speakers": [
+     {
+      "sid": 8,
+      "key": "female",
+      "name": "Female",
+      "gender": "female"
+     },
+     {
+      "sid": 5,
+      "key": "female2",
+      "name": "Female 2",
+      "gender": "female"
+     }
+    ],
+    "defaultSpeaker": "female",
+    "license": {
+     "name": "CC BY-SA 4.0",
+     "holder": "Recordings: Google (OpenSLR 30), CC BY-SA 4.0 · fine-tuned from Hi-Fi TTS (NVIDIA, OpenSLR 109, CC BY 4.0) · voice: rhasspy/piper-voices, changed for QVoice",
+     "url": "https://huggingface.co/rhasspy/piper-voices/tree/6992629d6fdfcf57cbf19cae34e747a532a390f6/si/si_LK/google/medium"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-6/piper-si_LK-google-medium.tar.bz2",
+    "sha256": "13efc4c93b8eca835b202c6ac379d4be4a8468666e8a18d1f7a25a65a9311968",
+    "size": 72951245,
+    "format": "tar.bz2",
+    "root": "piper-si_LK-google-medium"
+   },
+   "installedSize": 76774786,
+   "summary": "Two Sinhala female voices, clear and fast enough for any phone.",
+   "speedHint": 1.8
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "piper-eu_ES-maider-medium",
+    "family": "vits",
+    "name": "Maider (Piper)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "eu-ES"
+    ],
+    "quality": "normal",
+    "files": {
+     "model": "eu_ES-maider-medium.onnx",
+     "tokens": "tokens.txt"
+    },
+    "espeakData": "shared",
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "maider",
+      "name": "Maider",
+      "gender": "female"
+     }
+    ],
+    "defaultSpeaker": "maider",
+    "license": {
+     "name": "CC BY 4.0",
+     "holder": "Recordings (synthetic): Itzune's Maider dataset, HiTZ/Aholab, CC BY 4.0 · fine-tuned from Hi-Fi TTS (NVIDIA, OpenSLR 109, CC BY 4.0) · voice: rhasspy/piper-voices, changed for QVoice",
+     "url": "https://huggingface.co/rhasspy/piper-voices/tree/6992629d6fdfcf57cbf19cae34e747a532a390f6/eu/eu_ES/maider/medium"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-6/piper-eu_ES-maider-medium.tar.bz2",
+    "sha256": "3e6910e1bb77c2b8acc6c5bb7fe13c91c509ae8e26c3cde45bd9cc3a3be84a30",
+    "size": 59815254,
+    "format": "tar.bz2",
+    "root": "piper-eu_ES-maider-medium"
+   },
+   "installedSize": 63224324,
+   "summary": "A Basque female voice, clear and fast enough for any phone.",
+   "speedHint": 1.8
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "piper-eu_ES-antton-medium",
+    "family": "vits",
+    "name": "Antton (Piper)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "eu-ES"
+    ],
+    "quality": "normal",
+    "files": {
+     "model": "eu_ES-antton-medium.onnx",
+     "tokens": "tokens.txt"
+    },
+    "espeakData": "shared",
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "antton",
+      "name": "Antton",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "antton",
+    "license": {
+     "name": "CC BY 4.0",
+     "holder": "Recordings (synthetic): Itzune's Antton dataset, HiTZ/Aholab · voice: rhasspy/piper-voices, changed for QVoice",
+     "url": "https://huggingface.co/rhasspy/piper-voices/tree/6992629d6fdfcf57cbf19cae34e747a532a390f6/eu/eu_ES/antton/medium"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-6/piper-eu_ES-antton-medium.tar.bz2",
+    "sha256": "9850667cdbc3d7da108fc22b4d7616f5054eea221b2d01f2fb86faf31ff1325e",
+    "size": 59766201,
+    "format": "tar.bz2",
+    "root": "piper-eu_ES-antton-medium"
+   },
+   "installedSize": 63224158,
+   "summary": "A Basque male voice, clear and fast enough for any phone.",
+   "speedHint": 1.8
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "piper-cy_GB-bu_tts-medium",
+    "family": "vits",
+    "name": "Welsh (Piper)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "cy-GB"
+    ],
+    "quality": "normal",
+    "files": {
+     "model": "cy_GB-bu_tts-medium.onnx",
+     "tokens": "tokens.txt"
+    },
+    "espeakData": "shared",
+    "speakers": [
+     {
+      "sid": 1,
+      "key": "female",
+      "name": "Female",
+      "gender": "female"
+     },
+     {
+      "sid": 2,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "female",
+    "license": {
+     "name": "CC BY 4.0",
+     "holder": "Recordings: Language Technologies Unit, Bangor University (techiaith/bu-tts-cy-en) · fine-tuned from Hi-Fi TTS (NVIDIA, OpenSLR 109, CC BY 4.0) · voice: rhasspy/piper-voices, changed for QVoice",
+     "url": "https://huggingface.co/rhasspy/piper-voices/tree/6992629d6fdfcf57cbf19cae34e747a532a390f6/cy/cy_GB/bu_tts/medium"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-6/piper-cy_GB-bu_tts-medium.tar.bz2",
+    "sha256": "83581db2499f9aed61accaa9533b9225d1a2db6f38d7ab23f4b05209ecc8e6a8",
+    "size": 73009950,
+    "format": "tar.bz2",
+    "root": "piper-cy_GB-bu_tts-medium"
+   },
+   "installedSize": 76766469,
+   "summary": "One female and one male Welsh voice, clear and fast enough for any phone.",
+   "speedHint": 1.8
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "piper-tt_RU-issai_female-medium",
+    "family": "vits",
+    "name": "Tatar (Piper)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "tt-RU"
+    ],
+    "quality": "normal",
+    "files": {
+     "model": "tt_RU-issai_female-medium.onnx",
+     "tokens": "tokens.txt"
+    },
+    "espeakData": "shared",
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "female",
+      "name": "Female",
+      "gender": "female"
+     }
+    ],
+    "defaultSpeaker": "female",
+    "license": {
+     "name": "CC BY 4.0",
+     "holder": "Recordings: ISSAI, Nazarbayev University (TatarTTS), CC BY 4.0 · fine-tuned from Hi-Fi TTS (NVIDIA, OpenSLR 109, CC BY 4.0) · voice: rhasspy/piper-voices, changed for QVoice",
+     "url": "https://huggingface.co/rhasspy/piper-voices/tree/6992629d6fdfcf57cbf19cae34e747a532a390f6/tt/tt_RU/issai_female/medium"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-6/piper-tt_RU-issai_female-medium.tar.bz2",
+    "sha256": "ccbfd62753a7dbc9b4aab9add651dd2f6802a96b81b7f7ed7a50457cfa375e6e",
+    "size": 59821205,
+    "format": "tar.bz2",
+    "root": "piper-tt_RU-issai_female-medium"
+   },
+   "installedSize": 63224426,
+   "summary": "A Tatar female voice, clear and fast enough for any phone.",
+   "speedHint": 1.8
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "piper-es_ES-sharvard-medium",
+    "family": "vits",
+    "name": "Spanish (Piper)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "es-ES"
+    ],
+    "quality": "normal",
+    "files": {
+     "model": "es_ES-sharvard-medium.onnx",
+     "tokens": "tokens.txt"
+    },
+    "espeakData": "shared",
+    "speakers": [
+     {
+      "sid": 1,
+      "key": "female",
+      "name": "Female",
+      "gender": "female"
+     },
+     {
+      "sid": 0,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "female",
+    "license": {
+     "name": "CC BY 3.0",
+     "holder": "Recordings: Sharvard Corpus (Aubanel, García Lecumberri, Cooke), CC BY 3.0 · fine-tuned from Hi-Fi TTS (NVIDIA, OpenSLR 109, CC BY 4.0) · voice: rhasspy/piper-voices, changed for QVoice",
+     "url": "https://huggingface.co/rhasspy/piper-voices/tree/6992629d6fdfcf57cbf19cae34e747a532a390f6/es/es_ES/sharvard/medium"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-6/piper-es_ES-sharvard-medium.tar.bz2",
+    "sha256": "15179a8e74a03e0695e7f7c6edd7a52ae85a8d5a467a3900f7b16f52aedcddf6",
+    "size": 73128467,
+    "format": "tar.bz2",
+    "root": "piper-es_ES-sharvard-medium"
+   },
+   "installedSize": 76756622,
+   "summary": "One female and one male Spanish voice, clear and fast enough for any phone.",
+   "speedHint": 1.8
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "piper-fr_FR-siwis-medium",
+    "family": "vits",
+    "name": "Siwis (Piper)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "fr-FR"
+    ],
+    "quality": "normal",
+    "files": {
+     "model": "fr_FR-siwis-medium.onnx",
+     "tokens": "tokens.txt"
+    },
+    "espeakData": "shared",
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "siwis",
+      "name": "Siwis",
+      "gender": "female"
+     }
+    ],
+    "defaultSpeaker": "siwis",
+    "license": {
+     "name": "CC BY 4.0",
+     "holder": "Recordings: SIWIS French Speech Synthesis Database (Honnet, Lazaridis, Garner, Yamagishi), CC BY 4.0 · fine-tuned from Hi-Fi TTS (NVIDIA, OpenSLR 109, CC BY 4.0) · voice: rhasspy/piper-voices, changed for QVoice",
+     "url": "https://huggingface.co/rhasspy/piper-voices/tree/6992629d6fdfcf57cbf19cae34e747a532a390f6/fr/fr_FR/siwis/medium"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-6/piper-fr_FR-siwis-medium.tar.bz2",
+    "sha256": "271fbe55352f5cc3f9a6ed32399429affd796c91a5231f3e0cff402d97145fec",
+    "size": 59827901,
+    "format": "tar.bz2",
+    "root": "piper-fr_FR-siwis-medium"
+   },
+   "installedSize": 63224333,
+   "summary": "A French female voice, clear and fast enough for any phone.",
+   "speedHint": 1.8
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "piper-fr_FR-gilles-medium",
+    "family": "vits",
+    "name": "Gilles (Piper)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "fr-FR"
+    ],
+    "quality": "normal",
+    "files": {
+     "model": "fr_FR-gilles-medium.onnx",
+     "tokens": "tokens.txt"
+    },
+    "espeakData": "shared",
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "gilles",
+      "name": "Gilles",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "gilles",
+    "license": {
+     "name": "CC0 1.0",
+     "holder": "Recordings: LibriVox, chosen by Kyubyong Park · voice: rhasspy/piper-voices, changed for QVoice",
+     "url": "https://huggingface.co/rhasspy/piper-voices/tree/6992629d6fdfcf57cbf19cae34e747a532a390f6/fr/fr_FR/gilles/medium"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-6/piper-fr_FR-gilles-medium.tar.bz2",
+    "sha256": "7351259f4c2c06ee6319d4fe20ae066d39a43a2ea1cf83de17cd388b49056fef",
+    "size": 59803719,
+    "format": "tar.bz2",
+    "root": "piper-fr_FR-gilles-medium"
+   },
+   "installedSize": 63224291,
+   "summary": "A French male voice, clear and fast enough for any phone.",
+   "speedHint": 1.8
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "piper-de_DE-kerstin-medium",
+    "family": "vits",
+    "name": "Kerstin (Piper)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "de-DE"
+    ],
+    "quality": "normal",
+    "files": {
+     "model": "de_DE-kerstin-medium.onnx",
+     "tokens": "tokens.txt"
+    },
+    "espeakData": "shared",
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "kerstin",
+      "name": "Kerstin",
+      "gender": "female"
+     }
+    ],
+    "defaultSpeaker": "kerstin",
+    "license": {
+     "name": "CC BY 4.0",
+     "holder": "fine-tuned from Hi-Fi TTS (NVIDIA, OpenSLR 109, CC BY 4.0) · voice: rhasspy/piper-voices, changed for QVoice",
+     "url": "https://huggingface.co/rhasspy/piper-voices/tree/6992629d6fdfcf57cbf19cae34e747a532a390f6/de/de_DE/kerstin/medium"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-6/piper-de_DE-kerstin-medium.tar.bz2",
+    "sha256": "5c47074ab6d00e2ecc55cf56d35ca5fd88571e75779dfb83aca7a74feacbec23",
+    "size": 59810832,
+    "format": "tar.bz2",
+    "root": "piper-de_DE-kerstin-medium"
+   },
+   "installedSize": 63224217,
+   "summary": "A German female voice, clear and fast enough for any phone.",
+   "speedHint": 1.8
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "piper-de_DE-thorsten-medium",
+    "family": "vits",
+    "name": "Thorsten (Piper)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "de-DE"
+    ],
+    "quality": "normal",
+    "files": {
+     "model": "de_DE-thorsten-medium.onnx",
+     "tokens": "tokens.txt"
+    },
+    "espeakData": "shared",
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "thorsten",
+      "name": "Thorsten",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "thorsten",
+    "license": {
+     "name": "CC0 1.0",
+     "holder": "Recordings: Thorsten Müller (Thorsten-Voice) · voice: rhasspy/piper-voices, changed for QVoice",
+     "url": "https://huggingface.co/rhasspy/piper-voices/tree/6992629d6fdfcf57cbf19cae34e747a532a390f6/de/de_DE/thorsten/medium"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-6/piper-de_DE-thorsten-medium.tar.bz2",
+    "sha256": "ce030f6636cd0b58d12006f92796713891476cd4c449947ef4f1ae0f26dc132e",
+    "size": 59787224,
+    "format": "tar.bz2",
+    "root": "piper-de_DE-thorsten-medium"
+   },
+   "installedSize": 63224127,
+   "summary": "A German male voice, clear and fast enough for any phone.",
+   "speedHint": 1.8
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "piper-it_IT-serena-medium",
+    "family": "vits",
+    "name": "Serena (Piper)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "it-IT"
+    ],
+    "quality": "normal",
+    "files": {
+     "model": "it_IT-serena-medium.onnx",
+     "tokens": "tokens.txt"
+    },
+    "espeakData": "shared",
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "serena",
+      "name": "Serena",
+      "gender": "female"
+     }
+    ],
+    "defaultSpeaker": "serena",
+    "license": {
+     "name": "CC BY 4.0",
+     "holder": "Recordings (synthetic): committa/serena-synthetic-it-27h · voice: rhasspy/piper-voices, changed for QVoice",
+     "url": "https://huggingface.co/rhasspy/piper-voices/tree/6992629d6fdfcf57cbf19cae34e747a532a390f6/it/it_IT/serena/medium"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-6/piper-it_IT-serena-medium.tar.bz2",
+    "sha256": "4193ddb89332eb367587f2d4bc36f572e054aaf2d3f4360d5c25d72211208ddf",
+    "size": 60002440,
+    "format": "tar.bz2",
+    "root": "piper-it_IT-serena-medium"
+   },
+   "installedSize": 63518036,
+   "summary": "An Italian female voice, clear and fast enough for any phone.",
+   "speedHint": 1.8
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "piper-pt_BR-cadu-medium",
+    "family": "vits",
+    "name": "Cadu (Piper)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "pt-BR"
+    ],
+    "quality": "normal",
+    "files": {
+     "model": "pt_BR-cadu-medium.onnx",
+     "tokens": "tokens.txt"
+    },
+    "espeakData": "shared",
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "cadu",
+      "name": "Cadu",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "cadu",
+    "license": {
+     "name": "CC0 1.0",
+     "holder": "voice: rhasspy/piper-voices, changed for QVoice",
+     "url": "https://huggingface.co/rhasspy/piper-voices/tree/6992629d6fdfcf57cbf19cae34e747a532a390f6/pt/pt_BR/cadu/medium"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-6/piper-pt_BR-cadu-medium.tar.bz2",
+    "sha256": "c8603d33d651e3d9bbcf83c6a5dfc219e32e2c8d8dfb972ba6ee2e7edc44a9f4",
+    "size": 59758530,
+    "format": "tar.bz2",
+    "root": "piper-pt_BR-cadu-medium"
+   },
+   "installedSize": 63224119,
+   "summary": "A Brazilian Portuguese male voice, clear and fast enough for any phone.",
+   "speedHint": 1.8
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "piper-ru_RU-natasha-medium",
+    "family": "vits",
+    "name": "Natasha (Piper)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "ru-RU"
+    ],
+    "quality": "normal",
+    "files": {
+     "model": "ru_RU-natasha-medium.onnx",
+     "tokens": "tokens.txt"
+    },
+    "espeakData": "shared",
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "natasha",
+      "name": "Natasha",
+      "gender": "female"
+     }
+    ],
+    "defaultSpeaker": "natasha",
+    "license": {
+     "name": "CC BY 4.0",
+     "holder": "Recordings: SOVA TTS, Natasha, CC BY 4.0 · fine-tuned from Hi-Fi TTS (NVIDIA, OpenSLR 109, CC BY 4.0) · voice: rhasspy/piper-voices, changed for QVoice",
+     "url": "https://huggingface.co/rhasspy/piper-voices/tree/6992629d6fdfcf57cbf19cae34e747a532a390f6/ru/ru_RU/natasha/medium"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-6/piper-ru_RU-natasha-medium.tar.bz2",
+    "sha256": "90142d8ca8941fcb0f066f1593e476bb1a3c2fc0b605ce6349afb1ad50bf0cfc",
+    "size": 59826542,
+    "format": "tar.bz2",
+    "root": "piper-ru_RU-natasha-medium"
+   },
+   "installedSize": 63224330,
+   "summary": "A Russian female voice, clear and fast enough for any phone.",
+   "speedHint": 1.8
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "piper-ru_RU-dmitri-medium",
+    "family": "vits",
+    "name": "Dmitri (Piper)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "ru-RU"
+    ],
+    "quality": "normal",
+    "files": {
+     "model": "ru_RU-dmitri-medium.onnx",
+     "tokens": "tokens.txt"
+    },
+    "espeakData": "shared",
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "dmitri",
+      "name": "Dmitri",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "dmitri",
+    "license": {
+     "name": "CC BY 4.0",
+     "holder": "fine-tuned from Hi-Fi TTS (NVIDIA, OpenSLR 109, CC BY 4.0) · voice: rhasspy/piper-voices, changed for QVoice",
+     "url": "https://huggingface.co/rhasspy/piper-voices/tree/6992629d6fdfcf57cbf19cae34e747a532a390f6/ru/ru_RU/dmitri/medium"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-6/piper-ru_RU-dmitri-medium.tar.bz2",
+    "sha256": "3bb7d5a864e03d7d953d08e3321dcc0caab298aa6cdcb075e1be4190c392de39",
+    "size": 59808566,
+    "format": "tar.bz2",
+    "root": "piper-ru_RU-dmitri-medium"
+   },
+   "installedSize": 63224282,
+   "summary": "A Russian male voice, clear and fast enough for any phone.",
+   "speedHint": 1.8
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "piper-uk_UA-lada-medium",
+    "family": "vits",
+    "name": "Lada (Piper)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "uk-UA"
+    ],
+    "quality": "normal",
+    "files": {
+     "model": "uk_UA-lada-medium.onnx",
+     "tokens": "tokens.txt"
+    },
+    "espeakData": "shared",
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "lada",
+      "name": "Lada",
+      "gender": "female"
+     }
+    ],
+    "defaultSpeaker": "lada",
+    "license": {
+     "name": "Apache-2.0",
+     "holder": "Recordings: OpenTTS Lada (speech-uk), Apache-2.0 · fine-tuned from Hi-Fi TTS (NVIDIA, OpenSLR 109, CC BY 4.0) · voice: rhasspy/piper-voices, changed for QVoice",
+     "url": "https://huggingface.co/rhasspy/piper-voices/tree/6992629d6fdfcf57cbf19cae34e747a532a390f6/uk/uk_UA/lada/medium"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-6/piper-uk_UA-lada-medium.tar.bz2",
+    "sha256": "edae0f6f2106681d7366926df14e97bcef6328f05fd7c77b9ad08bde0f5e73bf",
+    "size": 59820874,
+    "format": "tar.bz2",
+    "root": "piper-uk_UA-lada-medium"
+   },
+   "installedSize": 63224490,
+   "summary": "A Ukrainian female voice, clear and fast enough for any phone.",
+   "speedHint": 1.8
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "piper-pl_PL-gosia-medium",
+    "family": "vits",
+    "name": "Gosia (Piper)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "pl-PL"
+    ],
+    "quality": "normal",
+    "files": {
+     "model": "pl_PL-gosia-medium.onnx",
+     "tokens": "tokens.txt"
+    },
+    "espeakData": "shared",
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "gosia",
+      "name": "Gosia",
+      "gender": "female"
+     }
+    ],
+    "defaultSpeaker": "gosia",
+    "license": {
+     "name": "CC BY 4.0",
+     "holder": "fine-tuned from Hi-Fi TTS (NVIDIA, OpenSLR 109, CC BY 4.0) · voice: rhasspy/piper-voices, changed for QVoice",
+     "url": "https://huggingface.co/rhasspy/piper-voices/tree/6992629d6fdfcf57cbf19cae34e747a532a390f6/pl/pl_PL/gosia/medium"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-6/piper-pl_PL-gosia-medium.tar.bz2",
+    "sha256": "d4d389b00665a36f0586f748f59f80d7e6b7d0bb79502f92f388f754790009f0",
+    "size": 59812649,
+    "format": "tar.bz2",
+    "root": "piper-pl_PL-gosia-medium"
+   },
+   "installedSize": 63224277,
+   "summary": "A Polish female voice, clear and fast enough for any phone.",
+   "speedHint": 1.8
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "piper-pl_PL-darkman-medium",
+    "family": "vits",
+    "name": "Darkman (Piper)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "pl-PL"
+    ],
+    "quality": "normal",
+    "files": {
+     "model": "pl_PL-darkman-medium.onnx",
+     "tokens": "tokens.txt"
+    },
+    "espeakData": "shared",
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "darkman",
+      "name": "Darkman",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "darkman",
+    "license": {
+     "name": "CC0 1.0",
+     "holder": "voice: rhasspy/piper-voices, changed for QVoice",
+     "url": "https://huggingface.co/rhasspy/piper-voices/tree/6992629d6fdfcf57cbf19cae34e747a532a390f6/pl/pl_PL/darkman/medium"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-6/piper-pl_PL-darkman-medium.tar.bz2",
+    "sha256": "c9cc6ddc1bf1319473628ec5fc8c4139c81ba50349c744128f8af8ebb7e59555",
+    "size": 59756102,
+    "format": "tar.bz2",
+    "root": "piper-pl_PL-darkman-medium"
+   },
+   "installedSize": 63224117,
+   "summary": "A Polish male voice, clear and fast enough for any phone.",
+   "speedHint": 1.8
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "piper-nl_BE-nathalie-medium",
+    "family": "vits",
+    "name": "Nathalie (Piper)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "nl-BE"
+    ],
+    "quality": "normal",
+    "files": {
+     "model": "nl_BE-nathalie-medium.onnx",
+     "tokens": "tokens.txt"
+    },
+    "espeakData": "shared",
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "nathalie",
+      "name": "Nathalie",
+      "gender": "female"
+     }
+    ],
+    "defaultSpeaker": "nathalie",
+    "license": {
+     "name": "CC BY 4.0",
+     "holder": "fine-tuned from Hi-Fi TTS (NVIDIA, OpenSLR 109, CC BY 4.0) · voice: rhasspy/piper-voices, changed for QVoice",
+     "url": "https://huggingface.co/rhasspy/piper-voices/tree/6992629d6fdfcf57cbf19cae34e747a532a390f6/nl/nl_BE/nathalie/medium"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-6/piper-nl_BE-nathalie-medium.tar.bz2",
+    "sha256": "2041da3a1bb3d0ba18521dbd9ecfec49319e18c12646bf5d0614ad28b84a1fcd",
+    "size": 59811466,
+    "format": "tar.bz2",
+    "root": "piper-nl_BE-nathalie-medium"
+   },
+   "installedSize": 63224285,
+   "summary": "A Flemish female voice, clear and fast enough for any phone.",
+   "speedHint": 1.8
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "piper-nl_NL-pim-medium",
+    "family": "vits",
+    "name": "Pim (Piper)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "nl-NL"
+    ],
+    "quality": "normal",
+    "files": {
+     "model": "nl_NL-pim-medium.onnx",
+     "tokens": "tokens.txt"
+    },
+    "espeakData": "shared",
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "pim",
+      "name": "Pim",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "pim",
+    "license": {
+     "name": "CC0 1.0",
+     "holder": "voice: rhasspy/piper-voices, changed for QVoice",
+     "url": "https://huggingface.co/rhasspy/piper-voices/tree/6992629d6fdfcf57cbf19cae34e747a532a390f6/nl/nl_NL/pim/medium"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-6/piper-nl_NL-pim-medium.tar.bz2",
+    "sha256": "41f7c2de61c8a39d4f49e6b3df7ded7ee95459b06c5025b9a756a8d7dabac29f",
+    "size": 59761511,
+    "format": "tar.bz2",
+    "root": "piper-nl_NL-pim-medium"
+   },
+   "installedSize": 63224109,
+   "summary": "A Dutch male voice, clear and fast enough for any phone.",
+   "speedHint": 1.8
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "piper-cs_CZ-jirka-medium",
+    "family": "vits",
+    "name": "Jirka (Piper)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "cs-CZ"
+    ],
+    "quality": "normal",
+    "files": {
+     "model": "cs_CZ-jirka-medium.onnx",
+     "tokens": "tokens.txt"
+    },
+    "espeakData": "shared",
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "jirka",
+      "name": "Jirka",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "jirka",
+    "license": {
+     "name": "CC BY 4.0",
+     "holder": "fine-tuned from Hi-Fi TTS (NVIDIA, OpenSLR 109, CC BY 4.0) · voice: rhasspy/piper-voices, changed for QVoice",
+     "url": "https://huggingface.co/rhasspy/piper-voices/tree/6992629d6fdfcf57cbf19cae34e747a532a390f6/cs/cs_CZ/jirka/medium"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-6/piper-cs_CZ-jirka-medium.tar.bz2",
+    "sha256": "58cf0b69bec672ff582d898244b4ef803fbbaba7e56661695b64578090e5bb39",
+    "size": 59812039,
+    "format": "tar.bz2",
+    "root": "piper-cs_CZ-jirka-medium"
+   },
+   "installedSize": 63224283,
+   "summary": "A Czech male voice, clear and fast enough for any phone.",
+   "speedHint": 1.8
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "piper-sk_SK-lili-medium",
+    "family": "vits",
+    "name": "Lili (Piper)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "sk-SK"
+    ],
+    "quality": "normal",
+    "files": {
+     "model": "sk_SK-lili-medium.onnx",
+     "tokens": "tokens.txt"
+    },
+    "espeakData": "shared",
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "lili",
+      "name": "Lili",
+      "gender": "female"
+     }
+    ],
+    "defaultSpeaker": "lili",
+    "license": {
+     "name": "CC BY 4.0",
+     "holder": "fine-tuned from Hi-Fi TTS (NVIDIA, OpenSLR 109, CC BY 4.0) · voice: rhasspy/piper-voices, changed for QVoice",
+     "url": "https://huggingface.co/rhasspy/piper-voices/tree/6992629d6fdfcf57cbf19cae34e747a532a390f6/sk/sk_SK/lili/medium"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-6/piper-sk_SK-lili-medium.tar.bz2",
+    "sha256": "3f18232dfc32a7faa11c85e7b76b4eb0822624a6ed4881dbfb7071e6e8ac446b",
+    "size": 59805826,
+    "format": "tar.bz2",
+    "root": "piper-sk_SK-lili-medium"
+   },
+   "installedSize": 63224276,
+   "summary": "A Slovak female voice, clear and fast enough for any phone.",
+   "speedHint": 1.8
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "piper-hu_HU-anna-medium",
+    "family": "vits",
+    "name": "Anna (Piper)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "hu-HU"
+    ],
+    "quality": "normal",
+    "files": {
+     "model": "hu_HU-anna-medium.onnx",
+     "tokens": "tokens.txt"
+    },
+    "espeakData": "shared",
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "anna",
+      "name": "Anna",
+      "gender": "female"
+     }
+    ],
+    "defaultSpeaker": "anna",
+    "license": {
+     "name": "CC BY 4.0",
+     "holder": "fine-tuned from Hi-Fi TTS (NVIDIA, OpenSLR 109, CC BY 4.0) · voice: rhasspy/piper-voices, changed for QVoice",
+     "url": "https://huggingface.co/rhasspy/piper-voices/tree/6992629d6fdfcf57cbf19cae34e747a532a390f6/hu/hu_HU/anna/medium"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-6/piper-hu_HU-anna-medium.tar.bz2",
+    "sha256": "d10b5dee6947ec4ba0cdb54f434d5e01b497dab03d7659b3a230c5bf9aae2ee2",
+    "size": 59810910,
+    "format": "tar.bz2",
+    "root": "piper-hu_HU-anna-medium"
+   },
+   "installedSize": 63224281,
+   "summary": "A Hungarian female voice, clear and fast enough for any phone.",
+   "speedHint": 1.8
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "piper-hu_HU-imre-medium",
+    "family": "vits",
+    "name": "Imre (Piper)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "hu-HU"
+    ],
+    "quality": "normal",
+    "files": {
+     "model": "hu_HU-imre-medium.onnx",
+     "tokens": "tokens.txt"
+    },
+    "espeakData": "shared",
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "imre",
+      "name": "Imre",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "imre",
+    "license": {
+     "name": "CC0 1.0",
+     "holder": "voice: rhasspy/piper-voices, changed for QVoice",
+     "url": "https://huggingface.co/rhasspy/piper-voices/tree/6992629d6fdfcf57cbf19cae34e747a532a390f6/hu/hu_HU/imre/medium"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-6/piper-hu_HU-imre-medium.tar.bz2",
+    "sha256": "bf0ebfb6d5e469f7f4d179b0e85131d4bae299b4aea4b35b47481f1dea91a121",
+    "size": 59755575,
+    "format": "tar.bz2",
+    "root": "piper-hu_HU-imre-medium"
+   },
+   "installedSize": 63224115,
+   "summary": "A Hungarian male voice, clear and fast enough for any phone.",
+   "speedHint": 1.8
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "piper-ro_RO-mihai-medium",
+    "family": "vits",
+    "name": "Mihai (Piper)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "ro-RO"
+    ],
+    "quality": "normal",
+    "files": {
+     "model": "ro_RO-mihai-medium.onnx",
+     "tokens": "tokens.txt"
+    },
+    "espeakData": "shared",
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "mihai",
+      "name": "Mihai",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "mihai",
+    "license": {
+     "name": "CC0 1.0",
+     "holder": "voice: rhasspy/piper-voices, changed for QVoice",
+     "url": "https://huggingface.co/rhasspy/piper-voices/tree/6992629d6fdfcf57cbf19cae34e747a532a390f6/ro/ro_RO/mihai/medium"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-6/piper-ro_RO-mihai-medium.tar.bz2",
+    "sha256": "0d7ffb20248a164f57e9d4007c27f331067db778632bba0c8bc94124328cb769",
+    "size": 59758197,
+    "format": "tar.bz2",
+    "root": "piper-ro_RO-mihai-medium"
+   },
+   "installedSize": 63224116,
+   "summary": "A Romanian male voice, clear and fast enough for any phone.",
+   "speedHint": 1.8
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "piper-bg_BG-dimitar-medium",
+    "family": "vits",
+    "name": "Dimitar (Piper)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "bg-BG"
+    ],
+    "quality": "normal",
+    "files": {
+     "model": "bg_BG-dimitar-medium.onnx",
+     "tokens": "tokens.txt"
+    },
+    "espeakData": "shared",
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "dimitar",
+      "name": "Dimitar",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "dimitar",
+    "license": {
+     "name": "CC0 1.0",
+     "holder": "voice: rhasspy/piper-voices, changed for QVoice",
+     "url": "https://huggingface.co/rhasspy/piper-voices/tree/6992629d6fdfcf57cbf19cae34e747a532a390f6/bg/bg_BG/dimitar/medium"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-6/piper-bg_BG-dimitar-medium.tar.bz2",
+    "sha256": "c5803dd8e4bff474e27261f0708169816e3ea587a2b580c7af8d2eea052b4761",
+    "size": 59760453,
+    "format": "tar.bz2",
+    "root": "piper-bg_BG-dimitar-medium"
+   },
+   "installedSize": 63224126,
+   "summary": "A Bulgarian male voice, clear and fast enough for any phone.",
+   "speedHint": 1.8
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "piper-el_GR-rapunzelina-medium",
+    "family": "vits",
+    "name": "Rapunzelina (Piper)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "el-GR"
+    ],
+    "quality": "normal",
+    "files": {
+     "model": "el_GR-rapunzelina-medium.onnx",
+     "tokens": "tokens.txt"
+    },
+    "espeakData": "shared",
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "rapunzelina",
+      "name": "Rapunzelina",
+      "gender": "female"
+     }
+    ],
+    "defaultSpeaker": "rapunzelina",
+    "license": {
+     "name": "CC BY 4.0",
+     "holder": "Recordings: LibriVox, chosen by Kyubyong Park, CC0 · fine-tuned from Hi-Fi TTS (NVIDIA, OpenSLR 109, CC BY 4.0) · voice: rhasspy/piper-voices, changed for QVoice",
+     "url": "https://huggingface.co/rhasspy/piper-voices/tree/6992629d6fdfcf57cbf19cae34e747a532a390f6/el/el_GR/rapunzelina/medium"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-6/piper-el_GR-rapunzelina-medium.tar.bz2",
+    "sha256": "89c1f7e7c7300e64d14d342226d29c99cc0bb698996ccd2564803ead7c590217",
+    "size": 59810176,
+    "format": "tar.bz2",
+    "root": "piper-el_GR-rapunzelina-medium"
+   },
+   "installedSize": 63224326,
+   "summary": "A Greek female voice, clear and fast enough for any phone.",
+   "speedHint": 1.8
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "piper-fi_FI-harri-medium",
+    "family": "vits",
+    "name": "Harri (Piper)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "fi-FI"
+    ],
+    "quality": "normal",
+    "files": {
+     "model": "fi_FI-harri-medium.onnx",
+     "tokens": "tokens.txt"
+    },
+    "espeakData": "shared",
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "harri",
+      "name": "Harri",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "harri",
+    "license": {
+     "name": "CC0 1.0",
+     "holder": "Recordings: LibriVox, chosen by Kyubyong Park · voice: rhasspy/piper-voices, changed for QVoice",
+     "url": "https://huggingface.co/rhasspy/piper-voices/tree/6992629d6fdfcf57cbf19cae34e747a532a390f6/fi/fi_FI/harri/medium"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-6/piper-fi_FI-harri-medium.tar.bz2",
+    "sha256": "c3314c4520745bc99ba27aaea3da05541968011afb89e4c9f70fff56134e84d9",
+    "size": 59794970,
+    "format": "tar.bz2",
+    "root": "piper-fi_FI-harri-medium"
+   },
+   "installedSize": 63224141,
+   "summary": "A Finnish male voice, clear and fast enough for any phone.",
+   "speedHint": 1.8
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "piper-et_EE-news-medium",
+    "family": "vits",
+    "name": "Estonian (Piper)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "et-EE"
+    ],
+    "quality": "normal",
+    "files": {
+     "model": "et_EE-news-medium.onnx",
+     "tokens": "tokens.txt"
+    },
+    "espeakData": "shared",
+    "speakers": [
+     {
+      "sid": 3,
+      "key": "vesta",
+      "name": "Vesta",
+      "gender": "female"
+     },
+     {
+      "sid": 0,
+      "key": "albert",
+      "name": "Albert",
+      "gender": "male"
+     },
+     {
+      "sid": 2,
+      "key": "mari",
+      "name": "Mari",
+      "gender": "female"
+     },
+     {
+      "sid": 1,
+      "key": "kalev",
+      "name": "Kalev",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "vesta",
+    "license": {
+     "name": "CC BY 4.0",
+     "holder": "Recordings: Speech Corpus of Estonian News Sentences, University of Tartu, CC BY · fine-tuned from Hi-Fi TTS (NVIDIA, OpenSLR 109, CC BY 4.0) · voice: rhasspy/piper-voices, changed for QVoice",
+     "url": "https://huggingface.co/rhasspy/piper-voices/tree/6992629d6fdfcf57cbf19cae34e747a532a390f6/et/et_EE/news/medium"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-6/piper-et_EE-news-medium.tar.bz2",
+    "sha256": "67d8214ab0e9e4728f5dfd5765499c97eec8bd43646e9602a451ec8e34f88b42",
+    "size": 73075736,
+    "format": "tar.bz2",
+    "root": "piper-et_EE-news-medium"
+   },
+   "installedSize": 76760480,
+   "summary": "Two female and two male Estonian voices, clear and fast enough for any phone.",
+   "speedHint": 1.8
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "piper-sv_SE-nst-medium",
+    "family": "vits",
+    "name": "Swedish (Piper)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "sv-SE"
+    ],
+    "quality": "normal",
+    "files": {
+     "model": "sv_SE-nst-medium.onnx",
+     "tokens": "tokens.txt"
+    },
+    "espeakData": "shared",
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "male",
+      "name": "Male",
+      "gender": "male"
+     }
+    ],
+    "defaultSpeaker": "male",
+    "license": {
+     "name": "CC0 1.0",
+     "holder": "Recordings: NST, National Library of Norway (Språkbanken) · voice: rhasspy/piper-voices, changed for QVoice",
+     "url": "https://huggingface.co/rhasspy/piper-voices/tree/6992629d6fdfcf57cbf19cae34e747a532a390f6/sv/sv_SE/nst/medium"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-6/piper-sv_SE-nst-medium.tar.bz2",
+    "sha256": "9758f647f0ad5dcd8452f09441aecefd64dc964c7262fdc29f6c9dd1e485cec1",
+    "size": 59852043,
+    "format": "tar.bz2",
+    "root": "piper-sv_SE-nst-medium"
+   },
+   "installedSize": 63106334,
+   "summary": "A Swedish male voice, clear and fast enough for any phone.",
+   "speedHint": 1.8
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "piper-vi_VN-vais1000-medium",
+    "family": "vits",
+    "name": "Vietnamese (Piper)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "vi-VN"
+    ],
+    "quality": "normal",
+    "files": {
+     "model": "vi_VN-vais1000-medium.onnx",
+     "tokens": "tokens.txt"
+    },
+    "espeakData": "shared",
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "female",
+      "name": "Female",
+      "gender": "female"
+     }
+    ],
+    "defaultSpeaker": "female",
+    "license": {
+     "name": "CC BY 4.0",
+     "holder": "Recordings: VAIS-1000 (IEEE DataPort), CC BY 4.0 · fine-tuned from Hi-Fi TTS (NVIDIA, OpenSLR 109, CC BY 4.0) · voice: rhasspy/piper-voices, changed for QVoice",
+     "url": "https://huggingface.co/rhasspy/piper-voices/tree/6992629d6fdfcf57cbf19cae34e747a532a390f6/vi/vi_VN/vais1000/medium"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-6/piper-vi_VN-vais1000-medium.tar.bz2",
+    "sha256": "7ededfde53c8a502b1163ad834092c1281bc6e502a8e64e1de63261f33601b3f",
+    "size": 59814361,
+    "format": "tar.bz2",
+    "root": "piper-vi_VN-vais1000-medium"
+   },
+   "installedSize": 63224379,
+   "summary": "A Vietnamese female voice, clear and fast enough for any phone.",
+   "speedHint": 1.8
   }
  ]
 }

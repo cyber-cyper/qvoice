@@ -32,7 +32,8 @@ https://play.google.com/store/apps/details?id=com.riniso.qvoice
 | `indic-tiny-<language>` (1.2.0): ta, hi, bn, mr, te, gu, kn, or, ml, pa, as, and `en` for Indian English | one each, region IN | 2 each: `#female`, `#male` | about 1.6× real time expected; first sound only after a whole sentence or clause | ~86 MB each |
 | `everyvoice-<language>` (1.3.0): ur, sw, ha, yo, ig, om, ne, ln, sn, ny, hne, tw, ht, lg, ckb, hil, ki, ee, luo, nd | one each | 1 to 4, `#male`, `#female`, … | faster than Piper medium expected; first sound after a whole sentence or clause | ~47 MB each |
 | `vits-mimic3-af_ZA-google-nwu_low` (1.3.0) | af-ZA | 3 | fast | ~80 MB |
-| `espeak-basic-<language>` (1.2.0) | some 70 languages no other QVoice voice speaks | 1, robotic | instant | nothing to download, but the user adds each one |
+| `piper-<voice>` (1.5.0), e.g. `piper-es_ES-sharvard-medium`: es, fr, de, it, pt-BR, ru, uk, pl, nl, nl-BE, cs, sk, hu, ro, bg, el, fi, et, sv, vi, nb, fa, si, eu, cy, tt | one each | 1 to 4 | fast (~2.8× on a Galaxy M31 expected) | ~60 MB each |
+| `espeak-basic-<language>` (1.2.0) | some 50 languages no other QVoice voice speaks | 1, robotic | instant | nothing to download, but the user adds each one |
 
 Only the built-in voice is there for sure. All others are optional
 downloads, made by the user in QVoice. Before 1.2.0 there is **no Tamil,

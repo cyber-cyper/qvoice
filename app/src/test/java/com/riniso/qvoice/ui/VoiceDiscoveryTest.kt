@@ -14,7 +14,7 @@ class VoiceDiscoveryTest {
                        status: VoiceDiscovery.Status = VoiceDiscovery.Status.ALL, fast: Boolean = false,
                        sort: VoiceDiscovery.Sort = VoiceDiscovery.Sort.DEFAULT,
                        entries: List<VoiceDiscovery.Entry> = all) =
-        VoiceDiscovery.select(entries, query, language, status, fast, sort, Locale.ENGLISH, 1.5f).map { it.id }
+        VoiceDiscovery.select(entries, query, language, status, fast, sort, Locale.ENGLISH, 1.5f, 1.1f).map { it.id }
     /** Basic voices (D-070, slice 48) stay out of the unfiltered list until added; a language or a search finds them. */
     @Test fun basicVoicesWaitForALanguageOrASearch() {
         val urdu = VoiceDiscovery.Entry("espeak-basic-ur", "Urdu (Basic)", listOf("ur"), emptyList(), false, 0, 20f, basic = true)
@@ -26,6 +26,14 @@ class VoiceDiscoveryTest {
         assertEquals(listOf("multi", "tamil"), select(status = VoiceDiscovery.Status.AVAILABLE, entries = entries))
     }
     @Test fun defaultPreservesCatalogueOrder() { assertEquals(listOf("kitten", "multi", "tamil", "slow"), select()) }
+    /** For one language, voices this phone can't keep up with come last (D-078); unknown speed counts as fine. */
+    @Test fun aLanguageStartsWithTheVoicesThePhoneKeepsUpWith() {
+        fun voice(id: String, speed: Float?) = VoiceDiscovery.Entry(id, id, listOf("es"), emptyList(), false, 1, speed)
+        val entries = listOf(voice("kokoro", 0.26f), voice("supertonic", 0.7f), voice("new", null), voice("piper", 2.7f)) + all
+        assertEquals(listOf("new", "piper", "kokoro", "supertonic"), select(language = "es", entries = entries))
+        assertEquals("on a fast phone nothing moves", listOf("kitten", "multi", "slow").take(2), select(language = "en").take(2))
+        assertEquals("nor in the whole list", "kokoro", select(entries = entries).first())
+    }
     @Test fun searchFindsPackNameAndSpeaker() { assertEquals(listOf("kitten"), select("  KITTEN  rosie ")) }
     @Test fun searchFindsLanguageAndTag() { assertEquals(listOf("multi"), select("hi-IN")); assertEquals(listOf("multi"), select("Hindi")) }
     @Test fun searchFindsNativeLanguageName() { assertEquals(listOf("tamil"), select("தமிழ்")) }

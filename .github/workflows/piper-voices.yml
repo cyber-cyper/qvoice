@@ -59,3 +59,42 @@ jobs:
           path: out/*.tar.bz2
           compression-level: 0
           retention-days: 14
+
+  release:
+    needs: packs
+    if: ${{ inputs.release || contains(github.event.head_commit.message, '[release]') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: voices-6
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Stop if the release exists
+        run: |
+          set -euo pipefail
+          state=$(gh api "repos/$GH_REPO/releases?per_page=100" --paginate \
+            --jq ".[] | select(.tag_name == \"$TAG\") | if .draft then \"draft\" else \"published\" end")
+          if [ "$state" = "published" ]; then echo "::error::$TAG is published and never changes."; exit 1; fi
+          if [ -n "$state" ]; then echo "::error::A draft of $TAG exists. Delete it on the Releases page, then run this again."; exit 1; fi
+      - uses: actions/download-artifact@v8
+        with:
+          path: packs
+          merge-multiple: true
+      - name: Put them into a draft release
+        run: |
+          set -euo pipefail
+          cd packs && sha256sum *.tar.bz2 | tee SHA256SUMS.txt && ls -l
+          test "$(ls *.tar.bz2 | wc -l)" = "$(python3 ../tools/piper/voices.py 0 1 | wc -w)"
+          python3 ../tools/piper/release_notes.py . > ../notes.md
+          # For tools/catalog/make_catalog.py --measured; also checks each archive as the catalogue will describe it.
+          python3 ../tools/catalog/make_catalog.py --measure . > ../measured.jsonl
+          sed 's/^/MEASURED /' ../measured.jsonl; test "$(wc -l < ../measured.jsonl)" = "$(ls *.tar.bz2 | wc -l)"
+          gh release create "$TAG" --draft --latest=false --target main \
+            --title "Voices: fast voices for 19 languages, natural voices for 6 more (Piper), set 6" \
+            --notes-file ../notes.md ./*.tar.bz2 SHA256SUMS.txt

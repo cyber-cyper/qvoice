@@ -56,10 +56,13 @@ VOICES_1_URL = "https://github.com/cyber-cyper/qvoice/releases/download/voices-1
 VOICES_2_URL = "https://github.com/cyber-cyper/qvoice/releases/download/voices-2/"  # Tamil (slice 54)
 VOICES_3_URL = "https://github.com/cyber-cyper/qvoice/releases/download/voices-3/"  # Indian English (slice 57)
 VOICES_5_URL = "https://github.com/cyber-cyper/qvoice/releases/download/voices-5/"  # EveryVoice languages, Afrikaans (slice 65)
+VOICES_6_URL = "https://github.com/cyber-cyper/qvoice/releases/download/voices-6/"  # Piper voices with a clean chain (slice 68)
 PACKS = os.path.join(ROOT, "tools", "packs")
+sys.path.insert(0, os.path.join(ROOT, "tools", "piper"))
+import voices as piper_packs  # noqa: E402
 
 # Bump whenever the catalogue content changes.
-CATALOG_VERSION = 9
+CATALOG_VERSION = 10
 
 # speedHint: how fast a voice runs relative to the built-in voice (Kitten nano
 # fp32 = 1.0), measured on a Galaxy M31 (Exynos 9611, 4 threads) in the
@@ -379,6 +382,34 @@ def afrikaans():
     }
 
 
+# ---------------------------------------------------------------------------
+# Piper voices QVoice packs itself (slice 68, D-078), described in
+# tools/piper/voices.py. All Piper medium, so Piper medium's speed.
+# ---------------------------------------------------------------------------
+def clean_piper(v):
+    archive = piper_packs.pack_id(v)
+    keys, speakers = set(), []
+    for sid, name, gender in v.speakers:
+        key = name.lower().replace(" ", "")
+        assert key not in keys, archive
+        keys.add(key)
+        speakers.append({"sid": sid, "key": key, "name": name, "gender": gender})
+    return {
+        "archive": archive,
+        "base": VOICES_6_URL,
+        "manifest": {
+            "schema": 1, "id": archive, "family": "vits", "name": f"{v.name} (Piper)", "version": 1,
+            "sampleRate": 22050, "languages": [v.tag], "quality": "normal",
+            "files": {"model": archive[len("piper-"):] + ".onnx", "tokens": "tokens.txt"},
+            "espeakData": "shared",
+            "speakers": speakers, "defaultSpeaker": speakers[0]["key"],
+            "license": piper_packs.license(v),
+        },
+        "summary": piper_packs.summary(v),
+        "speedHint": 1.8,
+    }
+
+
 def talromur_license(voice):
     """Talrómur 1's recordings are CC BY 4.0 on CLARIN-IS (handle 20.500.12537/104), and so are the
     Piper models trained on them that Reykjavík University published there (/312); checked 23 Dec 2026.
@@ -444,7 +475,7 @@ VOICES = [
         "steinn", talromur_license("steinn"),
         "An Icelandic male voice, fast enough for any phone. Trained on the Talrómur recordings.",
         1.8),
-] + [indic_tiny(code, name) for code, name in INDIC_TINY_LANGUAGES] + [afrikaans()] + [everyvoice(code, name) for code, name in EVERYVOICE_LANGUAGES]
+] + [indic_tiny(code, name) for code, name in INDIC_TINY_LANGUAGES] + [afrikaans()] + [everyvoice(code, name) for code, name in EVERYVOICE_LANGUAGES] + [clean_piper(v) for v in piper_packs.VOICES]
 
 
 def required_files(m):
@@ -495,6 +526,10 @@ def measure(path, voice, shared):
     missing = [f for f in required_files(m) if f not in names] + sorted(set(voice.get("same_as", {})) - checked)
     if missing:
         sys.exit(f"{voice['archive']}: archive lacks {missing}")
+    # QVoice's own Piper packs leave the data out: it is the app's to bring (D-078).
+    if voice.get("base") == VOICES_6_URL:
+        assert not espeak, voice["archive"]
+        shared = {}
     if m["espeakData"] == "shared" and shared is None:
         sys.exit(f"{voice['archive']}: {os.path.relpath(SHARED_ESPEAK_ZIP, ROOT)} is needed to check it")
     if m["espeakData"] == "shared" and espeak != shared:

@@ -21,11 +21,8 @@ import glob, json, os, re, shutil, sys, tarfile, time, traceback, unicodedata
 import xml.etree.ElementTree as ET
 from collections import Counter
 import numpy as np
-from voices import HIFI, LIBRITTS, PERSIAN, RDH, SCRATCH, VOICES, pack_id
+from voices import HIFI, PERSIAN, PERSIAN_REVISION, PIPER_REVISION, RDH, SCRATCH, VOICES, pack_id
 
-# Pinned: a voice of the same name can be retrained at any time.
-PIPER_REVISION = "6992629d6fdfcf57cbf19cae34e747a532a390f6"
-PERSIAN_REVISION = "6187d7638c4f22ec8b1ab79a07f7f369ffd94661"
 LOUDNESS = -21.0  # dB RMS of speech, about where the Piper voices already in the library are
 MAX_CER = 0.16  # as for the EveryVoice packs; Greek, 0.13, was the weakest accepted
 
@@ -213,7 +210,7 @@ def build(v, tools, out, hear, sources):
     os.makedirs(pack)
     known = write_tokens(config, f"{pack}/tokens.txt")
     speakers = config["num_speakers"]
-    offered = [sid for sid, _, _ in v.speakers] if v.speakers else range(speakers)
+    offered = [sid for sid, _, _ in v.speakers]
     texts = sentences(tools, v.text, 12)
 
     def listen(gains):
@@ -248,7 +245,7 @@ def build(v, tools, out, hear, sources):
     for r in sorted(rows, key=lambda r: r["cer"]):
         print(f"CHECK {v.voice} speaker {r['sid']} ({ids.get(str(r['sid']), '-')}): CER mean {r['cer']:.3f} median {r['median']:.3f}, pitch {r['pitch']:.0f} Hz, "
               f"{r['level']:.1f} dB, peak {r['peak']:.2f}, gain {gains[r['sid']]}, RTF {r['rtf']:.3f}")
-        assert v.speakers is None or r["median"] <= MAX_CER, f"{v.voice} speaker {r['sid']} got worse"
+        assert r["median"] <= MAX_CER, f"{v.voice} speaker {r['sid']} got worse"
     print(f"INFO {v.voice}: espeak {espeak_voice}, {speakers} speaker(s), {config['audio']['sample_rate']} Hz, sounds it doesn't know: "
           f"{ {chr(int(k, 16)): n for k, n in unknown.items()} or 'none'}, symbols {len(known)}")
     shutil.copyfile(card_file, f"{pack}/MODEL_CARD")

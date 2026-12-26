@@ -63,13 +63,64 @@ PIPER = [
 
 # Not from Piper's collection, but the same kind of model: github.com/alifthi, CC BY 4.0,
 # fine-tuned from Piper's LibriTTS-R base (CC BY 4.0, from scratch) on ManaTTS (CC0), FLEURS (CC BY 4.0) and others.
-PERSIAN = Voice("alifthi/persian-TTS", "fa-IR", "pes_1", LIBRITTS, "CC BY 4.0", "Persian", None)
+# Speakers 3 to 6 are men with some five minutes of recordings each, 0 is a mix of people (FLEURS).
+PERSIAN = Voice("alifthi/persian-TTS", "fa-IR", "pes_1", LIBRITTS, "CC BY 4.0", "Persian", [(2, "Female", F), (1, "Female 2", F)])
 
 VOICES = [PERSIAN] + PIPER
 
 
 def pack_id(v):
     return "piper-fa_IR-alifthi" if v is PERSIAN else "piper-" + v.voice.replace("ã", "a")
+
+
+# Pinned: a voice of the same name can be retrained at any time.
+PIPER_REVISION = "6992629d6fdfcf57cbf19cae34e747a532a390f6"
+PERSIAN_REVISION = "6187d7638c4f22ec8b1ab79a07f7f369ffd94661"
+HIFI_CREDIT = "Hi-Fi TTS (NVIDIA, OpenSLR 109, CC BY 4.0)"
+
+
+def page(v):
+    """Where the voice and its model card are, at the revision packed."""
+    if v is PERSIAN:
+        return f"https://huggingface.co/{v.voice}/tree/{PERSIAN_REVISION}"
+    locale, name, quality = v.voice.split("-")
+    return f"https://huggingface.co/rhasspy/piper-voices/tree/{PIPER_REVISION}/{locale[:2]}/{locale}/{name}/{quality}"
+
+
+# Who made the recordings, where a credit is due (CC BY, Apache) or known. The
+# address each MODEL_CARD gives is in the notes of release voices-6.
+RECORDINGS = {}
+
+
+def license(v):
+    """What the app shows: the licence that asks the most, and everybody it asks to name."""
+    own, credits = v.license, [RECORDINGS.get(v.voice, "")]
+    if own in ("CC0", "CC0 or CC BY"):
+        name = "CC BY 4.0" if v.base == HIFI else "CC0 1.0"
+    else:
+        name = {"Apache": "Apache-2.0", "CC BY": "CC BY 4.0"}.get(own, own)
+    if v.base == HIFI:
+        credits.append(f"fine-tuned from {HIFI_CREDIT}")
+    credits.append("voice: " + ("alifthi/persian-TTS, changed for QVoice" if v is PERSIAN else "rhasspy/piper-voices, changed for QVoice"))
+    return {"name": name, "holder": " · ".join(c for c in credits if c), "url": page(v)}
+
+
+NAMES = {"nb": "Norwegian", "si": "Sinhala", "eu": "Basque", "cy": "Welsh", "tt": "Tatar", "fa": "Persian", "es": "Spanish", "fr": "French", "de": "German",
+         "it": "Italian", "pt": "Brazilian Portuguese", "ru": "Russian", "uk": "Ukrainian", "pl": "Polish", "nl": "Dutch", "cs": "Czech", "sk": "Slovak",
+         "hu": "Hungarian", "ro": "Romanian", "bg": "Bulgarian", "el": "Greek", "fi": "Finnish", "et": "Estonian", "sv": "Swedish", "vi": "Vietnamese"}
+
+
+def summary(v):
+    language = "Flemish" if v.tag == "nl-BE" else NAMES[v.tag.split("-")[0]]
+    genders = [g for _, _, g in v.speakers]
+    f, m, count = genders.count(F), genders.count(M), {1: "One", 2: "Two"}
+    if len(genders) == 1:
+        who = f"A {language} {genders[0]} voice"
+    elif f and m:
+        who = f"{count[f]} female and {count[m].lower()} male {language} voice{'s' if m > 1 else ''}"
+    else:
+        who = f"{count[len(genders)]} {language} {genders[0]} voices"
+    return who.replace("A Estonian", "An Estonian").replace("A Italian", "An Italian").replace("A Ukrainian", "A Ukrainian") + ", clear and fast enough for any phone."
 
 
 if __name__ == "__main__":  # voices.py <part> <parts>: the names one job builds

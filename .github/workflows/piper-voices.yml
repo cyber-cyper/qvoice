@@ -1,0 +1,66 @@
+# Builds QVoice's Piper packs (D-078) from the voices whose whole training chain
+# allows commercial use and, when asked, puts them into QVoice's release voices-6
+# as a DRAFT for the owner to publish. A published release is never changed.
+#
+# Runs when tools/piper/ changes on the branch "fast-voices" (build and check
+# only; with "[release]" in the commit message also the draft), or by hand.
+name: Piper voices
+
+on:
+  push:
+    branches: [fast-voices]
+    paths: ["tools/piper/**", ".github/workflows/piper-voices.yml"]
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Create the draft release
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: piper-voices
+  cancel-in-progress: true
+
+jobs:
+  packs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          set -euo pipefail
+          pip install -q huggingface_hub onnx numpy sherpa-onnx==1.13.8
+          mkdir "$RUNNER_TEMP/tools" && cd "$RUNNER_TEMP/tools"
+          sherpa=https://github.com/k2-fsa/sherpa-onnx/releases/download
+          curl -fsSL $sherpa/asr-models/sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12.tar.bz2 | tar xj
+          curl -fsSL $sherpa/tts-models/espeak-ng-data.tar.bz2 | tar xj
+          git init -q udhr && cd udhr
+          git fetch -q --depth 1 https://github.com/eric-muller/udhr e6a1b6f8cb048fba115d6b81bab47875a4eca0d8
+          git checkout -q FETCH_HEAD
+      - name: Which revisions are current
+        run: |
+          python -c "
+          from huggingface_hub import HfApi
+          for r in 'rhasspy/piper-voices', 'alifthi/persian-TTS': print('REVISION', r, HfApi().model_info(r).sha)"
+      - name: Build and check
+        run: python tools/piper/make_packs.py "$RUNNER_TEMP/tools" out $(python tools/piper/voices.py ${{ matrix.part }} 8)
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: packs-${{ matrix.part }}
+          path: out/*.tar.bz2
+          compression-level: 0
+          retention-days: 14

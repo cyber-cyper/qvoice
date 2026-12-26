@@ -9,8 +9,8 @@ For each voice of voices.py:
 1. its MODEL_CARD must name the base and the licence voices.py expects, and
    no research-only voice (lessac, ryan) anywhere;
 2. the model gets the description sherpa-onnx reads, tokens.txt is written from
-   its phoneme table, and a voice much quieter or louder than the rest gets a
-   fixed volume inside the model;
+   its phoneme table, and each speaker a fixed volume inside the model that
+   makes all voices about equally loud;
 3. the finished files are run by sherpa-onnx itself, the version in the app and
    with the app's eSpeak NG data, reading the Universal Declaration of Human
    Rights, and Omnilingual ASR writes down what it hears.
@@ -27,7 +27,7 @@ from voices import HIFI, LIBRITTS, PERSIAN, RDH, SCRATCH, VOICES, pack_id
 PIPER_REVISION = "6992629d6fdfcf57cbf19cae34e747a532a390f6"
 PERSIAN_REVISION = "6187d7638c4f22ec8b1ab79a07f7f369ffd94661"
 LOUDNESS = -21.0  # dB RMS of speech, about where the Piper voices already in the library are
-MAX_CER = 0.12
+MAX_CER = 0.16  # as for the EveryVoice packs; Greek, 0.13, was the weakest accepted
 
 
 def sentences(tools, code, n):
@@ -114,7 +114,8 @@ def fetch(v):
     from huggingface_hub import hf_hub_download
     if v is PERSIAN:
         get = lambda f: hf_hub_download(v.voice, f, revision=PERSIAN_REVISION)
-        config = {"num_speakers": len(json.load(open(get("speakers.json")))), "speaker_id_map": json.load(open(get("speakers.json"))),
+        names = json.load(open(get("speakers.json")))
+        config = {"num_speakers": len(names), "speaker_id_map": {n: i for i, n in enumerate(names)},
                   "audio": {"sample_rate": json.load(open(get("config.json")))["audio"]["sample_rate"]}, "espeak": {"voice": "fa"},
                   "phoneme_id_map": {s: i for i, s in enumerate(json.load(open(get("symbols.json"), encoding="utf-8"))) if not s.startswith("<")}}
         path = "persian.json"
@@ -136,7 +137,7 @@ def write_tokens(config, path):
     return known
 
 
-def describe(model, config, espeak_voice, gain):
+def describe(model, config, espeak_voice, gains):
     """The metadata sherpa-onnx's own converter writes (scripts/piper/add_meta_data.py), and the volume."""
     import onnx
     from onnx import helper, numpy_helper
@@ -145,7 +146,7 @@ def describe(model, config, espeak_voice, gain):
                  "version": 1, "has_espeak": 1, "has_g2pw": 0, "n_speakers": config["num_speakers"], "sample_rate": config["audio"]["sample_rate"]}.items():
         p = model.metadata_props.add()
         p.key, p.value = k, str(x)
-    if gain != 1:
+    if gains:
         out = model.graph.output[0].name
         for node in model.graph.node:
             for i, name in enumerate(node.output):
@@ -154,8 +155,14 @@ def describe(model, config, espeak_voice, gain):
             for i, name in enumerate(node.input):
                 if name == out:
                     node.input[i] = out + "_plain"
-        model.graph.initializer.append(numpy_helper.from_array(np.float32(gain), "qvoice_gain"))
-        model.graph.node.append(helper.make_node("Mul", [out + "_plain", "qvoice_gain"], [out]))
+        model.graph.initializer.append(numpy_helper.from_array(np.array(gains, np.float32), "qvoice_gains"))
+        gain = "qvoice_gains"  # one speaker: [1], fits any output
+        if len(gains) > 1:
+            assert "sid" in [i.name for i in model.graph.input]
+            model.graph.node.append(helper.make_node("Gather", ["qvoice_gains", "sid"], ["qvoice_gain"]))
+            gain = "qvoice_gain"
+        model.graph.node.append(helper.make_node("Mul", [out + "_plain", gain], [out]))
+        onnx.checker.check_model(model)
     return model
 
 
@@ -187,8 +194,8 @@ README = """{id} for QVoice (https://github.com/cyber-cyper/qvoice)
 {source}
 
 Changes made for QVoice: tokens.txt and the description inside the model were
-added so that sherpa-onnx can run it{volume}. The model card is unchanged
-({card}). eSpeak NG's data, which the voice also needs, comes with the app.
+added so that sherpa-onnx can run it, and each speaker got a fixed volume. The
+model card is unchanged ({card}). eSpeak NG's data, which the voice also needs, comes with the app.
 """
 
 
@@ -206,12 +213,13 @@ def build(v, tools, out, hear, sources):
     os.makedirs(pack)
     known = write_tokens(config, f"{pack}/tokens.txt")
     speakers = config["num_speakers"]
-    texts = sentences(tools, v.text, 12 if speakers <= 4 else 6)
+    offered = [sid for sid, _, _ in v.speakers] if v.speakers else range(speakers)
+    texts = sentences(tools, v.text, 12)
 
-    def listen(gain):
-        onnx.save(describe(onnx.load(model_file), config, espeak_voice, gain), f"{pack}/{name}")
+    def listen(gains):
+        onnx.save(describe(onnx.load(model_file), config, espeak_voice, gains), f"{pack}/{name}")
         rows, unknown, t = [], Counter(), engine(pack, name, tools)
-        for sid in range(speakers):
+        for sid in offered:
             errors, clips, spent = [], [], 0.0
             for s in texts:
                 with Quiet() as q:
@@ -223,32 +231,32 @@ def build(v, tools, out, hear, sources):
                 clips.append(x)
                 heard = hear(x, a.sample_rate)
                 errors.append(cer(s, heard))
-                if errors[-1] > 0.35 and speakers <= 4:
+                if errors[-1] > 0.35:
                     print(f"UNCLEAR {v.voice} {sid} {errors[-1]:.2f}: {s} ||| {heard}")
             x = np.concatenate(clips)
             rows.append(dict(sid=sid, cer=float(np.mean(errors)), median=float(np.median(errors)), level=float(level(x)), peak=float(np.abs(x).max()),
                              pitch=pitch(x, a.sample_rate), rtf=spent / (len(x) / a.sample_rate)))
         return rows, unknown
 
-    rows, unknown = listen(1.0)
-    off = LOUDNESS - float(np.median([r["level"] for r in rows]))
-    gain = 1.0
-    if abs(off) > 2:
-        # Room for the loudest sound: sherpa-onnx cuts off what goes beyond 1.
-        gain = round(float(min(10 ** (off / 20), 0.95 / max(r["peak"] for r in rows)) if off > 0 else 10 ** (off / 20)), 3)
-        rows, unknown = listen(gain)
+    rows, unknown = listen(None)
+    gains = [1.0] * speakers
+    for r in rows:
+        # Room for the loudest sound: what goes beyond 1 is cut off.
+        gains[r["sid"]] = round(float(min(10 ** ((LOUDNESS - r["level"]) / 20), max(1.0, 0.95 / r["peak"]))), 3)
+    rows, unknown = listen(gains)
     ids = {str(i): k for k, i in config.get("speaker_id_map", {}).items()}
     for r in sorted(rows, key=lambda r: r["cer"]):
         print(f"CHECK {v.voice} speaker {r['sid']} ({ids.get(str(r['sid']), '-')}): CER mean {r['cer']:.3f} median {r['median']:.3f}, pitch {r['pitch']:.0f} Hz, "
-              f"{r['level']:.1f} dB, peak {r['peak']:.2f}, RTF {r['rtf']:.3f}")
-    print(f"INFO {v.voice}: espeak {espeak_voice}, {speakers} speaker(s), {config['audio']['sample_rate']} Hz, gain {gain}, sounds it doesn't know: "
+              f"{r['level']:.1f} dB, peak {r['peak']:.2f}, gain {gains[r['sid']]}, RTF {r['rtf']:.3f}")
+        assert v.speakers is None or r["median"] <= MAX_CER, f"{v.voice} speaker {r['sid']} got worse"
+    print(f"INFO {v.voice}: espeak {espeak_voice}, {speakers} speaker(s), {config['audio']['sample_rate']} Hz, sounds it doesn't know: "
           f"{ {chr(int(k, 16)): n for k, n in unknown.items()} or 'none'}, symbols {len(known)}")
     shutil.copyfile(card_file, f"{pack}/MODEL_CARD")
     source = (f"The voice is https://huggingface.co/{v.voice} at revision {PERSIAN_REVISION}, by Ali Fathi, CC BY 4.0." if v is PERSIAN else
               f"The voice is {v.voice} from https://huggingface.co/rhasspy/piper-voices at revision {PIPER_REVISION}. Its recordings: {v.license}, see MODEL_CARD."
               + (" It was fine-tuned from en_US-hifi_tts_92-medium: Hi-Fi Multi-Speaker English TTS Dataset, https://www.openslr.org/109/, CC BY 4.0." if v.base == HIFI else ""))
     with open(f"{pack}/README.txt", "w", encoding="utf-8") as f:
-        f.write(README.format(id=pack_id(v), source=source, volume=f", and its volume was multiplied by {gain}" if gain != 1 else "", card="its page on Hugging Face, here as MODEL_CARD" if v is PERSIAN else "MODEL_CARD"))
+        f.write(README.format(id=pack_id(v), source=source, card="its page on Hugging Face, here as MODEL_CARD" if v is PERSIAN else "MODEL_CARD"))
     archive = f"{pack}.tar.bz2"
     with tarfile.open(archive, "w:bz2", compresslevel=9) as t:
         for f in ["README.txt", "MODEL_CARD", "tokens.txt", name]:

@@ -10,6 +10,24 @@ The detailed notes ChatGPT wrote for each of slices 25A–32B3A4W (test counts,
 owner build logs, limitations) are in commit `8027f6b` and on the branch
 `research/tamil-32B3A4W`, in this file and in `docs/TESTING.md`.
 
+## 1.5.0 (versionCode 8), in progress — slice 68, fast voices for the big languages
+
+Needs release `voices-6` published first (32 archives, built by the workflow
+"Piper voices", run 51946526701).
+
+- **Fast voices for 19 languages** that had only Supertonic (and Kokoro), which
+  most cheaper phones can't keep up with: Spanish, French, German, Italian,
+  Portuguese (Brazil), Russian, Ukrainian, Polish, Dutch (and Flemish), Czech,
+  Slovak, Hungarian, Romanian, Bulgarian, Greek, Finnish, Estonian, Swedish and
+  Vietnamese. About 60 MB each and, by our measurements, about four times as fast
+  as Supertonic (D-078).
+- **Natural voices for 6 more languages** that had only a robotic Basic voice:
+  Persian, Norwegian, Sinhala, Basque, Welsh and Tatar. QVoice speaks 125 languages,
+  72 of them with natural voices (1.4.0: 66).
+- They are Piper voices, retrained by the Piper project in late 2026 on recordings
+  that allow commercial use; the Persian one is by Ali Fathi. All are about equally loud.
+- With a language picked in the library, voices the phone keeps up with come first.
+
 ## 1.4.0 (versionCode 7) — slice 67, the reader recognises the language of a text
 
 Bundle uploaded to Play Console by the owner on 26 Dec 2026; roll-out not reported

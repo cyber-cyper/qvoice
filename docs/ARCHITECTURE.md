@@ -1128,6 +1128,26 @@ selected text; Android's compatibility rules (CDD 9.8.6) forbid it to send the t
 on. Languages typed in Latin letters (Hindi as "kal milenge") are recognised as such
 and left alone: no voice reads them as Hindi.
 
+**D-078 Piper voices packed by QVoice itself, only with a clean chain (slice 68).**
+Most Piper voices were fine-tuned from "lessac", whose recordings are for research
+only, so QVoice had left them out. In late 2026 the Piper project retrained many from
+two free bases (`rdh`, CC0; `hifi_tts_92`, CC BY 4.0) and lists the voices whose whole
+chain allows commercial use (`docs/COMMERCIAL_USE.md` in OHF-Voice/piper1-gpl). The names
+didn't change, and sherpa-onnx's ready archives still hold the old files. So
+`tools/piper/make_packs.py` takes the originals at a pinned revision, stops unless the
+MODEL_CARD names the expected base and licence and no research-only voice, writes what
+sherpa-onnx needs, and ships the card with the voice.
+- *Why now:* 19 of the biggest languages had only Supertonic (estimated 0.7x real time
+  on a Galaxy M31) and Kokoro (0.25x). Piper medium was measured at 2.8x there.
+- *One fixed volume per speaker*, inside the model: as published they differ by up to
+  15 dB.
+- *Without eSpeak NG's data*, 19 MB in every other archive: the app has the same data.
+- *Best female and best male voice per language*, by what a recogniser understood.
+- *The library starts with the voices this phone keeps up with* once a language is
+  picked; otherwise Spanish would open with the two packs that stutter there.
+Left out: voices that read letters or tones with their own tools (Chinese, Japanese,
+Ukrainian TTS), and Arabic, which needs its short vowels added first.
+
 ## What was taken from each reference app, and what was left behind
 
 | App | Taken | Left behind (and why) |

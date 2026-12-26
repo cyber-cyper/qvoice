@@ -133,7 +133,7 @@ fun VoicesScreen(
         if (language == null && query.isBlank()) entries.count { it.basic && !it.installed } else 0
     }
     val visibleIds = remember(entries, query, language, status, fastOnly, sort, locale) {
-        VoiceDiscovery.select(entries, query, language, status, fastOnly, sort, locale, SpeedEstimate.FAST_AT).map { it.id }
+        VoiceDiscovery.select(entries, query, language, status, fastOnly, sort, locale, SpeedEstimate.FAST_AT, SpeedEstimate.KEEPS_UP_AT).map { it.id }
     }
     val visible = remember(items, visibleIds) {
         val byId = items.associateBy { it.id }

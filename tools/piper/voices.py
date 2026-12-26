@@ -89,7 +89,27 @@ def page(v):
 
 # Who made the recordings, where a credit is due (CC BY, Apache) or known. The
 # address each MODEL_CARD gives is in the notes of release voices-6.
-RECORDINGS = {}
+RECORDINGS = {
+    "alifthi/persian-TTS": "Ali Fathi (github.com/alifthi) · recordings: ManaTTS and GPTInformal (CC0), FLEURS (Google) · base: LibriTTS-R (Google)",
+    "no_NO-talesyntese-medium": "Recordings: National Library of Norway (Språkbanken)",
+    "si_LK-google-medium": "Recordings: Google (OpenSLR 30), CC BY-SA 4.0",
+    "eu_ES-maider-medium": "Recordings (synthetic): Itzune's Maider dataset, HiTZ/Aholab, CC BY 4.0",
+    "eu_ES-antton-medium": "Recordings (synthetic): Itzune's Antton dataset, HiTZ/Aholab",
+    "cy_GB-bu_tts-medium": "Recordings: Language Technologies Unit, Bangor University (techiaith/bu-tts-cy-en)",
+    "tt_RU-issai_female-medium": "Recordings: ISSAI, Nazarbayev University (TatarTTS), CC BY 4.0",
+    "es_ES-sharvard-medium": "Recordings: Sharvard Corpus (Aubanel, García Lecumberri, Cooke), CC BY 3.0",
+    "fr_FR-siwis-medium": "Recordings: SIWIS French Speech Synthesis Database (Honnet, Lazaridis, Garner, Yamagishi), CC BY 4.0",
+    "fr_FR-gilles-medium": "Recordings: LibriVox, chosen by Kyubyong Park",
+    "de_DE-thorsten-medium": "Recordings: Thorsten Müller (Thorsten-Voice)",
+    "it_IT-serena-medium": "Recordings (synthetic): committa/serena-synthetic-it-27h",
+    "ru_RU-natasha-medium": "Recordings: SOVA TTS, Natasha, CC BY 4.0",
+    "uk_UA-lada-medium": "Recordings: OpenTTS Lada (speech-uk), Apache-2.0",
+    "el_GR-rapunzelina-medium": "Recordings: LibriVox, chosen by Kyubyong Park, CC0",
+    "fi_FI-harri-medium": "Recordings: LibriVox, chosen by Kyubyong Park",
+    "et_EE-news-medium": "Recordings: Speech Corpus of Estonian News Sentences, University of Tartu, CC BY",
+    "sv_SE-nst-medium": "Recordings: NST, National Library of Norway (Språkbanken)",
+    "vi_VN-vais1000-medium": "Recordings: VAIS-1000 (IEEE DataPort), CC BY 4.0",
+}
 
 
 def license(v):

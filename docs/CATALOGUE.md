@@ -365,9 +365,31 @@ leave its trademark out of the name: the credit line and each pack's README.txt 
 
 Afrikaans: speakers 2, 6 and 3 of nine, the clearest (median error 0.12, 0.18, 0.18).
 
-Still without a natural voice: Persian, Thai, Malay, Filipino, Burmese, Khmer,
-Amharic, Cantonese, Hebrew, Serbian, Norwegian, Uzbek, Azerbaijani, Pashto,
-Somali, Zulu, Xhosa, Javanese, Sinhala, among others.
+## Search of 26 December 2026: Piper's clean voices (roadmap L9, D-078)
+
+Source: `rhasspy/piper-voices` at `6992629d6fdf`, chosen by Piper's own list of voices
+whose whole training chain allows commercial use; Persian: `alifthi/persian-TTS` at
+`6187d7638c4f` (CC BY 4.0, from Piper's LibriTTS-R base). Each finished pack read 12
+sentences of the Universal Declaration of Human Rights in sherpa-onnx 1.13.8 with the app's
+eSpeak data; Omnilingual ASR 300M wrote down what it heard. Letters it got wrong, mean
+(run 51945624799, Persian 51946526701):
+
+- up to 3 %: Polish (Gosia 1, Darkman 1), Spanish 1/1, Czech 1, Ukrainian 1, Bulgarian 2,
+  Italian 2, Russian Natasha 2, Dutch Pim 2, German Thorsten 2, French Siwis 3, Finnish 3,
+  Romanian 3, Hungarian Anna 3, Flemish 3, Basque Antton 3
+- 4 to 7 %: Basque Maider 4, French Gilles 5, Hungarian Imre 5, Russian Dmitri 5, Norwegian 5,
+  Swedish 5, Slovak 5, Vietnamese 5, Estonian 5/5/6/7, German Kerstin 6, Brazilian Portuguese 6
+- 9 to 12 %: Tatar 9, Sinhala 10/10, Persian 11/11, Welsh 11/11, Greek 12. Part of it is spelling (Greek
+  has five ways to write "i").
+
+Left out: Norwegian NVCC (20-42), European Portuguese Tugão (19-23), the weaker of two similar
+voices, and Persian's four men with five minutes of recordings each. Uzbek was on Piper's list
+but no longer in the repository. Whose recordings: `tools/piper/voices.py` and the notes of
+release `voices-6`.
+
+Still without a natural voice: Thai, Malay, Filipino, Burmese, Khmer,
+Amharic, Cantonese, Hebrew, Serbian, Uzbek, Azerbaijani, Pashto, Somali, Zulu,
+Xhosa, Javanese, among others.
 
 ## Updating the catalogue
 

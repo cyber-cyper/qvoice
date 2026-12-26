@@ -50,11 +50,6 @@ jobs:
           git init -q udhr && cd udhr
           git fetch -q --depth 1 https://github.com/eric-muller/udhr e6a1b6f8cb048fba115d6b81bab47875a4eca0d8
           git checkout -q FETCH_HEAD
-      - name: Which revisions are current
-        run: |
-          python -c "
-          from huggingface_hub import HfApi
-          for r in 'rhasspy/piper-voices', 'alifthi/persian-TTS': print('REVISION', r, HfApi().model_info(r).sha)"
       - name: Build and check
         run: python tools/piper/make_packs.py "$RUNNER_TEMP/tools" out $(python tools/piper/voices.py ${{ matrix.part }} 8)
       - uses: actions/upload-artifact@v7

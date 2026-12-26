@@ -24,13 +24,10 @@ import numpy as np
 from voices import HIFI, LIBRITTS, PERSIAN, RDH, SCRATCH, VOICES, pack_id
 
 # Pinned: a voice of the same name can be retrained at any time.
-PIPER_REVISION = os.environ.get("PIPER_REVISION", "main")
-PERSIAN_REVISION = os.environ.get("PERSIAN_REVISION", "main")
+PIPER_REVISION = "6992629d6fdfcf57cbf19cae34e747a532a390f6"
+PERSIAN_REVISION = "6187d7638c4f22ec8b1ab79a07f7f369ffd94661"
 LOUDNESS = -21.0  # dB RMS of speech, about where the Piper voices already in the library are
 MAX_CER = 0.12
-# eSpeak NG writes some Uzbek sounds as plain capitals; Piper repairs that when it trains (its
-# CHANGELOG, 1.9.0). The app's eSpeak data doesn't, so the capitals are given the sounds' numbers.
-SAME_SOUND = {"uz": {"S": "ʃ", "Z": "ʒ", "N": "ŋ", "X": "χ"}}
 
 
 def sentences(tools, code, n):
@@ -102,12 +99,12 @@ def check_card(v, card):
         return
     training = low.split("## training")[1]
     assert {RDH: "rdh", HIFI: "hifi_tts_92", SCRATCH: "scratch"}[v.base] in training, f"{v.voice}: not trained from {v.base}"
-    assert not re.search(r"lessac|ryan|amy", low), f"{v.voice}: a research-only voice in its history"
+    assert not re.search(r"\b(lessac|ryan|amy)\b", low), f"{v.voice}: a research-only voice in its history"
     letters = lambda s: re.sub(r"[^a-z0-9]", "", s.lower())
     line = letters(next(l for l in card.splitlines() if "license" in l.lower()))
     wanted = letters(v.license)
-    spelled = {"ccbysa40": ["ccbysa40", "licensesbysa40"], "ccby40": ["ccby40", "licensesby40", "attribution40"], "cc0": ["cc0", "publicdomain"],
-               "ccby30": ["ccby30", "licensesby30", "attribution30"], "ccby": ["ccby"], "apache": ["apache"]}[wanted]
+    spelled = {"ccbysa40": ["ccbysa40", "licensesbysa40", "attributionsharealike40"], "ccby40": ["ccby40", "licensesby40", "attribution40"], "cc0": ["cc0", "publicdomain"],
+               "ccby30": ["ccby30", "licensesby30", "attribution30"], "ccby": ["ccby"], "cc0orccby": ["cc0", "ccby"], "apache": ["apache"]}[wanted]
     assert any(s in line for s in spelled), f"{v.voice}: another licence than {v.license}"
     assert "nc" not in re.findall(r"nc|nd(?=\d|$)", line), f"{v.voice}: non-commercial"
 
@@ -117,21 +114,23 @@ def fetch(v):
     from huggingface_hub import hf_hub_download
     if v is PERSIAN:
         get = lambda f: hf_hub_download(v.voice, f, revision=PERSIAN_REVISION)
-        return get("onnx/model.onnx"), get("config.json"), get("README.md")
+        config = {"num_speakers": len(json.load(open(get("speakers.json")))), "speaker_id_map": json.load(open(get("speakers.json"))),
+                  "audio": {"sample_rate": json.load(open(get("config.json")))["audio"]["sample_rate"]}, "espeak": {"voice": "fa"},
+                  "phoneme_id_map": {s: i for i, s in enumerate(json.load(open(get("symbols.json"), encoding="utf-8"))) if not s.startswith("<")}}
+        path = "persian.json"
+        json.dump(config, open(path, "w"))
+        return get("onnx/model.onnx"), path, get("README.md")
     locale, name, quality = v.voice.split("-")
     get = lambda f: hf_hub_download("rhasspy/piper-voices", f"{locale[:2]}/{locale}/{name}/{quality}/{f}", revision=PIPER_REVISION)
     return get(v.voice + ".onnx"), get(v.voice + ".onnx.json"), get("MODEL_CARD")
 
 
-def write_tokens(config, espeak_voice, path):
+def write_tokens(config, path):
     table, lines = config["phoneme_id_map"], []
     known = {}
     for s, i in table.items():
         if len(s) == 1 and s != "\n":  # "aɪ": written as its two sounds anyway
             known[s] = i[0] if isinstance(i, list) else i
-    for capital, sound in SAME_SOUND.get(espeak_voice, {}).items():
-        if sound in known:
-            known[capital] = known[sound]
     with open(path, "w", encoding="utf-8") as f:
         f.writelines(f"{s} {i}\n" for s, i in known.items())
     return known
@@ -205,7 +204,7 @@ def build(v, tools, out, hear, sources):
     pack, name = f"{out}/{pack_id(v)}", pack_id(v)[len("piper-"):] + ".onnx"
     shutil.rmtree(pack, ignore_errors=True)
     os.makedirs(pack)
-    known = write_tokens(config, espeak_voice, f"{pack}/tokens.txt")
+    known = write_tokens(config, f"{pack}/tokens.txt")
     speakers = config["num_speakers"]
     texts = sentences(tools, v.text, 12 if speakers <= 4 else 6)
 

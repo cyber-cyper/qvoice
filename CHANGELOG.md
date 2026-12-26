@@ -10,6 +10,21 @@ The detailed notes ChatGPT wrote for each of slices 25A–32B3A4W (test counts,
 owner build logs, limitations) are in commit `8027f6b` and on the branch
 `research/tamil-32B3A4W`, in this file and in `docs/TESTING.md`.
 
+## 1.4.0 (versionCode 7), in progress — slice 67, the reader recognises the language of a text
+
+- **Texts in Latin letters are read by a voice of their language** (D-077). On a
+  phone set to English, the reader read Spanish, Swahili or Indonesian with an
+  English voice. It now asks Android's own language detection (Android 10 and
+  later; on the phone, nothing downloaded) and uses the installed voice for it.
+- **No voice for it yet?** A line above the controls says which language it looks
+  like, with a button that opens the library there. Reading goes on meanwhile.
+- **"Language of this text"** in the reader's voice dialog, for when the guess is
+  wrong or the phone is older: Automatic, or any installed language that can read
+  the paragraph. It holds for that text, also after a restart, and is heard at once.
+- "Save as audio" uses the same language.
+- A phone set to Indonesian or Hebrew gets its own voice first in the reader
+  (Android calls these languages "in" and "iw"; the reader didn't know that).
+
 ## 1.3.0 (versionCode 6), in progress — slices 65 and 66, 21 more languages with natural voices
 
 Slice 65: pull request 8, merged 26 Dec 2026. `voices-5` published by the owner on

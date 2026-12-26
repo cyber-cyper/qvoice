@@ -1099,6 +1099,35 @@ Not used: Android's `TextClassifier.detectLanguage` (API 29+, absent or empty on
 some phones, not testable here); it is the likely next step for Latin letters,
 where counting letters doesn't help.
 
+**D-077 The reader asks Android for the language of Latin letters (slice 67).**
+Letters tell Hindi from Tamil, but not Spanish from Swahili. Android 10 and later
+have a detector, `TextClassifier.detectLanguage`; a model of our own (ML Kit, CLD3,
+fastText) would add megabytes or Google's services for the same answer. Its limits
+shape the rest: phone makers can replace it, older phones lack it, and it can fail,
+so without an answer the reader works as before, and the user can always choose.
+- *Once per text, not per paragraph.* `ReaderLanguage.sample` takes the first 1,000
+  characters of the paragraphs in Latin letters together. A title or a list entry
+  alone is often misjudged, and a voice that changes with every line is worse than
+  one wrong word. The price: a text that switches between two Latin languages is
+  read in the main one.
+- *Play waits for the answer*, 0.8 s at most (`SystemLanguageDetector`), showing the
+  same "Preparing" sign as a slow voice. A later answer still counts: the sentence
+  starts again if the language is another one.
+- *Only installed languages compete* (`ReadingLanguage.detectedAmong`): Malay 0.55,
+  Indonesian 0.4 and an Indonesian voice installed is good enough. Below that, the
+  phone's language, as before.
+- *The missing-voice line* needs 0.8, sits above the controls (a card above the text
+  scrolls away when reading starts), and can be dismissed for the text.
+- *The user's choice* goes before everything, but only for paragraphs that language
+  can read, so a Hindi paragraph in a Spanish text stays Hindi. It is saved with
+  the place in the text; the detected language isn't, it is found again.
+- *Other apps' requests are not touched* (D-076): the engine never moves Latin text,
+  because the app or the user chose that voice and the text can be one word.
+The text goes to a system service on the phone, the one every text field uses for
+selected text; Android's compatibility rules (CDD 9.8.6) forbid it to send the text
+on. Languages typed in Latin letters (Hindi as "kal milenge") are recognised as such
+and left alone: no voice reads them as Hindi.
+
 ## What was taken from each reference app, and what was left behind
 
 | App | Taken | Left behind (and why) |

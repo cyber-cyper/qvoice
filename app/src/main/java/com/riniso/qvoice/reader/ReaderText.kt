@@ -3,6 +3,7 @@ package com.riniso.qvoice.reader
 import com.riniso.qvoice.engine.TextChunker
 import com.riniso.qvoice.service.ScriptDetector
 import com.riniso.qvoice.service.TextLanguage
+import com.riniso.qvoice.service.TtsLocales
 import java.util.Locale
 
 /**
@@ -92,12 +93,26 @@ object ReaderLanguage {
      *   the paragraph is clearly in another installed language of the same
      *   script (Urdu text on an Arabic phone, TextLanguage).
      * @param voiceLanguages the languages (ISO 639-1) installed voices speak.
+     * @param language the user's choice for this text, which goes before
+     *   everything for the paragraphs that language can read, and the language
+     *   detected for its Latin paragraphs (letters say nothing there).
      * @return the phone's locale; else an installed language written in the
      *   paragraph's script (English first for Latin text: every install has
      *   it); null if no voice can read the paragraph.
      */
-    fun pick(paragraph: String, phone: Locale, voiceLanguages: Collection<String>): Locale? {
-        val phoneLanguage = phone.language
+    fun pick(
+        paragraph: String,
+        phone: Locale,
+        voiceLanguages: Collection<String>,
+        language: ReadingLanguage = ReadingLanguage(),
+    ): Locale? {
+        // "in" and "iw" on Android are voices' "id" and "he".
+        val phoneLanguage = TtsLocales.toIso2Language(phone.language) ?: phone.language
+        fun localeOf(code: String) = if (code == phoneLanguage) phone else Locale.forLanguageTag(code)
+        language.chosen?.takeIf { it in voiceLanguages && ScriptDetector.canRead(it, paragraph) }?.let { return localeOf(it) }
+        if (ScriptDetector.dominantScript(paragraph) == ScriptDetector.Script.LATIN) {
+            language.detectedAmong(voiceLanguages)?.let { return localeOf(it) }
+        }
         val guess = TextLanguage.guess(paragraph)
         guess.sure?.takeIf { it != phoneLanguage && it in voiceLanguages }?.let { return Locale.forLanguageTag(it) }
         if (phoneLanguage in voiceLanguages && ScriptDetector.canRead(phoneLanguage, paragraph)) return phone
@@ -106,13 +121,37 @@ object ReaderLanguage {
         val candidates = (listOf("en") + voiceLanguages.sorted()).distinct().filter { it in voiceLanguages }
         // Written in exactly that script first: Han-only text is Chinese far
         // more often than Japanese, which (rightly) "can read" Han too.
-        val language = candidates.firstOrNull { script != null && ScriptDetector.scriptOfLanguage(it) == script }
-            ?: candidates.firstOrNull { language ->
+        val fallback = candidates.firstOrNull { script != null && ScriptDetector.scriptOfLanguage(it) == script }
+            ?: candidates.firstOrNull { candidate ->
                 // A language of unknown script "can read" anything; trust that only for script-less text.
-                (script == null || ScriptDetector.scriptOfLanguage(language) != null) &&
-                    ScriptDetector.canRead(language, paragraph)
+                (script == null || ScriptDetector.scriptOfLanguage(candidate) != null) &&
+                    ScriptDetector.canRead(candidate, paragraph)
             }
             ?: return null
-        return Locale.forLanguageTag(language)
+        return Locale.forLanguageTag(fallback)
     }
+
+    /** The [voiceLanguages] that can read [paragraph]: what the reader's language choice offers. */
+    fun choices(paragraph: String, voiceLanguages: Collection<String>): List<String> =
+        voiceLanguages.filter { ScriptDetector.canRead(it, paragraph) }
+
+    /**
+     * What to detect the language of a text by: the start of its paragraphs
+     * in Latin letters, taken together, because a title or a line of a list
+     * alone says too little. Null when there is nothing to detect: no Latin
+     * paragraphs, or only a word or two.
+     */
+    fun sample(paragraphs: List<String>): String? {
+        val sample = StringBuilder()
+        for (paragraph in paragraphs) {
+            if (ScriptDetector.dominantScript(paragraph) != ScriptDetector.Script.LATIN) continue
+            if (sample.isNotEmpty()) sample.append('\n')
+            sample.append(paragraph.take(SAMPLE_CHARS - sample.length))
+            if (sample.length >= SAMPLE_CHARS) break
+        }
+        return sample.toString().takeIf { it.count(Char::isLetter) >= MIN_LETTERS && ' ' in it.trim() }
+    }
+
+    private const val SAMPLE_CHARS = 1_000
+    private const val MIN_LETTERS = 10
 }

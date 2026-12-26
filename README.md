@@ -13,8 +13,8 @@ Marmalade TTS, AudioLab) into one clean app built on a single speech runtime,
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for what was taken from each and
 why.
 
-**Status:** version 1.3.0 (versionCode 6), slice 65, in progress; 1.2.0 is
-with Play ([changelog](CHANGELOG.md), what's next:
+**Status:** version 1.4.0 (versionCode 7), slice 67, in progress; 1.3.0 is
+ready to upload ([changelog](CHANGELOG.md), what's next:
 [roadmap](docs/ROADMAP.md), [backlog](docs/BACKLOG.md)): the system engine with a built-in English voice
 (8 speakers, read straight from the APK), generation that runs ahead of
 playback, speech rates up to 6× with pitch, a voice library of seven
@@ -30,7 +30,8 @@ pronunciation fixes, Save as audio, ten Indian voices from QVoice's own
 release (Preview), Kazakh, Catalan and Icelandic voices, a language picker,
 and Basic voices (eSpeak NG, added per language) for languages no other voice
 speaks. Version 1.3.0 adds natural voices for 21 more languages, from Urdu,
-Swahili, Hausa and Yoruba to Afrikaans (Preview, except Afrikaans).
+Swahili, Hausa and Yoruba to Afrikaans (Preview, except Afrikaans). In version
+1.4.0 the reader recognises the language of texts in Latin letters.
 How each was chosen and checked: [docs/CATALOGUE.md](docs/CATALOGUE.md). The Play
 Store kit (icon, feature graphic, listing text, privacy policy page, release
 guide) is in [store/](store/LISTING.md).

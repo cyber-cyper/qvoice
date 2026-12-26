@@ -229,7 +229,7 @@
     <string name="help_q_talkback">Which voice is best with TalkBack?</string>
     <string name="help_a_talkback">Test a fast voice before changing your screen reader engine. Keep a working alternative available. Try the built-in voice, or the Piper voices (LJ, Kristin, Norman, John, Cori). Kokoro and Supertonic sound more natural but can take a moment to start on mid-range phones; QVoice shows each voice\'s speed on your phone.</string>
     <string name="help_q_language">QVoice doesn\'t read my language</string>
-    <string name="help_a_language">QVoice speaks the languages of the voices on your phone. In Voices, Supertonic adds 31 languages and Kokoro 8, Hindi among them, and voices made for Indian languages speak Tamil, Hindi, Bengali, Marathi, Telugu, Gujarati, Kannada, Odia, Malayalam, Punjabi and Assamese, and English with an Indian accent. Most other languages have a Basic voice: pick the language in Voices and tap Add. It sounds robotic, but needs no download and works at once in every app. For a language QVoice has no voice for, keep another engine as the phone\'s preferred engine.</string>
+    <string name="help_a_language">QVoice speaks the languages of the voices on your phone. In Voices, Supertonic adds 31 languages and Kokoro 8, Hindi among them, and voices made for Indian languages speak Tamil, Hindi, Bengali, Marathi, Telugu, Gujarati, Kannada, Odia, Malayalam, Punjabi and Assamese, and English with an Indian accent. Most other languages have a Basic voice: pick the language in Voices and tap Add. It sounds robotic, but needs no download and works at once in every app. If the reader takes a text for another language, tap its voice button and choose the language there. For a language QVoice has no voice for, keep another engine as the phone\'s preferred engine.</string>
     <string name="help_q_private">Does my text leave my phone?</string>
     <string name="help_a_private">No. Everything QVoice says is made on your phone, and QVoice collects no data. The reader keeps only the last text you opened, on this phone, so you can continue later.</string>
     <string name="help_q_clipboard">Why does Android say QVoice pasted from the clipboard?</string>
@@ -345,6 +345,13 @@
     <string name="reader_voice">Voice</string>
     <string name="reader_voice_title">Voice for %1$s</string>
     <string name="reader_voice_note">Used for %1$s by every app that reads aloud; you can also change it on Home.</string>
+    <!-- The reader's language choice (D-077); %1$s is a language's name. -->
+    <string name="reader_language">Language of this text</string>
+    <string name="reader_language_automatic">Automatic</string>
+    <string name="reader_language_automatic_is">Automatic (%1$s)</string>
+    <string name="reader_language_more">More languages…</string>
+    <string name="reader_language_selected">Selected</string>
+    <string name="reader_missing_voice">This looks like %1$s. No voice on this phone speaks it yet, so another language\'s voice reads it.</string>
     <string name="reader_voice_none">No installed voice reads this paragraph\'s writing.</string>
 
     <plurals name="export_minutes_left">

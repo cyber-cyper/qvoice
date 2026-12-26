@@ -85,6 +85,13 @@ class ReaderMemoryTest {
         assertNull(ReaderMemory.decodePlace(null, 7L))
         assertNull(ReaderMemory.decodePlace("7 two 3", 7L))
         assertNull(ReaderMemory.decodePlace("7 2", 7L))
+        // With a chosen language after it (1.4.0), the place reads the same.
+        val chosen = ReaderMemory.encodePlace(7L, 2 to 3, "es")
+        assertEquals(2 to 3, ReaderMemory.decodePlace(chosen, 7L))
+        assertEquals("es", ReaderMemory.decodeLanguage(chosen, 7L))
+        assertNull("another text's", ReaderMemory.decodeLanguage(chosen, 6L))
+        assertNull(ReaderMemory.decodeLanguage(ReaderMemory.encodePlace(7L, 2 to 3), 7L))
+        assertNull("damaged", ReaderMemory.decodeLanguage("7 2 3 E$", 7L))
     }
 
     @Test
@@ -112,6 +119,19 @@ class ReaderMemoryTest {
         memory.onState(state(paragraphs = other, index = 1, truncated = true))
         assertEquals(true to "101 1 0", store.writes.last())
         assertEquals(ReaderMemory.Saved(other, 1, 0, true), saved())
+    }
+
+    @Test
+    fun theChosenLanguageIsKeptWithTheTextAndTheDetectedOneIsNot() {
+        memory.onState(state(index = 1))
+        val writes = store.writes.size
+        memory.onState(state(index = 1).copy(language = ReadingLanguage(detected = listOf(LanguageGuess("es", 0.9f)))))
+        assertEquals("found again next time", writes, store.writes.size)
+        memory.onState(state(index = 1).copy(language = ReadingLanguage(chosen = "sw")))
+        assertEquals(false to "100 1 0 sw", store.writes.last())
+        assertEquals(ReaderMemory.Saved(paragraphs, 1, 0, false, "sw"), saved())
+        memory.onState(state(index = 1))
+        assertEquals("automatic again", ReaderMemory.Saved(paragraphs, 1, 0, false), saved())
     }
 
     @Test

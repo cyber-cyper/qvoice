@@ -215,6 +215,45 @@ def check_writing(out):
     return spoke
 
 
+def share(text):
+    """Shares [text] to a freshly started reader."""
+    CRASHES.extend(crash_lines())
+    adb("logcat", "-c", check=False)
+    adb("shell", "am", "force-stop", APP)
+    adb("shell", f"am start -W -a android.intent.action.SEND -t text/plain -n {APP}/com.riniso.qvoice.ui.ReaderActivity "
+                 f"--es android.intent.extra.TEXT '{text}'")
+
+
+def reader_spoke(voice):
+    spoke = wait_log(rf"Spoke \d+ chars for {re.escape(APP)} with {voice}\S*", 90)
+    if not spoke:
+        raise RuntimeError(f"{voice} didn't read it; detection said: {wait_log(r'Language detection.*', 1)}")
+    return spoke
+
+
+def check_language(out):
+    """On this English phone the reader reads Swahili with the Swahili voice, and offers a voice for Spanish (D-077)."""
+    share("Habari za asubuhi. Leo tutasoma hadithi fupi kuhusu mfalme na binti zake watatu. "
+          "Mfalme aliishi katika nyumba kubwa karibu na mto. " * 3)
+    reader_spoke("everyvoice-sw")
+    detected = wait_log(r"Language detection: .*", 5)
+    # The user knows better: English, heard at once.
+    tap(find("Voice"))
+    find("Voice for Swahili")
+    tap(find("Language of this text: Automatic (Swahili)"))
+    tap(find("English"))
+    find(lambda t: t.startswith("Voice for English"))
+    reader_spoke("kitten-nano-en")
+    tap(find("Close"))
+    # No Spanish voice here: it says so and opens the library at Spanish.
+    share("Buenos días a todos. Hoy vamos a leer un cuento muy bonito sobre un rey y sus tres hijas. " * 3)
+    said = find(lambda t: t.startswith("This looks like Spanish"))[0]
+    reader_spoke("kitten-nano-en")
+    tap(find("Voices for Spanish"))
+    find("Includes regional variants and multilingual packs.", scroll=True)
+    return f"{detected}; {said}"
+
+
 def check_licence(out):
     """An Indian voice's licence dialog opens with the credit CC BY asks for."""
     adb("shell", "am", "force-stop", APP)
@@ -487,7 +526,7 @@ def main():
             results.append(f"FAIL {case[0]}: {e}")
         print(results[-1], flush=True)
     CRASHES.extend(crash_lines())
-    for name, check in (("Hindi text for the English voice", check_writing), ("licence dialog", check_licence), ("pronunciation", check_pronunciation),
+    for name, check in (("Hindi text for the English voice", check_writing), ("licence dialog", check_licence), ("the text's language in the reader", check_language), ("pronunciation", check_pronunciation),
                         ("save as audio", check_save_as_audio),
                         ("client: speaks with QVoice", client_plain), ("client: alarm while QVoice is busy", client_alarm),
                         ("client: QVoice crashes", client_crash), ("client: QVoice freezes", client_frozen),

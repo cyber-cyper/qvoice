@@ -33,6 +33,7 @@ import com.riniso.qvoice.reader.ReadAloudService
 import com.riniso.qvoice.reader.ReaderLanguage
 import com.riniso.qvoice.reader.ReaderMemory
 import com.riniso.qvoice.reader.ReaderStartup
+import com.riniso.qvoice.reader.SystemLanguageDetector
 import com.riniso.qvoice.reader.SystemPlaybackGuard
 import com.riniso.qvoice.reader.TtsFileRenderer
 import com.riniso.qvoice.reader.TtsSpeaker
@@ -52,6 +53,9 @@ import com.riniso.qvoice.voices.QVoicePaths
 import com.riniso.qvoice.voices.VoiceRelease
 import com.riniso.qvoice.voices.VoiceStore
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.io.File
 import java.util.Locale
@@ -124,6 +128,10 @@ class AppGraph(context: Context) {
     var exposedVoices: List<ExposedVoice> = emptyList()
         private set
 
+    /** The languages of [exposedVoices], for screens that must notice a new one. */
+    private val _voiceLanguages = MutableStateFlow<Set<String>>(emptySet())
+    val voiceLanguages: StateFlow<Set<String>> = _voiceLanguages.asStateFlow()
+
     /** How fast each voice runs on this phone, learnt from real use. */
     val speedBook = SpeedBook(settings)
 
@@ -192,9 +200,7 @@ class AppGraph(context: Context) {
         ReadAloud(
             speaker = TtsSpeaker(appContext),
             guard = SystemPlaybackGuard(appContext),
-            localeFor = { paragraph ->
-                ReaderLanguage.pick(paragraph, Locale.getDefault(), exposedVoices.mapTo(HashSet()) { it.language })
-            },
+            localeFor = { paragraph, language -> ReaderLanguage.pick(paragraph, Locale.getDefault(), voiceLanguages.value, language) },
             initialRate = settings.readerRate,
             onRateChanged = { settings.readerRate = it },
             screenReaderOn = {
@@ -202,6 +208,7 @@ class AppGraph(context: Context) {
             },
             // Counts through deep sleep and never jumps with a clock change.
             clock = SystemClock::elapsedRealtime,
+            detectLanguage = SystemLanguageDetector(appContext)::detect,
         ).also { reader ->
             // The first disk read and decoding are off the UI thread. Home and
             // ReaderActivity gate reader actions until restoration finishes.
@@ -210,7 +217,7 @@ class AppGraph(context: Context) {
                 var memory: ReaderMemory? = null
                 readerStartup.restore(
                     load = { readerMemory.also { memory = it }.restore() },
-                    apply = { reader.restore(it.paragraphs, it.index, it.sentence, it.truncated) },
+                    apply = { reader.restore(it.paragraphs, it.index, it.sentence, it.truncated, it.language) },
                     onFailure = { Log.w(TAG, "Reader restore failed", it) },
                 )
                 // If creating the storage object failed, do not retry its
@@ -294,7 +301,10 @@ class AppGraph(context: Context) {
     }
 
     init {
-        voiceStore.addListener { voices -> exposedVoices = exposeVoices(voices) }
+        voiceStore.addListener { voices ->
+            exposedVoices = exposeVoices(voices)
+            _voiceLanguages.value = exposedVoices.mapTo(HashSet()) { it.language }
+        }
         voiceStore.seedDeclared()
         background.execute {
             // Each step on its own: a failure is logged and the next step still

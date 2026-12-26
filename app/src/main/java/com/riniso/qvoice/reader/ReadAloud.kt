@@ -85,8 +85,8 @@ interface PlaybackGuard {
 class ReadAloud(
     private val speaker: Speaker,
     private val guard: PlaybackGuard,
-    /** The locale to read a paragraph in, or null if no installed voice can (ReaderLanguage). */
-    private val localeFor: (String) -> Locale?,
+    /** The locale to read a paragraph in, given what is known of the text's language, or null if no installed voice can (ReaderLanguage). */
+    private val localeFor: (String, ReadingLanguage) -> Locale?,
     initialRate: Float = 1f,
     /** Remembers the reader's speed between sessions. */
     private val onRateChanged: (Float) -> Unit = {},
@@ -99,6 +99,12 @@ class ReadAloud(
     private val screenReaderOn: () -> Boolean = { false },
     /** Milliseconds on a clock that never jumps (elapsedRealtime in the app): the sleep timer's. */
     private val clock: () -> Long = { System.nanoTime() / 1_000_000 },
+    /**
+     * Finds the language of a sample of the text (SystemLanguageDetector),
+     * answering on the main thread, at once or later. Play waits for the
+     * first answer; a second one, after "nothing yet", replaces it.
+     */
+    private val detectLanguage: (String, (List<LanguageGuess>) -> Unit) -> Unit = { _, done -> done(emptyList()) },
 ) : Speaker.Listener, PlaybackGuard.Listener {
 
     enum class Status { EMPTY, READY, PLAYING, PAUSED, FINISHED }
@@ -140,6 +146,8 @@ class ReadAloud(
          * of Play or a visible sign that it's coming.
          */
         val preparing: Boolean = false,
+        /** The user's language for this text, and the one detected (D-077). */
+        val language: ReadingLanguage = ReadingLanguage(),
     )
 
     /** One utterance: sentence [sentence] of paragraph [paragraph], characters [range] of it. */
@@ -157,6 +165,15 @@ class ReadAloud(
     private var generation = 0
     private var queuedUpTo = -1
     private var resumeOnFocusGain = false
+
+    /** Numbers the texts, so an answer about an earlier one is ignored. */
+    private var textNumber = 0
+
+    /** The language detection hasn't answered yet. */
+    private var detecting = false
+
+    /** Reading starts at the place once it has. */
+    private var startsWhenDetected = false
 
     init {
         speaker.listener = this
@@ -178,6 +195,7 @@ class ReadAloud(
                 truncated = prepared.truncated,
             ).placedAt(0)
         }
+        detect()
         if (play) play()
     }
 
@@ -185,16 +203,17 @@ class ReadAloud(
      * Puts a remembered text back (ReaderMemory) without reading it: ready at
      * sentence [sentence] of paragraph [index], as if loaded and moved there.
      * Only into an empty reader, so it never replaces a text that arrived
-     * first.
+     * first. [language]: the one the user had chosen for it.
      */
-    fun restore(paragraphs: List<String>, index: Int, sentence: Int, truncated: Boolean) {
+    fun restore(paragraphs: List<String>, index: Int, sentence: Int, truncated: Boolean, language: String? = null) {
         if (_state.value.status != Status.EMPTY || paragraphs.isEmpty()) return
         divide(paragraphs)
         val paragraph = index.coerceIn(0, paragraphs.lastIndex)
         _state.update {
-            State(paragraphs = paragraphs, status = Status.READY, rate = it.rate, truncated = truncated)
+            State(paragraphs = paragraphs, status = Status.READY, rate = it.rate, truncated = truncated, language = ReadingLanguage(language))
                 .placedAt(firstPiece[paragraph] + sentence.coerceIn(0, sentenceCount(paragraph) - 1))
         }
+        detect()
     }
 
     fun play() {
@@ -246,7 +265,18 @@ class ReadAloud(
     }
 
     /** The language paragraph [index] is read in (the voice choice lists its voices); null if no voice can. */
-    fun localeOf(index: Int): Locale? = _state.value.paragraphs.getOrNull(index)?.let(localeFor)
+    fun localeOf(index: Int): Locale? = _state.value.let { s -> s.paragraphs.getOrNull(index)?.let { localeFor(it, s.language) } }
+
+    /**
+     * The user says which language this text is in (the reader's language
+     * choice); null: find it out. Holds for this text only, and is heard at
+     * once from the start of the sentence.
+     */
+    fun chooseLanguage(language: String?) {
+        if (_state.value.paragraphs.isEmpty()) return
+        _state.update { it.copy(language = it.language.copy(chosen = language)) }
+        restartSentence()
+    }
 
     /**
      * The user picked another voice for a language (the reader's voice
@@ -348,6 +378,26 @@ class ReadAloud(
 
     // ---- internals ----
 
+    /** Asks for the language of the text just put in; Play waits for the answer. */
+    private fun detect() {
+        val text = ++textNumber
+        detecting = false
+        val sample = ReaderLanguage.sample(_state.value.paragraphs) ?: return
+        detecting = true
+        detectLanguage(sample) { found -> if (text == textNumber) detected(found) }
+    }
+
+    private fun detected(found: List<LanguageGuess>) {
+        val before = localeOf(_state.value.index)
+        detecting = false
+        _state.update { it.copy(language = it.language.copy(detected = found)) }
+        when {
+            startsWhenDetected -> startAt(place())
+            // A late answer, while the phone's language is already reading: say the sentence again, properly.
+            localeOf(_state.value.index) != before -> restartSentence()
+        }
+    }
+
     /** Splits [paragraphs] into the pieces read one at a time. */
     private fun divide(paragraphs: List<String>) {
         val list = ArrayList<Piece>()
@@ -399,6 +449,10 @@ class ReadAloud(
         queuedUpTo = piece - 1
         resumeOnFocusGain = false
         _state.update { it.placedAt(piece).copy(status = Status.PLAYING, problem = null, preparing = true) }
+        if (detecting && _state.value.language.chosen == null) {
+            startsWhenDetected = true
+            return
+        }
         val problem = enqueue(piece, flush = true) ?: return
         halt()
         _state.update { it.copy(status = Status.PAUSED, problem = problem, preparing = false) }
@@ -417,7 +471,7 @@ class ReadAloud(
         val p = pieces[piece]
         val paragraph = s.paragraphs[p.paragraph]
         // The language of the whole paragraph, as the voice choice shows it.
-        val locale = localeFor(paragraph) ?: return Problem.NO_VOICE
+        val locale = localeFor(paragraph, s.language) ?: return Problem.NO_VOICE
         val text = paragraph.substring(p.range.first, p.range.last + 1)
         if (!speaker.speak(text, idOf(generation, piece), flush, s.rate, locale, ahead)) return Problem.ENGINE
         queuedUpTo = piece
@@ -428,6 +482,7 @@ class ReadAloud(
     private fun silence() {
         generation++
         queuedUpTo = -1
+        startsWhenDetected = false
         speaker.stop()
     }
 

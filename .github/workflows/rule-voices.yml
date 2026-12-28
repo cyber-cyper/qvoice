@@ -1,0 +1,34 @@
+# Checks Piper's rule-table voices (Xhosa, Sesotho, Setswana) with a speech
+# recogniser. Reads only; builds and publishes nothing.
+name: Rule voices
+
+on:
+  push:
+    branches: [southern-africa]
+    paths: ["tools/piper/check_rules.py", ".github/workflows/rule-voices.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          set -euo pipefail
+          pip install -q huggingface_hub onnx onnxruntime numpy sherpa-onnx==1.13.8
+          mkdir "$RUNNER_TEMP/tools" && cd "$RUNNER_TEMP/tools"
+          curl -fsSL https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12.tar.bz2 | tar xj
+          fetch() { git init -q "$1" && git -C "$1" fetch -q --depth 1 "$2" "$3" && git -C "$1" checkout -q FETCH_HEAD; }
+          fetch udhr https://github.com/eric-muller/udhr e6a1b6f8cb048fba115d6b81bab47875a4eca0d8
+          fetch piper1-gpl https://github.com/OHF-Voice/piper1-gpl 5c537beb366e6bec94f217a8a8953362d68b9922
+      - name: Check
+        run: python tools/piper/check_rules.py "$RUNNER_TEMP/tools"

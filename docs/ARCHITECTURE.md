@@ -1128,6 +1128,69 @@ selected text; Android's compatibility rules (CDD 9.8.6) forbid it to send the t
 on. Languages typed in Latin letters (Hindi as "kal milenge") are recognised as such
 and left alone: no voice reads them as Hindi.
 
+**D-078 Piper voices packed by QVoice itself, only with a clean chain (slice 68).**
+Most Piper voices were fine-tuned from "lessac", whose recordings are for research
+only, so QVoice had left them out. In late 2026 the Piper project retrained many from
+two free bases (`rdh`, CC0; `hifi_tts_92`, CC BY 4.0) and lists the voices whose whole
+chain allows commercial use (`docs/COMMERCIAL_USE.md` in OHF-Voice/piper1-gpl). The names
+didn't change, and sherpa-onnx's ready archives still hold the old files. So
+`tools/piper/make_packs.py` takes the originals at a pinned revision, stops unless the
+MODEL_CARD names the expected base and licence and no research-only voice, writes what
+sherpa-onnx needs, and ships the card with the voice.
+- *Why now:* 19 of the biggest languages had only Supertonic (estimated 0.7x real time
+  on a Galaxy M31) and Kokoro (0.25x). Piper medium was measured at 2.8x there.
+- *One fixed volume per speaker*, inside the model: as published they differ by up to
+  15 dB.
+- *Without eSpeak NG's data*, 19 MB in every other archive: the app has the same data.
+- *Best female and best male voice per language*, by what a recogniser understood.
+- *The library starts with the voices this phone keeps up with* once a language is
+  picked; otherwise Spanish would open with the two packs that stutter there.
+Left out: voices that read letters or tones with their own tools (Chinese, Japanese,
+Ukrainian TTS), and Arabic, which needs its short vowels added first.
+
+**D-079 Piper voices with a spelling table: Xhosa, Sesotho, Setswana (slice 69).**
+eSpeak NG has no Xhosa and no Sesotho, so Piper trained these three with its own tables
+of letters and sounds (`phonemize_rules.py`). sherpa-onnx can't run such voices, so they
+are a family of their own, `piper_rules`, on ONNX Runtime like Indic Tiny and EveryVoice.
+- `PiperRules` ports that file and must make exactly the same sounds: `PiperRulesTest`
+  compares the two on whole texts (`src/test/resources/piper/rules.tsv`, written by
+  Piper's own code).
+- *The table is in the pack* (`piper-rules.json`), beside the sound numbers it belongs to,
+  so one more language of this kind needs a pack and its number words, not new engine code.
+- *Numbers, money, dates and times* use the EveryVoice text step (`LocalText`), which now
+  asks only for a language's letters (`VoiceLetters`). South Africa writes R1 500,50: a
+  space between thousands and a comma before the cents.
+- *Number words* follow UniNum up to 99 for Sesotho and Setswana. For Xhosa they follow
+  school spelling, "ishumi elinanye", where UniNum splits the words.
+- The model file is Piper's, unchanged. Each speaker's volume is in `piper-rules.json`.
+
+**D-080 A fast Arabic voice, with its vowels added first (slice 70).**
+Arabic is written without its short vowels, and eSpeak NG reads what is written: of ten
+words in a news text eight then have a wrong sound. Piper's Arabic voice therefore comes
+with a second, small model that adds them.
+- *libtashkeel* (MIT, 4.8 MB), which Piper itself uses with this voice. Compared on
+  28 Dec 2026 with CATT and rawi (`CATALOGUE.md`): a little behind both on the CATT test
+  set, ahead of both on WikiNews and on short everyday sentences, and small.
+- *It is part of the voice's pack*, the manifest's extra role `vowels`. sherpa-onnx runs
+  the voice as before; `SherpaSpeechModel` passes each chunk through `ArabicVowels` first.
+  After the cut into chunks, so ranges and lengths stay those of the user's text.
+- *What `ArabicVowels` does differently from Piper*, on purpose: marks somebody wrote
+  stay; the doubling mark goes before the vowel, because eSpeak NG drops a vowel written
+  before it; four everyday words the model gets wrong alone are fixed. Dropping the case
+  ending before a pause was tried and left out: the voice learned from a reader who keeps
+  the endings, and its last words were understood less often without them.
+- `tools/piper/arabic_vowels.py` is the reference, `ArabicVowelsTest` compares the two.
+- Numbers, times and amounts need nothing: eSpeak NG reads them in Arabic, in both kinds
+  of digits.
+
+**Voices for non-commercial use stay out (decided 28 Dec 2026).** The owner asked why
+QVoice can't use them, being open source and without ads, and left the decision to
+Claude. Meta's MMS (1,100 languages, CC BY-NC 4.0) would be the main gain. Against it:
+QVoice is an engine, so any app speaks with its voices, the owner's own earning apps
+first, and nobody can say for them what counts as non-commercial. Where QVoice has no
+natural voice, a Basic one usually speaks, without that question. One list with one
+promise ("any app may use these voices") is worth more than some more languages.
+
 ## What was taken from each reference app, and what was left behind
 
 | App | Taken | Left behind (and why) |

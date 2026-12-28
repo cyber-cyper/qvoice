@@ -111,6 +111,23 @@ ChatGPT's per-slice backlog (25A–32B3A4W) is in commit `8027f6b`.
     (Thai and Amharic were weak in the sandbox round trip).
     **Slice 66 built (26 Dec 2026, for 1.3.0):** text in another writing goes to a
     voice that reads it, or to the library (D-076).
+    **L9, slice 68 built (26 Dec 2026, for 1.5.0; `voices-6` published 28 Dec):**
+    Piper voices with a clean licence chain: fast ones for 19 languages, natural ones for
+    Persian, Norwegian, Sinhala, Basque, Welsh and Tatar (D-078).
+    **Slice 69 built (28 Dec 2026, also for 1.5.0, same `voices-6`):** Xhosa, Sesotho and
+    Setswana with Piper's spelling tables (D-079).
+    **Slice 70 built (28 Dec 2026, for 1.6.0; `voices-7` waits to be published):** a fast
+    Arabic voice, with its short vowels added first (D-080; the owner agreed to the
+    comparison of vowel models). **Next candidates, in this order:** (1) Piper's Google
+    voices for Tamil, Telugu, Kannada, Malayalam, Gujarati, Marathi, Bengali and Nepali
+    (clean chain, CC BY-SA 4.0; Bengali also CMU's licence): faster than Indic Tiny and
+    streaming, so better on cheap phones; to compare by ear and by recogniser first, with
+    QVoice's own reading of numbers and English words; (2) Khmer ("Bopha", CC BY-SA 4.0,
+    from LJ Speech): needs kh-phonemizer; (3) words in capitals (SABC, WHO) said letter by
+    letter in the languages of `LocalText`.
+    Watch Piper's list for Turkish, Danish, Indonesian, Croatian, Serbian and Thai. Not used:
+    voices for non-commercial use, Meta's MMS above all (decided 28 Dec 2026, after D-080 in
+    `ARCHITECTURE.md`); Filipino (from lessac).
     **L8, slice 67 built (26 Dec 2026, for 1.4.0): the language of texts in Latin
     letters** (D-077): Android's language detection, a language choice in the reader's
     voice dialog, and a line when no installed voice speaks the text's language.

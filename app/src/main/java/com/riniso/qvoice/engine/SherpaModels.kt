@@ -2,6 +2,8 @@ package com.riniso.qvoice.engine
 
 import com.k2fsa.sherpa.onnx.GenerationConfig
 import com.k2fsa.sherpa.onnx.OfflineTts
+import com.riniso.qvoice.engine.arabic.ArabicVowelModel
+import com.riniso.qvoice.engine.arabic.ArabicVowels
 import com.riniso.qvoice.voices.ApkAssets
 import com.riniso.qvoice.voices.AssetSource
 import com.riniso.qvoice.voices.InstalledVoice
@@ -13,7 +15,11 @@ class SherpaSpeechModel(
     private val tts: OfflineTts,
     private val family: VoiceFamily,
     override val threads: Int,
+    /** For an Arabic voice: adds the short vowels to each chunk on its way to the model (D-080). */
+    private val vowels: ArabicVowelModel? = null,
 ) : SpeechModel {
+
+    private val arabic = vowels?.let(::ArabicVowels)
 
     override val sampleRate: Int = tts.sampleRate()
 
@@ -54,7 +60,9 @@ class SherpaSpeechModel(
             if (config != null) {
                 tts.generateWithConfigAndCallback(chunk.text, config, callback)
             } else {
-                tts.generateWithCallback(chunk.text, sid, speed, callback)
+                // After the cut, so ranges and chunk lengths are those of the user's own text,
+                // and a chunk's last word, which a pause follows, is read as one.
+                tts.generateWithCallback(arabic?.add(chunk.text) ?: chunk.text, sid, speed, callback)
             }
             if (callback.stopped) return
         }
@@ -62,6 +70,7 @@ class SherpaSpeechModel(
 
     override fun release() {
         tts.release()
+        vowels?.close()
     }
 }
 
@@ -114,6 +123,9 @@ class SherpaModelLoader(
     override fun load(voice: InstalledVoice, variant: String?): SpeechModel {
         val numThreads = threads()
         val config = SherpaConfigFactory.build(voice, sharedEspeakDir, numThreads, variant, assets)
+        // First: small, and nothing to release if it fails.
+        val vowels = voice.manifest.files.extra[ArabicVowelModel.FILE_ROLE]
+            ?.takeIf { voice.manifest.family == VoiceFamily.VITS }?.let { ArabicVowelModel.load(File(voice.dir, it)) }
         val tts = try {
             // With an AssetManager sherpa-onnx reads every model path from
             // the APK (a built-in voice); without one, from files (downloads).
@@ -121,11 +133,12 @@ class SherpaModelLoader(
             // missing asset ends the process), hence the checks in build().
             OfflineTts(assetManager = if (voice.assetDir != null) assets.manager else null, config = config)
         } catch (t: Throwable) {
+            vowels?.close()
             // Since sherpa-onnx 1.13.5 a failed native init throws here
             // instead of leaving a null pointer that crashes on first use.
             throw EngineLoadException("sherpa-onnx could not load ${voice.id}: ${t.message}", t)
         }
-        return SherpaSpeechModel(tts, voice.manifest.family, numThreads)
+        return SherpaSpeechModel(tts, voice.manifest.family, numThreads, vowels)
     }
 }
 

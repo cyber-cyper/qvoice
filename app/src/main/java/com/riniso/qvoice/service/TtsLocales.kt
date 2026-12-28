@@ -144,6 +144,8 @@ object TtsLocales {
         // (Central Kurdish, Hiligaynon, Chhattisgarhi, Dholuo) have only "ckb"…
         "ee" to "ewe", "ha" to "hau", "ki" to "kik", "lg" to "lug", "ln" to "lin",
         "ig" to "ibo", "ht" to "hat", "nd" to "nde", "ny" to "nya", "om" to "orm", "sn" to "sna", "tw" to "twi",
+        // Piper's rule-table voices (D-079).
+        "st" to "sot", "tn" to "tsn", "xh" to "xho",
     )
 
     // Alpha-3 inputs, including the ISO 639-2/B spellings some apps still send.

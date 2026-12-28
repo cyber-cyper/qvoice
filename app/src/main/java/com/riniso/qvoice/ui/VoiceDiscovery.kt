@@ -89,7 +89,7 @@ internal object VoiceDiscovery {
 
     fun select(
         entries: List<Entry>, query: String, language: String?, status: Status,
-        fastOnly: Boolean, sort: Sort, locale: Locale, fastAt: Float,
+        fastOnly: Boolean, sort: Sort, locale: Locale, fastAt: Float, keepsUpAt: Float,
     ): List<Entry> {
         val terms = query.take(MAX_QUERY).trim().lowercase(Locale.ROOT).split(Regex("\\s+")).filter { it.isNotEmpty() }
         // The unfiltered list leaves out Basic voices not yet added: some 70
@@ -105,7 +105,10 @@ internal object VoiceDiscovery {
         }
         val name = compareBy<Entry> { it.name.lowercase(locale) }.thenBy { it.id }
         return when (sort) {
-            Sort.DEFAULT -> matches
+            // For one language, what this phone can read without pauses comes first:
+            // on a slow phone Spanish would otherwise open with two big packs that
+            // stutter, and the small fast voice below them (D-078). Unknown speed isn't slow.
+            Sort.DEFAULT -> if (language == null) matches else matches.sortedBy { e -> e.speed?.let { it.isFinite() && it < keepsUpAt } == true }
             Sort.NAME -> matches.sortedWith(name)
             Sort.DOWNLOAD_SIZE -> matches.sortedWith(compareBy<Entry> { it.downloadBytes?.takeIf { n -> n > 0 } == null }
                 .thenBy { it.downloadBytes?.takeIf { n -> n > 0 } ?: Long.MAX_VALUE }.then(name))

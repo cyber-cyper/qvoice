@@ -365,9 +365,60 @@ leave its trademark out of the name: the credit line and each pack's README.txt 
 
 Afrikaans: speakers 2, 6 and 3 of nine, the clearest (median error 0.12, 0.18, 0.18).
 
-Still without a natural voice: Persian, Thai, Malay, Filipino, Burmese, Khmer,
-Amharic, Cantonese, Hebrew, Serbian, Norwegian, Uzbek, Azerbaijani, Pashto,
-Somali, Zulu, Xhosa, Javanese, Sinhala, among others.
+## Search of 26 December 2026: Piper's clean voices (roadmap L9, D-078)
+
+Source: `rhasspy/piper-voices` at `6992629d6fdf`, chosen by Piper's own list of voices
+whose whole training chain allows commercial use; Persian: `alifthi/persian-TTS` at
+`6187d7638c4f` (CC BY 4.0, from Piper's LibriTTS-R base). Each finished pack read 12
+sentences of the Universal Declaration of Human Rights in sherpa-onnx 1.13.8 with the app's
+eSpeak data; Omnilingual ASR 300M wrote down what it heard. Letters it got wrong, mean
+(run 51945624799, Persian 51946526701):
+
+- up to 3 %: Polish (Gosia 1, Darkman 1), Spanish 1/1, Czech 1, Ukrainian 1, Bulgarian 2,
+  Italian 2, Russian Natasha 2, Dutch Pim 2, German Thorsten 2, French Siwis 3, Finnish 3,
+  Romanian 3, Hungarian Anna 3, Flemish 3, Basque Antton 3
+- 4 to 7 %: Basque Maider 4, French Gilles 5, Hungarian Imre 5, Russian Dmitri 5, Norwegian 5,
+  Swedish 5, Slovak 5, Vietnamese 5, Estonian 5/5/6/7, German Kerstin 6, Brazilian Portuguese 6
+- 9 to 12 %: Tatar 9, Sinhala 10/10, Persian 11/11, Welsh 11/11, Greek 12. Part of it is spelling (Greek
+  has five ways to write "i").
+
+Left out: Norwegian NVCC (20-42), European Portuguese Tugão (19-23), the weaker of two similar
+voices, and Persian's four men with five minutes of recordings each. Uzbek was on Piper's list
+but no longer in the repository. Whose recordings: `tools/piper/voices.py` and the notes of
+release `voices-6`.
+
+**With Piper's spelling tables (slice 69, D-079)**, same revision, same 12 sentences, run
+52297845816; letters wrong, mean of each speaker offered: Xhosa 1/1/1, Sesotho 10/14,
+Setswana 13/16. The recogniser runs words together in Sesotho and Setswana, which are written
+with many short words; that is a good part of their errors. All seven are women; volume set
+to about -21 dB. In the same run speech took 0.05 of its own length to make, like other Piper
+medium voices.
+
+## Arabic, 28 December 2026 (roadmap L9, D-080)
+
+Voice: `ar_JO-clartts-medium` at the same revision, CC BY 4.0 (ClArTTS, one man's audiobook
+in classical Arabic), fine-tuned from rdh. In the 12 sentences the recogniser got 4 % of the
+letters wrong (run 52319866884). In 90 sentences of the CATT test set: 22 % without vowels,
+8 % with libtashkeel as Piper uses it, 7 % as QVoice does.
+
+Which model adds the vowels, by the sounds eSpeak NG then makes (share of sounds that are
+wrong against the vowels written by people; test sets from github.com/abjadai/catt):
+
+| Model | Size | CATT set | WikiNews |
+|---|---|---|---|
+| none | | 25.1 % | 23.1 % |
+| **libtashkeel** (MIT) | 4.8 MB | 4.1 % | **1.4 %** |
+| rawi-v3 int8 (text2tashkeel 6.1.0a3, Apache-2.0) | 2.5 MB | **3.2 %** | 2.1 % |
+| CATT encoder-only (Apache-2.0; its published output) | larger | 3.5 % | 6.6 % |
+
+Any of them may have learned from texts of these sets, so the numbers only compare roughly.
+What decided: on some forty short everyday phrases libtashkeel made the fewest mistakes, and
+Piper uses it with this voice. All need the doubling mark written before the vowel, or eSpeak
+NG loses the vowel.
+
+Still without a natural voice: Thai, Malay, Filipino, Burmese, Khmer,
+Amharic, Cantonese, Hebrew, Serbian, Uzbek, Azerbaijani, Pashto, Somali, Zulu,
+Javanese, among others.
 
 ## Updating the catalogue
 

@@ -3,8 +3,8 @@ package com.riniso.qvoice.engine.everyvoice
 import com.riniso.qvoice.engine.indic.IndicNumbers
 
 /**
- * Whole numbers in words for the EveryVoice languages (D-074), 0 to
- * 999,999,999.
+ * Whole numbers in words for the EveryVoice languages (D-074) and those of
+ * [com.riniso.qvoice.engine.piper.PiperRules] (D-079), 0 to 999,999,999.
  *
  * Sources: 0–99 and the powers of ten from Google's UniNum (Apache-2.0) where
  * it has the language, Swahili's and Ewe's rules from Unicode CLDR, and for
@@ -29,6 +29,7 @@ internal object LocalNumbers {
         "ckb" to ::kurdish, "hil" to ::hiligaynon, "hne" to ::chhattisgarhi, "ee" to ::ewe, "ln" to ::lingala,
         "lg" to ::luganda, "ki" to ::kikuyu, "luo" to ::dholuo, "nd" to ::ndebele,
         "ig" to ::igbo, "ne" to ::nepali, "ht" to ::haitian, "tw" to ::twi, "om" to ::oromo, "ur" to ::urdu,
+        "xh" to ::xhosa, "st" to ::sesotho, "tn" to ::setswana,
     )
 
     private fun words(s: String): List<String> = s.split('|')
@@ -370,6 +371,78 @@ internal object LocalNumbers {
     // ---- Urdu: this voice reads Devanagari, and the numbers are Hindi's ----
 
     private fun urdu(n: Int): String = IndicNumbers.cardinal(n.toLong(), "hi")
+
+    // ---- Xhosa: "na-" (and) grows into the next word. UniNum writes "ishumi elina nye"; school books one word, as here ----
+
+    private val xhUnits = words("unothi|inye|zimbini|zintathu|zine|zintlanu|zintandathu|isixhenxe|isibhozo|ithoba")
+    private val xhAfter = words("|nanye|nambini|nantathu|nane|nantlanu|nesithandathu|nesixhenxe|nesibhozo|nethoba")
+    private val xhMa = words("||amabini|amathathu|amane|amahlanu|amathandathu|asixhenxe|asibhozo|alithoba")
+    private val xhZi = words("||ezibini|ezintathu|ezine|ezintlanu|ezintandathu|ezisixhenxe|ezisibhozo|ezilithoba")
+
+    private fun xhAnd(word: String): String = if (word.startsWith("i")) "ne${word.substring(1)}" else "n$word"
+
+    private fun xhBelow1000(n: Int): String {
+        if (n < 10) return xhUnits[n]
+        val tens = n % 100 / 10
+        val ten = if (tens == 0) "" else if (tens == 1) "ishumi" else "amashumi ${xhMa[tens]}"
+        // "ishumi elinanye" (11), "amashumi amabini ananye" (21)
+        val below100 = when {
+            n % 10 == 0 -> ten
+            tens == 0 -> ""
+            else -> "$ten ${if (tens == 1) "eli" else "a"}${xhAfter[n % 10]}"
+        }
+        if (n < 100) return below100
+        val hundred = if (n < 200) "ikhulu" else "amakhulu ${xhMa[n / 100]}"
+        return when {
+            n % 100 == 0 -> hundred
+            tens == 0 -> "$hundred ${xhAfter[n % 10]}"
+            else -> "$hundred ${xhAnd(below100)}"
+        }
+    }
+
+    /** "amawaka amabini", "amawaka alishumi", "amawaka angamashumi amabini". */
+    private fun xhScale(one: String, many: String, small: List<String>, prefix: String, k: Int): String = when {
+        k == 1 -> one
+        k < 10 -> "$many ${small[k]}"
+        else -> xhBelow1000(k).let { w -> if (w.startsWith("i")) "$many ${prefix}l$w" else "$many ${prefix}ng$w" }
+    }
+
+    private fun xhosa(n: Int): String {
+        if (n < 1000) return xhBelow1000(n)
+        val parts = ArrayList<String>(3)
+        if (n >= 1_000_000) parts += xhScale("isigidi", "izigidi", xhZi, "ezi", n / 1_000_000)
+        if (n / 1000 % 1000 > 0) parts += xhScale("iwaka", "amawaka", xhMa, "a", n / 1000 % 1000)
+        if (n % 1000 > 0) parts += if (n % 1000 < 10) xhAfter[n % 10] else xhBelow1000(n % 1000)
+        return parts.reduce { a, b -> "$a, ${if (b.startsWith("n")) b else xhAnd(b)}" }
+    }
+
+    // ---- Sesotho, in South Africa's spelling: 0-99 as UniNum has them ----
+
+    private val stUnits = words("noto|nngwe|pedi|tharo|nne|hlano|tshelela|supa|robedi|robong")
+    private val stAfter = words("|mong|mmedi|meraro|mene|mehlano|tsheletseng|supileng|robedi|robong")
+    private val stMa = words("||mabedi|mararo|mane|mahlano|tsheletseng|supileng|robedi|robong")
+
+    private fun sesotho(n: Int): String = when {
+        n < 10 -> stUnits[n]
+        n < 20 -> if (n == 10) "leshome" else "leshome le ${stAfter[n % 10]}"
+        n < 100 -> "mashome ${stMa[n / 10]}" + if (n % 10 == 0) "" else " a ${stAfter[n % 10]}"
+        n < 1000 -> join(if (n < 200) "lekgolo" else "makgolo a ${stMa[n / 100]}", n % 100, " le ", ::sesotho)
+        n < 1_000_000 -> join(if (n < 2000) "sekete" else "dikete tse ${sesotho(n / 1000)}", n % 1000, if (n % 1000 < 100) " le " else ", ", ::sesotho)
+        else -> join(if (n < 2_000_000) "milione" else "dimilione tse ${sesotho(n / 1_000_000)}", n % 1_000_000, ", ", ::sesotho)
+    }
+
+    // ---- Setswana: 1-99 as UniNum has them; its zero, "fela", means "only" ----
+
+    private val tnUnits = words("lefela|nngwe|pedi|tharo|nne|tlhano|thataro|supa|robedi|robongwe")
+    private val tnMa = words("||mabedi|mararo|mane|matlhano|mathataro|supa|robedi|robongwe")
+
+    private fun setswana(n: Int): String = when {
+        n < 10 -> tnUnits[n]
+        n < 100 -> join(if (n < 20) "some" else "masome a ${tnMa[n / 10]}", n % 10, " ", ::setswana)
+        n < 1000 -> join(if (n < 200) "lekgolo" else "makgolo a ${tnMa[n / 100]}", n % 100, " le ", ::setswana)
+        n < 1_000_000 -> join(if (n < 2000) "sekete" else "dikete tse ${setswana(n / 1000)}", n % 1000, if (n % 1000 < 100) " le " else ", ", ::setswana)
+        else -> join(if (n < 2_000_000) "milione" else "dimilione tse ${setswana(n / 1_000_000)}", n % 1_000_000, ", ", ::setswana)
+    }
 
     // ---- Northern Ndebele: "la-" (and) grows into the next word ----
 

@@ -4,13 +4,14 @@ import com.riniso.qvoice.engine.espeak.Espeak
 import com.riniso.qvoice.engine.espeak.EspeakModel
 import com.riniso.qvoice.engine.everyvoice.EveryVoiceModel
 import com.riniso.qvoice.engine.indic.IndicTinyModel
+import com.riniso.qvoice.engine.piper.PiperRulesModel
 import com.riniso.qvoice.voices.InstalledVoice
 import com.riniso.qvoice.voices.VoiceFamily
 import java.io.InputStream
 
 /**
- * Picks the runtime for a voice's family: Indic Tiny and EveryVoice voices run
- * on ONNX Runtime's Java API (D-062, D-063, D-074), the Basic voices on QVoice's own eSpeak
+ * Picks the runtime for a voice's family: Indic Tiny, EveryVoice and Piper's
+ * rule-table voices run on ONNX Runtime's Java API (D-062, D-063, D-074, D-079), the Basic voices on QVoice's own eSpeak
  * NG (D-070; it also tells an Indic Tiny voice how English words sound,
  * D-071), every other family on sherpa-onnx. One loader for
  * [EngineHost], so all kinds share its lock, memory budget and thread setting.
@@ -31,6 +32,7 @@ class FamilyModelLoader(
         when (voice.manifest.family) {
             VoiceFamily.INDIC_TINY -> IndicTinyModel.load(voice, threads(), espeak::ipa)
             VoiceFamily.EVERYVOICE -> EveryVoiceModel.load(voice, threads(), espeak::ipa, asset)
+            VoiceFamily.PIPER_RULES -> PiperRulesModel.load(voice, threads())
             VoiceFamily.ESPEAK -> EspeakModel.load(voice, espeak)
             else -> sherpa.load(voice, variant)
         }

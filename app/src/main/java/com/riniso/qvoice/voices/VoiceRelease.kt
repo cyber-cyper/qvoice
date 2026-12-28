@@ -38,5 +38,5 @@ object VoiceRelease {
 
     /** Shown with a Preview badge: new voices native speakers are still checking. */
     fun isPreview(manifest: VoiceManifest): Boolean =
-        manifest.family == VoiceFamily.INDIC_TINY || manifest.family == VoiceFamily.EVERYVOICE
+        manifest.family in setOf(VoiceFamily.INDIC_TINY, VoiceFamily.EVERYVOICE, VoiceFamily.PIPER_RULES)
 }

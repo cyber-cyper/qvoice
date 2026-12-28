@@ -1,0 +1,60 @@
+# Builds QVoice's packs of Piper's spelling-table voices (Xhosa, Sesotho,
+# Setswana; D-079), lets a speech recogniser check them, and, with "[release]"
+# in the commit message, adds them to the release voices-6 while that is still
+# an unpublished draft. A published release is never changed.
+name: Rule voices
+
+on:
+  push:
+    branches: [southern-africa]
+    paths: ["tools/piper/make_rule_packs.py", "tools/packs/piper-*/**", ".github/workflows/rule-voices.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  packs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          set -euo pipefail
+          pip install -q huggingface_hub onnx onnxruntime numpy sherpa-onnx==1.13.8
+          mkdir "$RUNNER_TEMP/tools" && cd "$RUNNER_TEMP/tools"
+          curl -fsSL https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12.tar.bz2 | tar xj
+          fetch() { git init -q "$1" && git -C "$1" fetch -q --depth 1 "$2" "$3" && git -C "$1" checkout -q FETCH_HEAD; }
+          fetch udhr https://github.com/eric-muller/udhr e6a1b6f8cb048fba115d6b81bab47875a4eca0d8
+          fetch piper1-gpl https://github.com/OHF-Voice/piper1-gpl 5c537beb366e6bec94f217a8a8953362d68b9922
+      - name: Build and check
+        run: python tools/piper/make_rule_packs.py build "$RUNNER_TEMP/tools" packs
+      - name: Describe for the catalogue
+        run: |
+          set -euo pipefail
+          python3 tools/catalog/make_catalog.py --measure packs > measured.jsonl
+          sed 's/^/MEASURED /' measured.jsonl; test "$(wc -l < measured.jsonl)" = 3
+      - name: Add them to the draft release
+        if: ${{ contains(github.event.head_commit.message, '[release]') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          test "$(gh release view voices-6 --json isDraft --jq .isDraft)" = "true"
+          gh release download voices-6 -p SHA256SUMS.txt -D old
+          cd packs
+          { grep -v -F "$(ls *.tar.bz2)" ../old/SHA256SUMS.txt; sha256sum *.tar.bz2; } > ../SHA256SUMS.txt
+          gh release view voices-6 --json body --jq .body > ../notes-before.md
+          python3 ../tools/piper/release_notes.py . ../notes-before.md > ../notes.md
+          gh release upload voices-6 ./*.tar.bz2 ../SHA256SUMS.txt --clobber
+          gh release edit voices-6 --draft --notes-file ../notes.md \
+            --title "Voices: fast voices for 19 languages, natural voices for 9 more (Piper), set 6"
+          gh release view voices-6 --json assets --jq '.assets | length'

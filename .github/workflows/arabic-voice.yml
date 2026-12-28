@@ -1,0 +1,58 @@
+# Builds QVoice's Arabic pack (D-080): Piper's voice and the model that adds the
+# short vowels. A speech recogniser checks it. With "[release]" in the commit
+# message it goes into a new draft release, voices-7, for the owner to publish.
+name: Arabic voice
+
+on:
+  push:
+    branches: [arabic]
+    paths: ["tools/piper/make_packs.py", "tools/piper/arabic_vowels.py", ".github/workflows/arabic-voice.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  pack:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          set -euo pipefail
+          pip install -q huggingface_hub onnx onnxruntime numpy sherpa-onnx==1.13.8
+          mkdir "$RUNNER_TEMP/tools" && cd "$RUNNER_TEMP/tools"
+          sherpa=https://github.com/k2-fsa/sherpa-onnx/releases/download
+          curl -fsSL $sherpa/asr-models/sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12.tar.bz2 | tar xj
+          curl -fsSL $sherpa/tts-models/espeak-ng-data.tar.bz2 | tar xj
+          fetch() { git init -q "$1" && git -C "$1" fetch -q --depth 1 "$2" "$3" && git -C "$1" checkout -q FETCH_HEAD; }
+          fetch udhr https://github.com/eric-muller/udhr e6a1b6f8cb048fba115d6b81bab47875a4eca0d8
+          fetch piper1-gpl https://github.com/OHF-Voice/piper1-gpl 5c537beb366e6bec94f217a8a8953362d68b9922
+      - name: Build and check
+        run: python tools/piper/make_packs.py "$RUNNER_TEMP/tools" packs ar_JO-clartts-medium
+      - name: Describe for the catalogue
+        run: |
+          set -euo pipefail
+          python3 tools/catalog/make_catalog.py --measure packs > measured.jsonl
+          sed 's/^/MEASURED /' measured.jsonl; test "$(wc -l < measured.jsonl)" = 1
+      - name: Put it into a draft release
+        if: ${{ contains(github.event.head_commit.message, '[release]') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: voices-7
+        run: |
+          set -euo pipefail
+          state=$(gh api "repos/$GH_REPO/releases?per_page=100" --paginate \
+            --jq ".[] | select(.tag_name == \"$TAG\") | if .draft then \"draft\" else \"published\" end")
+          if [ -n "$state" ]; then echo "::error::$TAG exists already ($state)."; exit 1; fi
+          (cd packs && sha256sum *.tar.bz2 | tee ../SHA256SUMS.txt)
+          gh release create "$TAG" --draft --latest=false --target main --title "Voices: Arabic (Piper), set 7" \
+            --notes-file tools/piper/voices-7.md packs/*.tar.bz2 SHA256SUMS.txt

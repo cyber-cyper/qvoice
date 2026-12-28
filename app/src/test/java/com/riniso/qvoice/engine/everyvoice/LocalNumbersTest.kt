@@ -10,12 +10,12 @@ class LocalNumbersTest {
 
     private fun say(n: Int, language: String) = LocalNumbers.cardinal(n, language)
 
-    /** 0–99 against Google's UniNum for the thirteen languages it covers. */
+    /** 0–99 against Google's UniNum for fifteen of the languages it covers (its Xhosa splits words; see PiperRulesTest). */
     @Test
     fun belowAHundredAsUniNumWritesThem() {
         // Shona writes "ne" and the digit as one word ("gumi nembiri"); UniNum splits it.
         val rows = javaClass.getResourceAsStream("/everyvoice/uninum.tsv")!!.bufferedReader().readLines().filter { !it.startsWith("#") }
-        assertEquals(1300, rows.size)
+        assertEquals(1500, rows.size)
         for (row in rows) {
             val (language, n, expected) = row.split('\t')
             val here = when {
@@ -24,6 +24,8 @@ class LocalNumbersTest {
                 language == "ny" && n.length == 2 && n[0] == '7' -> expected.replaceFirst("asanu ndi ziwiri", "asanu ndi awiri")
                 // The training text's spelling of eight.
                 language == "ig" -> expected.replace("asato", "asatọ")
+                // UniNum's zero means "only".
+                language == "tn" && n == "0" -> "lefela"
                 // UniNum's 93 has "sadii"; its other nine rows ending in three have "sadi".
                 language == "om" && n == "93" -> expected.replace("sadii", "sadi")
                 else -> expected

@@ -18,7 +18,8 @@ with each full licence text (bundled under `app/src/main/assets/licenses/`).
 | piper-phonemize (Michael Hansen) | Phoneme-to-token glue; compiled into the JNI library | MIT | inside the AAR |
 | ONNX Runtime (Microsoft Corporation) | Neural network inference | MIT | `libonnxruntime.so` inside the AAR; its Java API (`app/libs/onnxruntime-java-1.28.2.jar`) and `libonnxruntime4j_jni.so` from the 1.28.2 Android build at https://github.com/csukuangfj/onnxruntime-libs/releases/tag/v1.28.2 |
 | Indian number words (Sulabh Katiyar's Indic Tiny TTS text normaliser; tables from AI4Bharat indic_numtowords 1.1.0) | How Tamil and the other Indian voices read numbers; ported to Kotlin | MIT | `engine/indic/TamilRules.kt`, `IndicNumbers.kt`, `IndicNumberTables.kt`; notice in `assets/licenses/MIT-indic-numbers.txt` |
-| UniNum (Google LLC), https://github.com/google/UniNum at b3d9064 | Number names 0–99 for Yoruba, Hiligaynon, Chhattisgarhi, Nepali and Haitian Creole; the other EveryVoice languages' number rules were checked against it | Apache-2.0 | `engine/everyvoice/LocalNumberTables.kt` |
+| UniNum (Google LLC), https://github.com/google/UniNum at b3d9064 | Number names 0–99 for Yoruba, Hiligaynon, Chhattisgarhi, Nepali and Haitian Creole; the other EveryVoice languages', the Sesotho and the Setswana number rules were checked against it | Apache-2.0 | `engine/everyvoice/LocalNumberTables.kt` |
+| piper1-gpl (OHF-Voice), https://github.com/OHF-Voice/piper1-gpl at 5c537beb | Its spelling rules, `phonemize_rules.py`, ported to Kotlin; reference texts for the tests made with it | **GPL-3.0-or-later** | `engine/piper/PiperRules.kt` |
 | Word list for Urdu script, from wordfreq 3.1.1's word frequencies (Robyn Speer, https://github.com/rspeer/wordfreq; built on Wikipedia, OPUS OpenSubtitles 2018, SUBTLEX by Marc Brysbaert et al., Google Books Ngrams http://books.google.com/ngrams, the Leeds Internet Corpus, ParaCrawl and others), with spellings chosen from proposals by indic-trans (Irshad Ahmad Bhat) and corrected by hand | Lets the Urdu voice read Urdu script | **CC BY-SA 4.0** (this file) | `assets/everyvoice/urdu.txt`, made by `tools/urdu/make_urdu.py` |
 | KittenTTS nano 0.8, fp32 (KittenML) | The built-in English voice | Apache-2.0 | `assets/bundled/kitten-nano-en/` (with its LICENSE) |
 | Sonic (Bill Cox) | Time-stretch and pitch for fast speech; vendored with small changes noted at the top of the file | Apache-2.0 | `engine/sonic/Sonic.java` |
@@ -85,14 +86,18 @@ docs/CATALOGUE.md.
 | Piper Kazakh (issai, 6 speakers) and Raya (fast) | rhasspy/piper-voices; recordings: ISSAI, Nazarbayev University (KazakhTTS) | Recordings CC BY 4.0 |
 | Piper Pau (Catalan) | rhasspy/piper-voices; recordings: UPC TALP Research Center (FestCat) | Recordings CC BY-SA 3.0 ES |
 | Piper Salka and Steinn (Icelandic) | rhasspy/piper-voices; recordings: Reykjavík University and RÚV (Talrómur) | Recordings CC BY 4.0 |
+| Piper voices in QVoice's release voices-6 (Spanish, French, German, Italian, Portuguese, Russian, Ukrainian, Polish, Dutch, Czech, Slovak, Hungarian, Romanian, Bulgarian, Greek, Finnish, Estonian, Swedish, Vietnamese, Norwegian, Sinhala, Basque, Welsh, Tatar; a description and a fixed volume added by QVoice) | rhasspy/piper-voices; recordings: per voice in `tools/piper/voices.py`; many fine-tuned from Hi-Fi TTS (NVIDIA, OpenSLR 109) | Recordings CC0, CC BY 3.0, CC BY 4.0, CC BY-SA 4.0 (Sinhala) and Apache-2.0 (Ukrainian); Hi-Fi TTS CC BY 4.0 |
+| Persian (same changes) | Ali Fathi (alifthi/persian-TTS); recordings: ManaTTS, GPTInformal, FLEURS; base: LibriTTS-R | CC BY 4.0 |
 | Indic Tiny TTS: Hindi, Bengali, Marathi, Telugu, Gujarati, Kannada, Odia, Malayalam, Punjabi, Assamese, Tamil, Indian English (unchanged) | Sulabh Katiyar (models); recordings: AI4Bharat Rasa, and IISc SPIRE Lab's SYSPIN corpus for the Marathi male, Kannada female and both Indian English voices; vocoder: Vocos (charactr) | Models and recordings CC BY 4.0; vocoder MIT |
+| Piper Arabic, in voices-7 (a description and a fixed volume added by QVoice), with libtashkeel, unchanged, for the vowels | rhasspy/piper-voices; recordings: ClArTTS (MBZUAI, https://www.clartts.com/); vowels: libtashkeel, Copyright (c) 2023 Musharraf, https://github.com/mush42/libtashkeel | Recordings CC BY 4.0; libtashkeel MIT (text in the archive) |
+| Piper Xhosa, Sesotho and Setswana, in voices-6 (models unchanged; `piper-rules.json` made by QVoice) | rhasspy/piper-voices; recordings: Google and North-West University (OpenSLR 32); fine-tuned from Hi-Fi TTS (NVIDIA, OpenSLR 109). Spelling tables: piper1-gpl, with material from orthography2ipa (TigreGotico), Epitran (David Mortensen) and Unicode CLDR | Voices and recordings CC BY-SA 4.0; Hi-Fi TTS CC BY 4.0; tables GPL-3.0-or-later, their sources Apache-2.0, MIT and Unicode License v3 (texts in each archive) |
 | EveryVoice: Urdu, Swahili, Hausa, Yoruba, Igbo, Oromo, Nepali, Lingala, Shona, Chichewa, Chhattisgarhi, Twi, Haitian Creole, Luganda, Central Kurdish, Hiligaynon, Kikuyu, Ewe, Dholuo, Northern Ndebele (converted and made smaller by QVoice) | OpenBibleTTS (models, https://huggingface.co/multilingual-tts); recordings: Biblica, Inc., Davar Partners International, Hosanna, Bridge Connectivity Solutions Pvt. Ltd. (Urdu) and Ron Smith (Haitian Creole), per language in `docs/CATALOGUE.md`; vocoder: Vocos 22 kHz, Language Technologies Unit, Barcelona Supercomputing Center | Models and recordings CC BY-SA 4.0; vocoder Apache-2.0. The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible. |
 | Afrikaans (Mimic 3, google-nwu; unchanged) | Mycroft AI; recordings: Google and North-West University (OpenSLR 32) | CC BY-SA 4.0 |
 
 Kokoro, Afrikaans and the Piper voices phonemize with eSpeak NG and reuse QVoice's
 shared eSpeak NG data (GPL-3.0-or-later; each archive's copy was checked
-byte-identical to it and is not installed again). Supertonic and EveryVoice
-don't use eSpeak NG.
+byte-identical to it and is not installed again). Supertonic, EveryVoice and the
+Piper voices for Xhosa, Sesotho and Setswana don't use eSpeak NG.
 
 ## Design sources
 

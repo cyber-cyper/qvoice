@@ -88,7 +88,7 @@ object ScriptDetector {
         "tl", "sw", "cy", "ga", "is", "lb", "ca", "eu", "gl", "mt", "af", "zu", "yo", "eo",
         "an", "ee", "gd", "gn", "ha", "hak", "haw", "hil", "ht", "ia", "ig", "io", "jbo", "ki", "kl", "ku", "la",
         "lfn", "lg", "ln", "ltg", "luo", "mi", "mto", "nci", "nd", "ny", "om", "pap", "qu", "quc", "smj", "sn",
-        "tk", "tn", "tw" -> Script.LATIN
+        "tk", "tn", "tw", "st", "xh" -> Script.LATIN
         else -> null
     }
 

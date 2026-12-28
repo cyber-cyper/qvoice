@@ -3,7 +3,7 @@ package com.riniso.qvoice.voices
 import java.io.File
 
 /**
- * Model families QVoice can run: all but [INDIC_TINY], [EVERYVOICE] and [ESPEAK] on sherpa-onnx. [key] is
+ * Model families QVoice can run: all but [INDIC_TINY], [EVERYVOICE], [PIPER_RULES] and [ESPEAK] on sherpa-onnx. [key] is
  * the spelling used in voice manifests (qvoice-voice.json) and must never
  * change once shipped.
  *
@@ -32,6 +32,13 @@ enum class VoiceFamily(val key: String) {
      * `config` in `extra` (QVoice's everyvoice.json).
      */
     EVERYVOICE("everyvoice"),
+
+    /**
+     * A Piper voice for a language eSpeak NG can't read, with a spelling
+     * table instead (D-079); run on ONNX Runtime's Java API. Files: `model`,
+     * and `config` in `extra` (QVoice's piper-rules.json).
+     */
+    PIPER_RULES("piper_rules"),
 
     /**
      * eSpeak NG's own synthesizer, the Basic voices (D-070), run by QVoice's

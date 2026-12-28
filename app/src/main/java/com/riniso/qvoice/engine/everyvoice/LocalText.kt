@@ -7,7 +7,7 @@ import java.util.Locale
 
 /**
  * Turns text a TTS client sends into text an EveryVoice model can say
- * (D-074). Like [com.riniso.qvoice.engine.indic.IndicText] it **never refuses
+ * (D-074), or a Piper voice with a spelling table (D-079). Like [com.riniso.qvoice.engine.indic.IndicText] it **never refuses
  * text**: these models know the letters of one language, a few marks, and
  * nothing else — not even digits, which their training text had but nobody
  * read out. In this order:
@@ -23,7 +23,7 @@ import java.util.Locale
  * 5. everything else becomes a space.
  */
 class LocalText(
-    private val config: EveryVoiceConfig,
+    private val config: VoiceLetters,
     /** Writes English words in the voice's script; null: Latin letters are said as they are, or skipped. */
     private val english: EnglishWords? = null,
     /** For the Urdu voice. */
@@ -112,6 +112,7 @@ class LocalText(
     private fun numbersIn(raw: String): String {
         var text = raw.map { c -> Character.digit(c, 10).let { if (c > '\u007F' && it >= 0) '0' + it else c } }.joinToString("")
             .replace('\u066B', '.').replace('\u066C', ',').replace('\u066A', '%')
+        if (words.currency(RAND) != null) text = southAfrican(text)
         text = isoDate.replace(text) { m -> date(m.groupValues[3], m.groupValues[2], m.groupValues[1]) ?: m.value }
         text = dayFirstDate.replace(text) { m -> date(m.groupValues[1], m.groupValues[3], m.groupValues[4]) ?: m.value }
         text = clock.replace(text) { m ->
@@ -127,6 +128,10 @@ class LocalText(
             " ${spoken(body, fraction, after.trim() == "%", currency)} "
         }
     }
+
+    /** "R1 500,50" → "¤1500.50": rand before the number, a space between thousands and a comma before cents. */
+    private fun southAfrican(text: String): String =
+        rand.replace(text) { m -> RAND + m.value.drop(1).filterNot { it == ' ' || it == '\u00A0' } }.replace(decimalComma, "$1.$2")
 
     private fun date(day: String, month: String, year: String): String? {
         val d = day.toInt()
@@ -205,7 +210,10 @@ class LocalText(
         private val dayFirstDate = Regex("(?<!\\d)(\\d{1,2})([/.-])(\\d{1,2})\\2(\\d{4})(?!\\d)")
         private val clock = Regex("(?<![\\d:.])(\\d{1,2}):(\\d{2})(?![\\d:])")
         private val code = Regex("(?i)\\b(OTP|PIN|CVV|code)(\\s*(?:is|:|-)?\\s*)(\\d{3,12})(?!\\d)")
-        private val number = Regex("([$€£₹₦₵¥]?)\\s*(\\d+(?:,\\d{2,3})*)(?:\\.(\\d{1,4}))?(\\s?%|\\s?[$€£₹₦₵¥])?")
+        private val number = Regex("([$€£₹₦₵¥¤]?)\\s*(\\d+(?:,\\d{2,3})*)(?:\\.(\\d{1,4}))?(\\s?%|\\s?[$€£₹₦₵¥])?")
+        private const val RAND = '¤'
+        private val rand = Regex("(?<![\\p{L}\\p{M}\\d])R[ \u00A0]?\\d{1,3}(?:[ \u00A0]\\d{3})*(?=\\D|$)|(?<![\\p{L}\\p{M}\\d])R\\d+")
+        private val decimalComma = Regex("(?<![\\d,.])(\\d+),(\\d{1,2})(?![\\d,])")
         private val initials = Regex("(?<![\\p{L}\\p{M}])(?:(?:[A-Z]\\.){2,}|[A-Z]{2,6})(?![\\p{L}\\p{M}])")
         private val latinWord = Regex("[A-Za-z][A-Za-z']*")
         private val spaces = Regex("\\s+")
@@ -289,6 +297,9 @@ internal class LocalWords private constructor(
             "ht" to LocalWords("vigil", "%s pou san", money("dola", euro = "ero"), letters = frenchLetters),
             "tw" to LocalWords(null, "ɔha mu %s", money("dɔla"), currencyFirst = true),
             "om" to LocalWords(null, "dhibbeentaa %s", money("doolaara", euro = "yuuroo"), currencyFirst = true),
+            "xh" to LocalWords(null, "%s ekhulwini", money("iidola", "iiyuro", "iiponti", "iirupi", "iinaira", "iisidi", "iiyen") + ('¤' to "iirandi"), currencyFirst = true),
+            "st" to LocalWords(null, "diperesente tse %s", money("didolara", "diyuro", "diponto", "dirupi", "dinaira", "disidi", "diyene") + ('¤' to "diranta"), currencyFirst = true),
+            "tn" to LocalWords(null, "diperesente di le %s", money("didolara", "diyuro", "diponto", "dirupi", "dinaira", "disidi", "diyene") + ('¤' to "diranta"), currencyFirst = true),
             "ur" to LocalWords("इशारिया", "%s फ़ीसद", money("डॉलर", "यूरो", "पाउंड", "रुपये", "नायरा", "सेडी", "येन"), letters = null),
         )
         private val none = LocalWords(null, "%s", emptyMap(), letters = null)

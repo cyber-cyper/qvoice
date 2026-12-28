@@ -279,6 +279,29 @@ this file. On the phone, in QVoice debug:
 
 Report only what went wrong, if anything.
 
+## Slice 69 — Xhosa, Sesotho, Setswana — 1 minute
+
+In Voices pick **Xhosa**, download "Xhosa (Piper)" and tap
+**Try** on the three speakers. If you know someone who speaks one of the three languages,
+let them hear it, numbers most of all ("R1 500", "2026").
+
+Automatic: `PiperRulesTest` (the sounds against Piper's own code, numbers, rand),
+`LocalNumbersTest`, `CatalogJsonTest`, the workflow "Rule voices" (every voice read 12
+sentences to a recogniser) and "Device check" (Xhosa downloaded, installed and spoken in the
+shrunk build).
+
+## Slice 68 — fast voices — 3 minutes
+
+In Voices pick **Spanish**: "Spanish (Piper)" stands
+above Supertonic and Kokoro on a phone like the M31. Download it, tap **Try** on both
+speakers, then paste a Spanish text in the reader: it reads without pauses. If you know
+someone who speaks one of the languages, let them hear theirs; Persian matters most,
+because its writing leaves the short vowels out and the voice has to guess them.
+
+Automatic: `CatalogJsonTest`, `VoiceDiscoveryTest`, `BasicVoicesTest`, the workflow "Piper
+voices" (every voice read 12 sentences to a recogniser) and "Device check" (Spanish and Persian
+downloaded, installed and spoken in the shrunk build).
+
 ## Slice 67 — the reader recognises the language — 2 minutes
 
 On a phone set to English:

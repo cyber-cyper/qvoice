@@ -12,7 +12,7 @@ import org.json.JSONObject
  */
 class EveryVoiceConfig(
     /** ISO 639 code, as in the manifest's language tag. */
-    val language: String,
+    override val language: String,
     /**
      * Letters and marks the model learned → id. Some are several characters
      * ("ẹ́", "क्ष"), so a text is read longest match first. Punctuation the
@@ -20,14 +20,14 @@ class EveryVoiceConfig(
      */
     private val symbols: Map<String, Long>,
     /** The character this language's training text writes in "ng'ombe". */
-    val apostrophe: Char?,
+    override val apostrophe: Char?,
     /** In the order of QVoice's speaker ids. */
     private val speakers: List<SpeakerConfig>,
     val melChannels: Int,
     val nFft: Int,
     val hop: Int,
     val sentencePauseMs: Int,
-) {
+) : VoiceLetters {
     private val longest = symbols.keys.maxOf { it.length }
 
     /** The model's own speaker number, and the volume that makes the voices about equally loud. */
@@ -35,13 +35,12 @@ class EveryVoiceConfig(
 
     fun speaker(sid: Int): SpeakerConfig = speakers.getOrElse(sid) { speakers[0] }
 
-    /** The length of the longest symbol [text] has at [at]; 0: the model has none. */
-    fun symbolAt(text: CharSequence, at: Int): Int {
+    override fun symbolAt(text: CharSequence, at: Int): Int {
         for (n in minOf(longest, text.length - at) downTo 1) if (text.subSequence(at, at + n).toString() in symbols) return n
         return 0
     }
 
-    operator fun contains(symbol: String): Boolean = symbol in symbols
+    override operator fun contains(symbol: String): Boolean = symbol in symbols
 
     /** [text] (from [LocalText.prepare]) as the model's ids. */
     fun ids(text: String): LongArray {

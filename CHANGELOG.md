@@ -10,10 +10,12 @@ The detailed notes ChatGPT wrote for each of slices 25A–32B3A4W (test counts,
 owner build logs, limitations) are in commit `8027f6b` and on the branch
 `research/tamil-32B3A4W`, in this file and in `docs/TESTING.md`.
 
-## 1.5.0 (versionCode 8), in progress — slices 68 and 69, fast voices for the big languages, natural ones for nine more
+## 1.5.0 (versionCode 8), ready to upload — slices 68 and 69, fast voices for the big languages, natural ones for nine more
 
-Needs release `voices-6` published first (35 archives: 32 built by the workflow
-"Piper voices", run 51946526701, and 3 by "Rule voices", run 52297845816).
+`voices-6` published by the owner on 28 Dec 2026 (35 archives: 32 built by the workflow
+"Piper voices", run 51946526701, and 3 by "Rule voices", run 52297845816). "Device
+check" passed the same day (run 52299395321): Spanish, Persian and Xhosa downloaded,
+installed and spoken in the shrunk build.
 
 - **Fast voices for 19 languages** that had only Supertonic (and Kokoro), which
   most cheaper phones can't keep up with: Spanish, French, German, Italian,

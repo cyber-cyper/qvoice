@@ -111,7 +111,7 @@ ChatGPT's per-slice backlog (25A–32B3A4W) is in commit `8027f6b`.
     (Thai and Amharic were weak in the sandbox round trip).
     **Slice 66 built (26 Dec 2026, for 1.3.0):** text in another writing goes to a
     voice that reads it, or to the library (D-076).
-    **L9, slice 68 built (26 Dec 2026, for 1.5.0; `voices-6` waits to be published):**
+    **L9, slice 68 built (26 Dec 2026, for 1.5.0; `voices-6` published 28 Dec):**
     Piper voices with a clean licence chain: fast ones for 19 languages, natural ones for
     Persian, Norwegian, Sinhala, Basque, Welsh and Tatar (D-078).
     **Slice 69 built (28 Dec 2026, also for 1.5.0, same `voices-6`):** Xhosa, Sesotho and

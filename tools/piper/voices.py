@@ -105,7 +105,7 @@ RECORDINGS = {
     "xh_ZA-google-medium": "Recordings: Google and North-West University (OpenSLR 32), CC BY-SA 4.0",
     "st_ZA-google-medium": "Recordings: Google and North-West University (OpenSLR 32), CC BY-SA 4.0",
     "tn_ZA-google-medium": "Recordings: Google and North-West University (OpenSLR 32), CC BY-SA 4.0",
-    "ar_JO-clartts-medium": "Recordings: ClArTTS (MBZUAI) · vowels: libtashkeel (Musharraf Omer, MIT)",
+    "ar_JO-clartts-medium": "Recordings: ClArTTS (MBZUAI) · vowels: libtashkeel (Musharraf, mush42, MIT)",
     "alifthi/persian-TTS": "Ali Fathi (github.com/alifthi) · recordings: ManaTTS and GPTInformal (CC0), FLEURS (Google) · base: LibriTTS-R (Google)",
     "no_NO-talesyntese-medium": "Recordings: National Library of Norway (Språkbanken)",
     "si_LK-google-medium": "Recordings: Google (OpenSLR 30), CC BY-SA 4.0",
@@ -157,7 +157,9 @@ def summary(v):
         who = f"{count[f]} female and {count[m].lower()} male {language} voice{'s' if m > 1 else ''}"
     else:
         who = f"{count[len(genders)]} {language} {genders[0]} voices"
-    return who.replace("A Estonian", "An Estonian").replace("A Italian", "An Italian").replace("A Ukrainian", "A Ukrainian") + ", clear and fast enough for any phone."
+    if who[:3] in ("A A", "A E", "A I"):
+        who = "An" + who[1:]
+    return who + ", clear and fast enough for any phone."
 
 
 if __name__ == "__main__":  # voices.py <part> <parts>: the names one job builds

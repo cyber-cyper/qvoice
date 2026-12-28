@@ -260,7 +260,7 @@ def build(v, tools, out, hear, sources):
     source = (f"The voice is https://huggingface.co/{v.voice} at revision {PERSIAN_REVISION}, by Ali Fathi, CC BY 4.0." if v is PERSIAN else
               f"The voice is {v.voice} from https://huggingface.co/rhasspy/piper-voices at revision {PIPER_REVISION}. Its recordings: {v.license}, see MODEL_CARD."
               + (" It was fine-tuned from en_US-hifi_tts_92-medium: Hi-Fi Multi-Speaker English TTS Dataset, https://www.openslr.org/109/, CC BY 4.0." if v.base == HIFI else "")
-              + ("\n\nvowels.onnx adds the short vowels Arabic is written without: libtashkeel, https://github.com/mush42/libtashkeel, by Musharraf Omer, MIT,\n"
+              + ("\n\nvowels.onnx adds the short vowels Arabic is written without: libtashkeel, https://github.com/mush42/libtashkeel, by Musharraf, mush42, MIT,\n"
                  "see VOWELS-LICENSE.txt; unchanged, from https://github.com/OHF-Voice/piper1-gpl." if v is ARABIC else ""))
     with open(f"{pack}/README.txt", "w", encoding="utf-8") as f:
         f.write(README.format(id=pack_id(v), source=source, card="its page on Hugging Face, here as MODEL_CARD" if v is PERSIAN else "MODEL_CARD"))

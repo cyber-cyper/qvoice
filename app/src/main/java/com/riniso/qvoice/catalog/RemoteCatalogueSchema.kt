@@ -27,6 +27,7 @@ internal object RemoteCatalogueSchema {
     private val OWN_DOWNLOAD = Regex("https://github\\.com/cyber-cyper/qvoice/releases/download/voices-[1-9][0-9]{0,3}/")
     private val INDIC = setOf("text_encoder", "config")
     private val CONFIG = setOf("config")
+    private val VOWELS = setOf("vowels")
     private val withoutEspeak = setOf(VoiceFamily.SUPERTONIC, VoiceFamily.INDIC_TINY, VoiceFamily.EVERYVOICE, VoiceFamily.PIPER_RULES)
     private val ID = Regex("[A-Za-z0-9][A-Za-z0-9_.-]{0,119}")
     private val TAG = Regex("[A-Za-z]{2,3}(?:-[A-Za-z]{4})?(?:-(?:[A-Za-z]{2}|[0-9]{3}))?")
@@ -132,11 +133,17 @@ internal object RemoteCatalogueSchema {
             VoiceFamily.INDIC_TINY, VoiceFamily.EVERYVOICE -> common + setOf("vocoder", "extra")
             else -> invalid("family")
         }
-        o.fields(required, if (family in withoutEspeak) emptySet() else optional)
+        // Only a Piper voice for Arabic brings one: the model that adds its vowels (D-080).
+        o.fields(required, when (family) {
+            in withoutEspeak -> emptySet()
+            VoiceFamily.VITS -> optional + "extra"
+            else -> optional
+        })
         val extra = o.optionalObject("extra")?.let { e ->
             e.fields(when (family) {
                 VoiceFamily.INDIC_TINY -> INDIC
                 VoiceFamily.EVERYVOICE, VoiceFamily.PIPER_RULES -> CONFIG
+                VoiceFamily.VITS -> VOWELS
                 else -> SUPER
             })
             e.values.mapValues { (k, _) -> path(e.str(k)) }

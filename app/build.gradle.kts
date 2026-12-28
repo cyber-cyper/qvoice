@@ -92,7 +92,7 @@ android {
         // It also keeps a debug build of
         // this branch installable over the 1.1.1 one (Android refuses a lower
         // code: INSTALL_FAILED_VERSION_DOWNGRADE).
-        versionCode = 8
+        versionCode = 9
         // What Play and the About screen show; its last number goes up with
         // every upload, so testers and feedback emails tell builds apart.
         // 1.1.0, not 1.0.2: slices 21-33 are a major update (reader, Quick
@@ -102,7 +102,7 @@ android {
         // 1.3.0: natural voices for 21 more languages (slice 65).
         // 1.4.0: the reader recognises a text's language (slice 67).
         // 1.5.0: fast voices for 19 languages, natural ones for 6 more (slice 68).
-        versionName = "1.5.0"
+        versionName = "1.6.0"
 
         buildConfigField("String", "SOURCE_CODE_URL", "\"$sourceUrl\"")
 
@@ -118,7 +118,7 @@ android {
         debug {
             // Which development slice a test build is ("1.1.0-slice33");
             // release builds show the versionName alone.
-            versionNameSuffix = "-slice69"
+            versionNameSuffix = "-slice70"
             // Voice families still on trial (Indic Tiny Tamil, roadmap R4-R6):
             // listed in debug builds only (D-063).
             buildConfigField("boolean", "EXPERIMENTAL_VOICES", "true")
@@ -148,7 +148,7 @@ android {
         create("releaseCheck") {
             initWith(getByName("release"))
             applicationIdSuffix = ".debug"
-            versionNameSuffix = "-slice69-release"
+            versionNameSuffix = "-slice70-release"
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += "release"
         }

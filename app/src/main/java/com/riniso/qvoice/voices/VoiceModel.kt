@@ -156,7 +156,7 @@ data class LanguageConfig(
  * [extra] carries family-specific roles (Pocket: lm_flow, lm_main, encoder,
  * decoder, text_conditioner, vocab_json, token_scores_json; Supertonic:
  * duration_predictor, text_encoder, vector_estimator, vocoder, tts_json,
- * unicode_indexer, voice_style).
+ * unicode_indexer, voice_style; an Arabic Piper voice: vowels).
  */
 data class VoiceFiles(
     val model: String,

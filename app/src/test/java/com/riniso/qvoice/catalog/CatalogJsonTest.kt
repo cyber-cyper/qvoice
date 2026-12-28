@@ -2,6 +2,7 @@ package com.riniso.qvoice.catalog
 
 import com.riniso.qvoice.TestFiles
 import com.riniso.qvoice.engine.SpeedEstimate
+import com.riniso.qvoice.engine.arabic.ArabicVowelModel
 import com.riniso.qvoice.engine.piper.PiperRulesConfig
 import com.riniso.qvoice.service.SampleTexts
 import com.riniso.qvoice.service.TtsLocales
@@ -44,12 +45,13 @@ class CatalogJsonTest {
         for (e in catalog.entries) {
             val m = e.manifest
             assertTrue("${e.id}: bundled voices are not downloadable", e.id !in bundledIds)
-            // Indian voices come from QVoice's own releases (D-069; Tamil from its second, English from its third), EveryVoice and Afrikaans from its fifth (D-074), its own Piper packs from its sixth (D-078, D-079), the rest from the copies in its fourth (D-073).
+            // Indian voices come from QVoice's own releases (D-069; Tamil from its second, English from its third), EveryVoice and Afrikaans from its fifth (D-074), its own Piper packs from its sixth (D-078, D-079; Arabic from its seventh, D-080), the rest from the copies in its fourth (D-073).
             val base = when {
                 e.id == "indic-tiny-ta" -> CatalogJsonTestData.VOICES_2
                 e.id == "indic-tiny-en" -> CatalogJsonTestData.VOICES_3
                 m.family == VoiceFamily.INDIC_TINY -> CatalogJsonTestData.VOICES_1
                 m.family == VoiceFamily.EVERYVOICE || e.id.startsWith("vits-mimic3-af_ZA") -> CatalogJsonTestData.VOICES_5
+                e.id == "piper-ar_JO-clartts-medium" -> CatalogJsonTestData.VOICES_7
                 e.id.startsWith("piper-") -> CatalogJsonTestData.VOICES_6
                 else -> CatalogJsonTestData.BASE
             }
@@ -247,8 +249,8 @@ class CatalogJsonTest {
     @Test
     fun pipersCleanVoicesCarryTheirCredits() {
         val voices = catalog.entries.filter { it.id.startsWith("piper-") }
-        assertEquals(35, voices.size)
-        assertEquals(28, voices.map { it.manifest.languages.single().substringBefore('-') }.toSet().size)
+        assertEquals(36, voices.size)
+        assertEquals(29, voices.map { it.manifest.languages.single().substringBefore('-') }.toSet().size)
         for (e in voices) {
             val license = e.manifest.license
             // Languages eSpeak NG can't read have their own spelling table (D-079).
@@ -270,6 +272,8 @@ class CatalogJsonTest {
             // The exact version packed, model card included.
             assertTrue(e.id, Regex("https://huggingface.co/(rhasspy/piper-voices|alifthi/persian-TTS)/tree/[0-9a-f]{40}.*").matches(license.url))
         }
+        // Arabic is the one that brings a model for its vowels, and the engine looks for that role.
+        assertEquals(listOf("piper-ar_JO-clartts-medium"), voices.filter { ArabicVowelModel.FILE_ROLE in it.manifest.files.extra }.map { it.id })
         assertEquals("CC BY-SA 4.0", voices.single { it.id == "piper-si_LK-google-medium" }.manifest.license.name)
     }
 
@@ -317,4 +321,5 @@ private object CatalogJsonTestData {
     const val VOICES_3 = "https://github.com/cyber-cyper/qvoice/releases/download/voices-3/"
     const val VOICES_5 = "https://github.com/cyber-cyper/qvoice/releases/download/voices-5/"
     const val VOICES_6 = "https://github.com/cyber-cyper/qvoice/releases/download/voices-6/"
+    const val VOICES_7 = "https://github.com/cyber-cyper/qvoice/releases/download/voices-7/"
 }

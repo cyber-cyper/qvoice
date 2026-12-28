@@ -21,7 +21,7 @@ import glob, json, os, re, shutil, sys, tarfile, time, traceback, unicodedata
 import xml.etree.ElementTree as ET
 from collections import Counter
 import numpy as np
-from voices import HIFI, PERSIAN, PERSIAN_REVISION, PIPER_REVISION, RDH, SCRATCH, VOICES, pack_id
+from voices import ARABIC, HIFI, PERSIAN, PERSIAN_REVISION, PIPER_REVISION, RDH, SCRATCH, VOICES, pack_id
 
 LOUDNESS = -21.0  # dB RMS of speech, about where the Piper voices already in the library are
 MAX_CER = 0.16  # as for the EveryVoice packs; Greek, 0.13, was the weakest accepted
@@ -211,7 +211,13 @@ def build(v, tools, out, hear, sources):
     known = write_tokens(config, f"{pack}/tokens.txt")
     speakers = config["num_speakers"]
     offered = [sid for sid, _, _ in v.speakers]
-    texts = sentences(tools, v.text, 12)
+    texts, extra = sentences(tools, v.text, 12), {}
+    say = lambda s: s
+    if v is ARABIC:  # needs <tools>/piper1-gpl, at the commit in the workflow
+        from arabic_vowels import Vowels
+        folder = f"{tools}/piper1-gpl/src/piper_tts/tashkeel"
+        say = Vowels(folder)
+        extra = {"vowels.onnx": f"{folder}/model.onnx", "VOWELS-LICENSE.txt": f"{folder}/LICENSE"}
 
     def listen(gains):
         onnx.save(describe(onnx.load(model_file), config, espeak_voice, gains), f"{pack}/{name}")
@@ -221,7 +227,7 @@ def build(v, tools, out, hear, sources):
             for s in texts:
                 with Quiet() as q:
                     start = time.perf_counter()
-                    a = t.generate(s, sid=sid, speed=1.0)
+                    a = t.generate(say(s), sid=sid, speed=1.0)
                     spent += time.perf_counter() - start
                 unknown.update(re.findall(r"codepoint: \\?U\+(\w+)", q.text))
                 x = np.array(a.samples, np.float32)
@@ -249,14 +255,18 @@ def build(v, tools, out, hear, sources):
     print(f"INFO {v.voice}: espeak {espeak_voice}, {speakers} speaker(s), {config['audio']['sample_rate']} Hz, sounds it doesn't know: "
           f"{ {chr(int(k, 16)): n for k, n in unknown.items()} or 'none'}, symbols {len(known)}")
     shutil.copyfile(card_file, f"{pack}/MODEL_CARD")
+    for f, path in extra.items():
+        shutil.copyfile(path, f"{pack}/{f}")
     source = (f"The voice is https://huggingface.co/{v.voice} at revision {PERSIAN_REVISION}, by Ali Fathi, CC BY 4.0." if v is PERSIAN else
               f"The voice is {v.voice} from https://huggingface.co/rhasspy/piper-voices at revision {PIPER_REVISION}. Its recordings: {v.license}, see MODEL_CARD."
-              + (" It was fine-tuned from en_US-hifi_tts_92-medium: Hi-Fi Multi-Speaker English TTS Dataset, https://www.openslr.org/109/, CC BY 4.0." if v.base == HIFI else ""))
+              + (" It was fine-tuned from en_US-hifi_tts_92-medium: Hi-Fi Multi-Speaker English TTS Dataset, https://www.openslr.org/109/, CC BY 4.0." if v.base == HIFI else "")
+              + ("\n\nvowels.onnx adds the short vowels Arabic is written without: libtashkeel, https://github.com/mush42/libtashkeel, by Musharraf Omer, MIT,\n"
+                 "see VOWELS-LICENSE.txt; unchanged, from https://github.com/OHF-Voice/piper1-gpl." if v is ARABIC else ""))
     with open(f"{pack}/README.txt", "w", encoding="utf-8") as f:
         f.write(README.format(id=pack_id(v), source=source, card="its page on Hugging Face, here as MODEL_CARD" if v is PERSIAN else "MODEL_CARD"))
     archive = f"{pack}.tar.bz2"
     with tarfile.open(archive, "w:bz2", compresslevel=9) as t:
-        for f in ["README.txt", "MODEL_CARD", "tokens.txt", name]:
+        for f in ["README.txt", "MODEL_CARD", "tokens.txt", name, *extra]:
             i = t.gettarinfo(f"{pack}/{f}", f"{pack_id(v)}/{f}")
             i.mtime, i.uid, i.gid, i.uname, i.gname, i.mode = 0, 0, 0, "", "", 0o644
             with open(f"{pack}/{f}", "rb") as fh:
@@ -273,7 +283,7 @@ if __name__ == "__main__":
         # voice=model,config,card: files from disk, to try this script without Hugging Face.
         name, _, files = name.partition("=")
         try:
-            build(next(v for v in VOICES if v.voice == name), tools, out, hear, files.split(",") if files else None)
+            build(next(v for v in [ARABIC, *VOICES] if v.voice == name), tools, out, hear, files.split(",") if files else None)
         except Exception:
             traceback.print_exc()
             failed.append(name)

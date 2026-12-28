@@ -68,6 +68,10 @@ PERSIAN = Voice("alifthi/persian-TTS", "fa-IR", "pes_1", LIBRITTS, "CC BY 4.0", 
 
 VOICES = [PERSIAN] + PIPER
 
+# Reads vowelled text only; arabic_vowels.py adds the vowels (D-080). One man's audiobook in
+# classical Arabic. "ar": the written language of every Arab country, not Jordan's Arabic.
+ARABIC = Voice("ar_JO-clartts-medium", "ar", "arb", RDH, "CC BY 4.0", "Arabic", [(0, "Male", M)])
+
 # Languages eSpeak NG can't read: Piper's own spelling tables instead (D-079, make_rule_packs.py).
 # The other speakers were understood as well or a little less; two or three are enough choice.
 RULE_VOICES = [
@@ -101,6 +105,7 @@ RECORDINGS = {
     "xh_ZA-google-medium": "Recordings: Google and North-West University (OpenSLR 32), CC BY-SA 4.0",
     "st_ZA-google-medium": "Recordings: Google and North-West University (OpenSLR 32), CC BY-SA 4.0",
     "tn_ZA-google-medium": "Recordings: Google and North-West University (OpenSLR 32), CC BY-SA 4.0",
+    "ar_JO-clartts-medium": "Recordings: ClArTTS (MBZUAI) · vowels: libtashkeel (Musharraf Omer, MIT)",
     "alifthi/persian-TTS": "Ali Fathi (github.com/alifthi) · recordings: ManaTTS and GPTInformal (CC0), FLEURS (Google) · base: LibriTTS-R (Google)",
     "no_NO-talesyntese-medium": "Recordings: National Library of Norway (Språkbanken)",
     "si_LK-google-medium": "Recordings: Google (OpenSLR 30), CC BY-SA 4.0",
@@ -139,7 +144,7 @@ def license(v):
 NAMES = {"nb": "Norwegian", "si": "Sinhala", "eu": "Basque", "cy": "Welsh", "tt": "Tatar", "fa": "Persian", "es": "Spanish", "fr": "French", "de": "German",
          "it": "Italian", "pt": "Brazilian Portuguese", "ru": "Russian", "uk": "Ukrainian", "pl": "Polish", "nl": "Dutch", "cs": "Czech", "sk": "Slovak",
          "hu": "Hungarian", "ro": "Romanian", "bg": "Bulgarian", "el": "Greek", "fi": "Finnish", "et": "Estonian", "sv": "Swedish", "vi": "Vietnamese",
-         "xh": "Xhosa", "st": "Sesotho", "tn": "Setswana"}
+         "xh": "Xhosa", "st": "Sesotho", "tn": "Setswana", "ar": "Arabic"}
 
 
 def summary(v):

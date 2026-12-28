@@ -167,7 +167,7 @@ object SherpaConfigFactory {
                 provider = "cpu",
             )
             // Never sent here: FamilyModelLoader loads them with ONNX Runtime.
-            VoiceFamily.INDIC_TINY, VoiceFamily.EVERYVOICE -> throw EngineLoadException("${voice.id}: ${m.family.key} voices don't run on sherpa-onnx")
+            VoiceFamily.INDIC_TINY, VoiceFamily.EVERYVOICE, VoiceFamily.PIPER_RULES -> throw EngineLoadException("${voice.id}: ${m.family.key} voices don't run on sherpa-onnx")
             // Likewise: FamilyModelLoader loads it with QVoice's own eSpeak NG (D-070).
             VoiceFamily.ESPEAK -> throw EngineLoadException("${voice.id}: Basic voices don't run on sherpa-onnx")
             VoiceFamily.POCKET -> OfflineTtsModelConfig(

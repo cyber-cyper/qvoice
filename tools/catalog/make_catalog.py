@@ -410,6 +410,30 @@ def clean_piper(v):
     }
 
 
+# ---------------------------------------------------------------------------
+# Piper voices with a spelling table instead of eSpeak NG (slice 69, D-079).
+# The model is Piper medium, run by QVoice's own code on ONNX Runtime.
+# ---------------------------------------------------------------------------
+def rule_piper(v):
+    archive = "piper-" + v.voice.removesuffix("-medium")
+    # The app counts the offered speakers from 0; piper-rules.json has the model's own numbers.
+    speakers = [{"sid": i, "key": name.lower().replace(" ", ""), "name": name, "gender": gender} for i, (_, name, gender) in enumerate(v.speakers)]
+    return {
+        "archive": archive,
+        "base": VOICES_6_URL,
+        "manifest": {
+            "schema": 1, "id": archive, "family": "piper_rules", "name": f"{v.name} (Piper)", "version": 1,
+            "sampleRate": 22050, "languages": [v.tag], "quality": "normal",
+            "files": {"model": "model.onnx", "extra": {"config": "piper-rules.json"}},
+            "espeakData": "none",
+            "speakers": speakers, "defaultSpeaker": speakers[0]["key"],
+            "license": piper_packs.license(v),
+        },
+        "summary": piper_packs.summary(v),
+        "speedHint": 1.8,
+    }
+
+
 def talromur_license(voice):
     """Talrómur 1's recordings are CC BY 4.0 on CLARIN-IS (handle 20.500.12537/104), and so are the
     Piper models trained on them that Reykjavík University published there (/312); checked 23 Dec 2026.
@@ -475,7 +499,7 @@ VOICES = [
         "steinn", talromur_license("steinn"),
         "An Icelandic male voice, fast enough for any phone. Trained on the Talrómur recordings.",
         1.8),
-] + [indic_tiny(code, name) for code, name in INDIC_TINY_LANGUAGES] + [afrikaans()] + [everyvoice(code, name) for code, name in EVERYVOICE_LANGUAGES] + [clean_piper(v) for v in piper_packs.VOICES]
+] + [indic_tiny(code, name) for code, name in INDIC_TINY_LANGUAGES] + [afrikaans()] + [everyvoice(code, name) for code, name in EVERYVOICE_LANGUAGES] + [clean_piper(v) for v in piper_packs.VOICES] + [rule_piper(v) for v in piper_packs.RULE_VOICES]
 
 
 def required_files(m):

@@ -1299,3 +1299,203 @@ om	96	sagaltamii ja'a
 om	97	sagaltamii torba
 om	98	sagaltamii saddeet
 om	99	sagaltamii sagal
+st	0	noto
+st	1	nngwe
+st	2	pedi
+st	3	tharo
+st	4	nne
+st	5	hlano
+st	6	tshelela
+st	7	supa
+st	8	robedi
+st	9	robong
+st	10	leshome
+st	11	leshome le mong
+st	12	leshome le mmedi
+st	13	leshome le meraro
+st	14	leshome le mene
+st	15	leshome le mehlano
+st	16	leshome le tsheletseng
+st	17	leshome le supileng
+st	18	leshome le robedi
+st	19	leshome le robong
+st	20	mashome mabedi
+st	21	mashome mabedi a mong
+st	22	mashome mabedi a mmedi
+st	23	mashome mabedi a meraro
+st	24	mashome mabedi a mene
+st	25	mashome mabedi a mehlano
+st	26	mashome mabedi a tsheletseng
+st	27	mashome mabedi a supileng
+st	28	mashome mabedi a robedi
+st	29	mashome mabedi a robong
+st	30	mashome mararo
+st	31	mashome mararo a mong
+st	32	mashome mararo a mmedi
+st	33	mashome mararo a meraro
+st	34	mashome mararo a mene
+st	35	mashome mararo a mehlano
+st	36	mashome mararo a tsheletseng
+st	37	mashome mararo a supileng
+st	38	mashome mararo a robedi
+st	39	mashome mararo a robong
+st	40	mashome mane
+st	41	mashome mane a mong
+st	42	mashome mane a mmedi
+st	43	mashome mane a meraro
+st	44	mashome mane a mene
+st	45	mashome mane a mehlano
+st	46	mashome mane a tsheletseng
+st	47	mashome mane a supileng
+st	48	mashome mane a robedi
+st	49	mashome mane a robong
+st	50	mashome mahlano
+st	51	mashome mahlano a mong
+st	52	mashome mahlano a mmedi
+st	53	mashome mahlano a meraro
+st	54	mashome mahlano a mene
+st	55	mashome mahlano a mehlano
+st	56	mashome mahlano a tsheletseng
+st	57	mashome mahlano a supileng
+st	58	mashome mahlano a robedi
+st	59	mashome mahlano a robong
+st	60	mashome tsheletseng
+st	61	mashome tsheletseng a mong
+st	62	mashome tsheletseng a mmedi
+st	63	mashome tsheletseng a meraro
+st	64	mashome tsheletseng a mene
+st	65	mashome tsheletseng a mehlano
+st	66	mashome tsheletseng a tsheletseng
+st	67	mashome tsheletseng a supileng
+st	68	mashome tsheletseng a robedi
+st	69	mashome tsheletseng a robong
+st	70	mashome supileng
+st	71	mashome supileng a mong
+st	72	mashome supileng a mmedi
+st	73	mashome supileng a meraro
+st	74	mashome supileng a mene
+st	75	mashome supileng a mehlano
+st	76	mashome supileng a tsheletseng
+st	77	mashome supileng a supileng
+st	78	mashome supileng a robedi
+st	79	mashome supileng a robong
+st	80	mashome robedi
+st	81	mashome robedi a mong
+st	82	mashome robedi a mmedi
+st	83	mashome robedi a meraro
+st	84	mashome robedi a mene
+st	85	mashome robedi a mehlano
+st	86	mashome robedi a tsheletseng
+st	87	mashome robedi a supileng
+st	88	mashome robedi a robedi
+st	89	mashome robedi a robong
+st	90	mashome robong
+st	91	mashome robong a mong
+st	92	mashome robong a mmedi
+st	93	mashome robong a meraro
+st	94	mashome robong a mene
+st	95	mashome robong a mehlano
+st	96	mashome robong a tsheletseng
+st	97	mashome robong a supileng
+st	98	mashome robong a robedi
+st	99	mashome robong a robong
+tn	0	fela
+tn	1	nngwe
+tn	2	pedi
+tn	3	tharo
+tn	4	nne
+tn	5	tlhano
+tn	6	thataro
+tn	7	supa
+tn	8	robedi
+tn	9	robongwe
+tn	10	some
+tn	11	some nngwe
+tn	12	some pedi
+tn	13	some tharo
+tn	14	some nne
+tn	15	some tlhano
+tn	16	some thataro
+tn	17	some supa
+tn	18	some robedi
+tn	19	some robongwe
+tn	20	masome a mabedi
+tn	21	masome a mabedi nngwe
+tn	22	masome a mabedi pedi
+tn	23	masome a mabedi tharo
+tn	24	masome a mabedi nne
+tn	25	masome a mabedi tlhano
+tn	26	masome a mabedi thataro
+tn	27	masome a mabedi supa
+tn	28	masome a mabedi robedi
+tn	29	masome a mabedi robongwe
+tn	30	masome a mararo
+tn	31	masome a mararo nngwe
+tn	32	masome a mararo pedi
+tn	33	masome a mararo tharo
+tn	34	masome a mararo nne
+tn	35	masome a mararo tlhano
+tn	36	masome a mararo thataro
+tn	37	masome a mararo supa
+tn	38	masome a mararo robedi
+tn	39	masome a mararo robongwe
+tn	40	masome a mane
+tn	41	masome a mane nngwe
+tn	42	masome a mane pedi
+tn	43	masome a mane tharo
+tn	44	masome a mane nne
+tn	45	masome a mane tlhano
+tn	46	masome a mane thataro
+tn	47	masome a mane supa
+tn	48	masome a mane robedi
+tn	49	masome a mane robongwe
+tn	50	masome a matlhano
+tn	51	masome a matlhano nngwe
+tn	52	masome a matlhano pedi
+tn	53	masome a matlhano tharo
+tn	54	masome a matlhano nne
+tn	55	masome a matlhano tlhano
+tn	56	masome a matlhano thataro
+tn	57	masome a matlhano supa
+tn	58	masome a matlhano robedi
+tn	59	masome a matlhano robongwe
+tn	60	masome a mathataro
+tn	61	masome a mathataro nngwe
+tn	62	masome a mathataro pedi
+tn	63	masome a mathataro tharo
+tn	64	masome a mathataro nne
+tn	65	masome a mathataro tlhano
+tn	66	masome a mathataro thataro
+tn	67	masome a mathataro supa
+tn	68	masome a mathataro robedi
+tn	69	masome a mathataro robongwe
+tn	70	masome a supa
+tn	71	masome a supa nngwe
+tn	72	masome a supa pedi
+tn	73	masome a supa tharo
+tn	74	masome a supa nne
+tn	75	masome a supa tlhano
+tn	76	masome a supa thataro
+tn	77	masome a supa supa
+tn	78	masome a supa robedi
+tn	79	masome a supa robongwe
+tn	80	masome a robedi
+tn	81	masome a robedi nngwe
+tn	82	masome a robedi pedi
+tn	83	masome a robedi tharo
+tn	84	masome a robedi nne
+tn	85	masome a robedi tlhano
+tn	86	masome a robedi thataro
+tn	87	masome a robedi supa
+tn	88	masome a robedi robedi
+tn	89	masome a robedi robongwe
+tn	90	masome a robongwe
+tn	91	masome a robongwe nngwe
+tn	92	masome a robongwe pedi
+tn	93	masome a robongwe tharo
+tn	94	masome a robongwe nne
+tn	95	masome a robongwe tlhano
+tn	96	masome a robongwe thataro
+tn	97	masome a robongwe supa
+tn	98	masome a robongwe robedi
+tn	99	masome a robongwe robongwe

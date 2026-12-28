@@ -68,6 +68,14 @@ PERSIAN = Voice("alifthi/persian-TTS", "fa-IR", "pes_1", LIBRITTS, "CC BY 4.0", 
 
 VOICES = [PERSIAN] + PIPER
 
+# Languages eSpeak NG can't read: Piper's own spelling tables instead (D-079, make_rule_packs.py).
+# The other speakers were understood as well or a little less; two or three are enough choice.
+RULE_VOICES = [
+    Voice("xh_ZA-google-medium", "xh-ZA", "xho", HIFI, "CC BY-SA 4.0", "Xhosa", [(2, "Female", F), (3, "Female 2", F), (0, "Female 3", F)]),
+    Voice("st_ZA-google-medium", "st-ZA", "sot", HIFI, "CC BY-SA 4.0", "Sesotho", [(0, "Female", F), (1, "Female 2", F)]),
+    Voice("tn_ZA-google-medium", "tn-ZA", "tsn", HIFI, "CC BY-SA 4.0", "Setswana", [(2, "Female", F), (3, "Female 2", F)]),
+]
+
 
 def pack_id(v):
     return "piper-fa_IR-alifthi" if v is PERSIAN else "piper-" + v.voice.replace("ã", "a")
@@ -90,6 +98,9 @@ def page(v):
 # Who made the recordings, where a credit is due (CC BY, Apache) or known. The
 # address each MODEL_CARD gives is in the notes of release voices-6.
 RECORDINGS = {
+    "xh_ZA-google-medium": "Recordings: Google and North-West University (OpenSLR 32), CC BY-SA 4.0",
+    "st_ZA-google-medium": "Recordings: Google and North-West University (OpenSLR 32), CC BY-SA 4.0",
+    "tn_ZA-google-medium": "Recordings: Google and North-West University (OpenSLR 32), CC BY-SA 4.0",
     "alifthi/persian-TTS": "Ali Fathi (github.com/alifthi) · recordings: ManaTTS and GPTInformal (CC0), FLEURS (Google) · base: LibriTTS-R (Google)",
     "no_NO-talesyntese-medium": "Recordings: National Library of Norway (Språkbanken)",
     "si_LK-google-medium": "Recordings: Google (OpenSLR 30), CC BY-SA 4.0",
@@ -127,13 +138,14 @@ def license(v):
 
 NAMES = {"nb": "Norwegian", "si": "Sinhala", "eu": "Basque", "cy": "Welsh", "tt": "Tatar", "fa": "Persian", "es": "Spanish", "fr": "French", "de": "German",
          "it": "Italian", "pt": "Brazilian Portuguese", "ru": "Russian", "uk": "Ukrainian", "pl": "Polish", "nl": "Dutch", "cs": "Czech", "sk": "Slovak",
-         "hu": "Hungarian", "ro": "Romanian", "bg": "Bulgarian", "el": "Greek", "fi": "Finnish", "et": "Estonian", "sv": "Swedish", "vi": "Vietnamese"}
+         "hu": "Hungarian", "ro": "Romanian", "bg": "Bulgarian", "el": "Greek", "fi": "Finnish", "et": "Estonian", "sv": "Swedish", "vi": "Vietnamese",
+         "xh": "Xhosa", "st": "Sesotho", "tn": "Setswana"}
 
 
 def summary(v):
     language = "Flemish" if v.tag == "nl-BE" else NAMES[v.tag.split("-")[0]]
     genders = [g for _, _, g in v.speakers]
-    f, m, count = genders.count(F), genders.count(M), {1: "One", 2: "Two"}
+    f, m, count = genders.count(F), genders.count(M), {1: "One", 2: "Two", 3: "Three"}
     if len(genders) == 1:
         who = f"A {language} {genders[0]} voice"
     elif f and m:

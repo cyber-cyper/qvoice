@@ -113,13 +113,18 @@ ChatGPT's per-slice backlog (25A–32B3A4W) is in commit `8027f6b`.
     voice that reads it, or to the library (D-076).
     **L9, slice 68 built (26 Dec 2026, for 1.5.0; `voices-6` waits to be published):**
     Piper voices with a clean licence chain: fast ones for 19 languages, natural ones for
-    Persian, Norwegian, Sinhala, Basque, Welsh and Tatar (D-078). **Next candidates,
-    in this order:** (1) a fast Arabic voice (`ar_JO-clartts`, CC BY 4.0, clean chain):
-    needs short vowels added to the text first, Piper uses libtashkeel; (2) Xhosa, Sesotho
-    and Setswana (clean chain): need Piper's rule tables (`phonemize_rules.py`, GPL-3.0)
-    in Kotlin; (3) Khmer ("Bopha", CC BY-SA 4.0, from LJ Speech): needs kh-phonemizer.
-    Watch Piper's list for Turkish, Danish, Indonesian, Croatian, Serbian and Thai. Checked and
-    unusable today: Thai and Khmer from Meta's MMS (non-commercial), Filipino (from lessac).
+    Persian, Norwegian, Sinhala, Basque, Welsh and Tatar (D-078).
+    **Slice 69 built (28 Dec 2026, also for 1.5.0, same `voices-6`):** Xhosa, Sesotho and
+    Setswana with Piper's spelling tables (D-079). **Next candidates, in this order:**
+    (1) a fast Arabic voice (`ar_JO-clartts`, CC BY 4.0, clean chain): needs short vowels
+    added to the text first. To choose the model that adds them (libtashkeel, MIT, or CATT,
+    Apache-2.0) they must be compared on public test sentences; Claude's auto mode stopped
+    that comparison on 28 Dec, so it waits for the owner's word; (2) Khmer ("Bopha",
+    CC BY-SA 4.0, from LJ Speech): needs kh-phonemizer; (3) words in capitals (SABC, WHO)
+    said letter by letter in the languages of `LocalText`.
+    Watch Piper's list for Turkish, Danish, Indonesian, Croatian, Serbian and Thai. Not used:
+    voices for non-commercial use, Meta's MMS above all (decided 28 Dec 2026, after D-079 in
+    `ARCHITECTURE.md`); Filipino (from lessac).
     **L8, slice 67 built (26 Dec 2026, for 1.4.0): the language of texts in Latin
     letters** (D-077): Android's language detection, a language choice in the reader's
     voice dialog, and a line when no installed voice speaks the text's language.

@@ -29,6 +29,7 @@ VOICES = [
     ("af", "Afrikaans (Mimic 3)", "Download", "vits-mimic3-af_ZA-google-nwu_low"),
     ("es", "Spanish (Piper)", "Download", "piper-es_ES-sharvard-medium"),
     ("fa", "Persian (Piper)", "Download", "piper-fa_IR-alifthi"),
+    ("xh", "Xhosa (Piper)", "Download", "piper-xh_ZA-google"),
     ("sr", "Serbian (Basic)", "Add", None),  # added on the spot, no install job
 ]
 # (id, language, part of the voice name or None for the default, text, shortest and longest plausible seconds)
@@ -42,6 +43,7 @@ SPEECH = [
     ("swahili", "sw-KE", None, "Habari! Nimefurahi kukutana nawe. Bei ni 1,500.", 2, 12),
     ("afrikaans", "af-ZA", None, "Goeie môre, hoe gaan dit vandag met jou?", 1, 8),
     ("spanish", "es-MX", "piper-es_ES-sharvard", "Hola, encantado de conocerte. Son 25 euros.", 2, 9),
+    ("xhosa", "xh-ZA", None, "Molo! Ndiyavuya ukudibana nawe. Ixabiso yi-R25.", 2, 12),
     ("serbian", "sr", None, "Здраво! Драго ми је што смо се упознали.", 1, 9),
     ("persian", "fa", None, "سلام! از آشنایی با شما خوشحالم.", 1, 8),
 ]

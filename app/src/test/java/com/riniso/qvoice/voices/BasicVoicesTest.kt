@@ -69,7 +69,7 @@ class BasicVoicesTest {
         }
         val debug = offered(experimental = true)
         val release = offered(experimental = false)
-        for (covered in listOf("en", "hi", "zh", "de", "fr", "es", "ar", "ru", "ja", "ko", "kk", "ca", "is", "ur", "sw", "ne", "ht", "om", "af", "fa", "nb", "si", "eu", "cy", "tt")) {
+        for (covered in listOf("en", "hi", "zh", "de", "fr", "es", "ar", "ru", "ja", "ko", "kk", "ca", "is", "ur", "sw", "ne", "ht", "om", "af", "fa", "nb", "si", "eu", "cy", "tt", "tn")) {
             assertFalse("$covered has a better voice", covered in debug || covered in release)
         }
         for (only in listOf("my", "am", "th", "he", "yue", "ku", "ms", "sr")) {

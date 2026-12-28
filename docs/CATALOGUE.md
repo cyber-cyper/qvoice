@@ -387,9 +387,16 @@ voices, and Persian's four men with five minutes of recordings each. Uzbek was o
 but no longer in the repository. Whose recordings: `tools/piper/voices.py` and the notes of
 release `voices-6`.
 
+**With Piper's spelling tables (slice 69, D-079)**, same revision, same 12 sentences, run
+52297845816; letters wrong, mean of each speaker offered: Xhosa 1/1/1, Sesotho 10/14,
+Setswana 13/16. The recogniser runs words together in Sesotho and Setswana, which are written
+with many short words; that is a good part of their errors. All seven are women; volume set
+to about -21 dB. In the same run speech took 0.05 of its own length to make, like other Piper
+medium voices.
+
 Still without a natural voice: Thai, Malay, Filipino, Burmese, Khmer,
 Amharic, Cantonese, Hebrew, Serbian, Uzbek, Azerbaijani, Pashto, Somali, Zulu,
-Xhosa, Javanese, among others.
+Javanese, among others.
 
 ## Updating the catalogue
 

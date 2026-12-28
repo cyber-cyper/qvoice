@@ -2,6 +2,7 @@ package com.riniso.qvoice.catalog
 
 import com.riniso.qvoice.TestFiles
 import com.riniso.qvoice.engine.SpeedEstimate
+import com.riniso.qvoice.engine.piper.PiperRulesConfig
 import com.riniso.qvoice.service.SampleTexts
 import com.riniso.qvoice.service.TtsLocales
 import com.riniso.qvoice.service.VoiceDefaults
@@ -43,7 +44,7 @@ class CatalogJsonTest {
         for (e in catalog.entries) {
             val m = e.manifest
             assertTrue("${e.id}: bundled voices are not downloadable", e.id !in bundledIds)
-            // Indian voices come from QVoice's own releases (D-069; Tamil from its second, English from its third), EveryVoice and Afrikaans from its fifth (D-074), its own Piper packs from its sixth (D-078), the rest from the copies in its fourth (D-073).
+            // Indian voices come from QVoice's own releases (D-069; Tamil from its second, English from its third), EveryVoice and Afrikaans from its fifth (D-074), its own Piper packs from its sixth (D-078, D-079), the rest from the copies in its fourth (D-073).
             val base = when {
                 e.id == "indic-tiny-ta" -> CatalogJsonTestData.VOICES_2
                 e.id == "indic-tiny-en" -> CatalogJsonTestData.VOICES_3
@@ -63,7 +64,7 @@ class CatalogJsonTest {
             for (s in m.speakers) {
                 for (tag in m.languagesOf(s)) assertTrue("${e.id}#${s.key}: $tag not a model language", tag in m.languages)
             }
-            if (m.family == VoiceFamily.SUPERTONIC || m.family == VoiceFamily.INDIC_TINY || m.family == VoiceFamily.EVERYVOICE) {
+            if (m.family in setOf(VoiceFamily.SUPERTONIC, VoiceFamily.INDIC_TINY, VoiceFamily.EVERYVOICE, VoiceFamily.PIPER_RULES)) {
                 assertEquals(EspeakData.NONE, m.espeakData)
             } else {
                 // Every espeak-based archive was checked byte-identical to the shared copy.
@@ -246,12 +247,21 @@ class CatalogJsonTest {
     @Test
     fun pipersCleanVoicesCarryTheirCredits() {
         val voices = catalog.entries.filter { it.id.startsWith("piper-") }
-        assertEquals(32, voices.size)
-        assertEquals(25, voices.map { it.manifest.languages.single().substringBefore('-') }.toSet().size)
+        assertEquals(35, voices.size)
+        assertEquals(28, voices.map { it.manifest.languages.single().substringBefore('-') }.toSet().size)
         for (e in voices) {
             val license = e.manifest.license
-            assertEquals(e.id, VoiceFamily.VITS, e.manifest.family)
-            assertTrue("${e.id}: ${license.holder}", "changed for QVoice" in license.holder)
+            // Languages eSpeak NG can't read have their own spelling table (D-079).
+            val rules = e.manifest.languages.single() in setOf("xh-ZA", "st-ZA", "tn-ZA")
+            assertEquals(e.id, if (rules) VoiceFamily.PIPER_RULES else VoiceFamily.VITS, e.manifest.family)
+            if (rules) {
+                assertEquals("CC BY-SA 4.0", license.name)
+                assertTrue(license.holder, "Google and North-West University" in license.holder && "Hi-Fi TTS" in license.holder)
+                val config = PiperRulesConfig.parse(File("../tools/packs/${e.id}/piper-rules.json").readText())
+                assertEquals("${e.id}: the speakers the pack describes", config.speakers.size, e.manifest.speakers.size)
+                assertEquals("${e.manifest.languages}", listOf(config.language), e.manifest.languages.map { it.substringBefore('-') })
+            }
+            assertTrue("${e.id}: ${license.holder}", Regex("(changed|packed) for QVoice").containsMatchIn(license.holder))
             // CC0 asks for nothing; every other licence for a name.
             if (license.name != "CC0 1.0") {
                 assertTrue("${e.id}: ${license.holder}", "ecordings" in license.holder || "Hi-Fi TTS (NVIDIA" in license.holder)

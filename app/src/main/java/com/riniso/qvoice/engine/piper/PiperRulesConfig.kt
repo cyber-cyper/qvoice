@@ -19,7 +19,7 @@ class PiperRulesConfig(
     val rules: PiperRules,
     /** The letters the table reads, and the marks the voice pauses at. */
     private val letters: Set<Char>,
-    private val speakers: List<SpeakerConfig>,
+    val speakers: List<SpeakerConfig>,
     val noise: Float,
     val length: Float,
     val noiseW: Float,

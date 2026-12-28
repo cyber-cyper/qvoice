@@ -1148,6 +1148,30 @@ sherpa-onnx needs, and ships the card with the voice.
 Left out: voices that read letters or tones with their own tools (Chinese, Japanese,
 Ukrainian TTS), and Arabic, which needs its short vowels added first.
 
+**D-079 Piper voices with a spelling table: Xhosa, Sesotho, Setswana (slice 69).**
+eSpeak NG has no Xhosa and no Sesotho, so Piper trained these three with its own tables
+of letters and sounds (`phonemize_rules.py`). sherpa-onnx can't run such voices, so they
+are a family of their own, `piper_rules`, on ONNX Runtime like Indic Tiny and EveryVoice.
+- `PiperRules` ports that file and must make exactly the same sounds: `PiperRulesTest`
+  compares the two on whole texts (`src/test/resources/piper/rules.tsv`, written by
+  Piper's own code).
+- *The table is in the pack* (`piper-rules.json`), beside the sound numbers it belongs to,
+  so one more language of this kind needs a pack and its number words, not new engine code.
+- *Numbers, money, dates and times* use the EveryVoice text step (`LocalText`), which now
+  asks only for a language's letters (`VoiceLetters`). South Africa writes R1 500,50: a
+  space between thousands and a comma before the cents.
+- *Number words* follow UniNum up to 99 for Sesotho and Setswana. For Xhosa they follow
+  school spelling, "ishumi elinanye", where UniNum splits the words.
+- The model file is Piper's, unchanged. Each speaker's volume is in `piper-rules.json`.
+
+**Voices for non-commercial use stay out (decided 28 Dec 2026).** The owner asked why
+QVoice can't use them, being open source and without ads, and left the decision to
+Claude. Meta's MMS (1,100 languages, CC BY-NC 4.0) would be the main gain. Against it:
+QVoice is an engine, so any app speaks with its voices, the owner's own earning apps
+first, and nobody can say for them what counts as non-commercial. Where QVoice has no
+natural voice, a Basic one usually speaks, without that question. One list with one
+promise ("any app may use these voices") is worth more than some more languages.
+
 ## What was taken from each reference app, and what was left behind
 
 | App | Taken | Left behind (and why) |

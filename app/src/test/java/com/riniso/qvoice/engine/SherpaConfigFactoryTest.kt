@@ -77,9 +77,9 @@ class SherpaConfigFactoryTest {
 
     @Test
     fun everyCatalogueVoiceBuilds() {
-        // Indic Tiny and EveryVoice voices load through ONNX Runtime, never
-        // sherpa-onnx (D-063, D-074, FamilyModelLoader).
-        for (entry in catalog.entries.filter { it.manifest.family !in listOf(VoiceFamily.INDIC_TINY, VoiceFamily.EVERYVOICE) }) {
+        // Indic Tiny, EveryVoice and spelling-table Piper voices load through
+        // ONNX Runtime, never sherpa-onnx (D-063, D-074, D-079, FamilyModelLoader).
+        for (entry in catalog.entries.filter { it.manifest.family !in listOf(VoiceFamily.INDIC_TINY, VoiceFamily.EVERYVOICE, VoiceFamily.PIPER_RULES) }) {
             val voice = installed(entry.manifest)
             val config = SherpaConfigFactory.build(voice, espeak, 2, entry.manifest.languages.first())
             when (entry.manifest.family) {

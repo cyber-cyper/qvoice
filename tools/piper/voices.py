@@ -132,7 +132,7 @@ def license(v):
         name = {"Apache": "Apache-2.0", "CC BY": "CC BY 4.0"}.get(own, own)
     if v.base == HIFI:
         credits.append(f"fine-tuned from {HIFI_CREDIT}")
-    credits.append("voice: " + ("alifthi/persian-TTS, changed for QVoice" if v is PERSIAN else "rhasspy/piper-voices, changed for QVoice"))
+    credits.append("voice: " + ("alifthi/persian-TTS, changed for QVoice" if v is PERSIAN else f"rhasspy/piper-voices, {'packed' if v in RULE_VOICES else 'changed'} for QVoice"))
     return {"name": name, "holder": " · ".join(c for c in credits if c), "url": page(v)}
 
 

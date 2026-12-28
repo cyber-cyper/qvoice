@@ -4292,6 +4292,165 @@
    "installedSize": 63224379,
    "summary": "A Vietnamese female voice, clear and fast enough for any phone.",
    "speedHint": 1.8
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "piper-xh_ZA-google",
+    "family": "piper_rules",
+    "name": "Xhosa (Piper)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "xh-ZA"
+    ],
+    "quality": "normal",
+    "files": {
+     "model": "model.onnx",
+     "extra": {
+      "config": "piper-rules.json"
+     }
+    },
+    "espeakData": "none",
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "female",
+      "name": "Female",
+      "gender": "female"
+     },
+     {
+      "sid": 1,
+      "key": "female2",
+      "name": "Female 2",
+      "gender": "female"
+     },
+     {
+      "sid": 2,
+      "key": "female3",
+      "name": "Female 3",
+      "gender": "female"
+     }
+    ],
+    "defaultSpeaker": "female",
+    "license": {
+     "name": "CC BY-SA 4.0",
+     "holder": "Recordings: Google and North-West University (OpenSLR 32), CC BY-SA 4.0 · fine-tuned from Hi-Fi TTS (NVIDIA, OpenSLR 109, CC BY 4.0) · voice: rhasspy/piper-voices, packed for QVoice",
+     "url": "https://huggingface.co/rhasspy/piper-voices/tree/6992629d6fdfcf57cbf19cae34e747a532a390f6/xh/xh_ZA/google/medium"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-6/piper-xh_ZA-google.tar.bz2",
+    "sha256": "cfcdb474977b29b6045ab1e64c643ffde24b929d33394645ff531179d944c440",
+    "size": 72960924,
+    "format": "tar.bz2",
+    "root": "piper-xh_ZA-google"
+   },
+   "installedSize": 76784219,
+   "summary": "Three Xhosa female voices, clear and fast enough for any phone.",
+   "speedHint": 1.8
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "piper-st_ZA-google",
+    "family": "piper_rules",
+    "name": "Sesotho (Piper)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "st-ZA"
+    ],
+    "quality": "normal",
+    "files": {
+     "model": "model.onnx",
+     "extra": {
+      "config": "piper-rules.json"
+     }
+    },
+    "espeakData": "none",
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "female",
+      "name": "Female",
+      "gender": "female"
+     },
+     {
+      "sid": 1,
+      "key": "female2",
+      "name": "Female 2",
+      "gender": "female"
+     }
+    ],
+    "defaultSpeaker": "female",
+    "license": {
+     "name": "CC BY-SA 4.0",
+     "holder": "Recordings: Google and North-West University (OpenSLR 32), CC BY-SA 4.0 · fine-tuned from Hi-Fi TTS (NVIDIA, OpenSLR 109, CC BY 4.0) · voice: rhasspy/piper-voices, packed for QVoice",
+     "url": "https://huggingface.co/rhasspy/piper-voices/tree/6992629d6fdfcf57cbf19cae34e747a532a390f6/st/st_ZA/google/medium"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-6/piper-st_ZA-google.tar.bz2",
+    "sha256": "77ed169548161de3fb8de6301cd1dab08dc6d1c952379604d18cbb786ca578e2",
+    "size": 73022354,
+    "format": "tar.bz2",
+    "root": "piper-st_ZA-google"
+   },
+   "installedSize": 76777719,
+   "summary": "Two Sesotho female voices, clear and fast enough for any phone.",
+   "speedHint": 1.8
+  },
+  {
+   "manifest": {
+    "schema": 1,
+    "id": "piper-tn_ZA-google",
+    "family": "piper_rules",
+    "name": "Setswana (Piper)",
+    "version": 1,
+    "sampleRate": 22050,
+    "languages": [
+     "tn-ZA"
+    ],
+    "quality": "normal",
+    "files": {
+     "model": "model.onnx",
+     "extra": {
+      "config": "piper-rules.json"
+     }
+    },
+    "espeakData": "none",
+    "speakers": [
+     {
+      "sid": 0,
+      "key": "female",
+      "name": "Female",
+      "gender": "female"
+     },
+     {
+      "sid": 1,
+      "key": "female2",
+      "name": "Female 2",
+      "gender": "female"
+     }
+    ],
+    "defaultSpeaker": "female",
+    "license": {
+     "name": "CC BY-SA 4.0",
+     "holder": "Recordings: Google and North-West University (OpenSLR 32), CC BY-SA 4.0 · fine-tuned from Hi-Fi TTS (NVIDIA, OpenSLR 109, CC BY 4.0) · voice: rhasspy/piper-voices, packed for QVoice",
+     "url": "https://huggingface.co/rhasspy/piper-voices/tree/6992629d6fdfcf57cbf19cae34e747a532a390f6/tn/tn_ZA/google/medium"
+    }
+   },
+   "download": {
+    "url": "https://github.com/cyber-cyper/qvoice/releases/download/voices-6/piper-tn_ZA-google.tar.bz2",
+    "sha256": "17ad989403c027dea462f43ad1b0bcb63e907b60150363566bedce16e617c7c3",
+    "size": 73030941,
+    "format": "tar.bz2",
+    "root": "piper-tn_ZA-google"
+   },
+   "installedSize": 76777597,
+   "summary": "Two Setswana female voices, clear and fast enough for any phone.",
+   "speedHint": 1.8
   }
  ]
 }

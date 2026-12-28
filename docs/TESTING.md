@@ -279,6 +279,17 @@ this file. On the phone, in QVoice debug:
 
 Report only what went wrong, if anything.
 
+## Slice 69 — Xhosa, Sesotho, Setswana — 1 minute
+
+After `voices-6` is published. In Voices pick **Xhosa**, download "Xhosa (Piper)" and tap
+**Try** on the three speakers. If you know someone who speaks one of the three languages,
+let them hear it, numbers most of all ("R1 500", "2026").
+
+Automatic: `PiperRulesTest` (the sounds against Piper's own code, numbers, rand),
+`LocalNumbersTest`, `CatalogJsonTest`, the workflow "Rule voices" (every voice read 12
+sentences to a recogniser) and "Device check" (Xhosa downloaded, installed and spoken in the
+shrunk build).
+
 ## Slice 68 — fast voices — 3 minutes
 
 After `voices-6` is published. In Voices pick **Spanish**: "Spanish (Piper)" stands

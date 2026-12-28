@@ -33,7 +33,7 @@ speaks. Version 1.3.0 adds natural voices for 21 more languages, from Urdu,
 Swahili, Hausa and Yoruba to Afrikaans (Preview, except Afrikaans). In version
 1.4.0 the reader recognises the language of texts in Latin letters. Version 1.5.0
 adds fast voices for 19 languages, from Spanish and French to Vietnamese, and natural
-ones for Persian, Norwegian, Sinhala, Basque, Welsh and Tatar.
+ones for Persian, Norwegian, Sinhala, Basque, Welsh, Tatar, Xhosa, Sesotho and Setswana.
 How each was chosen and checked: [docs/CATALOGUE.md](docs/CATALOGUE.md). The Play
 Store kit (icon, feature graphic, listing text, privacy policy page, release
 guide) is in [store/](store/LISTING.md).

@@ -10,10 +10,10 @@ The detailed notes ChatGPT wrote for each of slices 25A–32B3A4W (test counts,
 owner build logs, limitations) are in commit `8027f6b` and on the branch
 `research/tamil-32B3A4W`, in this file and in `docs/TESTING.md`.
 
-## 1.5.0 (versionCode 8), in progress — slice 68, fast voices for the big languages
+## 1.5.0 (versionCode 8), in progress — slices 68 and 69, fast voices for the big languages, natural ones for nine more
 
-Needs release `voices-6` published first (32 archives, built by the workflow
-"Piper voices", run 51946526701).
+Needs release `voices-6` published first (35 archives: 32 built by the workflow
+"Piper voices", run 51946526701, and 3 by "Rule voices", run 52297845816).
 
 - **Fast voices for 19 languages** that had only Supertonic (and Kokoro), which
   most cheaper phones can't keep up with: Spanish, French, German, Italian,
@@ -22,8 +22,11 @@ Needs release `voices-6` published first (32 archives, built by the workflow
   Vietnamese. About 60 MB each and, by our measurements, about four times as fast
   as Supertonic (D-078).
 - **Natural voices for 6 more languages** that had only a robotic Basic voice:
-  Persian, Norwegian, Sinhala, Basque, Welsh and Tatar. QVoice speaks 125 languages,
-  72 of them with natural voices (1.4.0: 66).
+  Persian, Norwegian, Sinhala, Basque, Welsh and Tatar.
+- **Xhosa and Sesotho, new to QVoice, and a natural voice for Setswana** (slice 69,
+  D-079), two or three female voices each, 73 MB a language. They read numbers, rand
+  amounts, dates and times in words.
+- QVoice speaks 127 languages, 75 of them with natural voices (1.4.0: 125 and 66).
 - They are Piper voices, retrained by the Piper project in late 2026 on recordings
   that allow commercial use; the Persian one is by Ali Fathi. All are about equally loud.
 - With a language picked in the library, voices the phone keeps up with come first.

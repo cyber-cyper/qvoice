@@ -1164,6 +1164,25 @@ are a family of their own, `piper_rules`, on ONNX Runtime like Indic Tiny and Ev
   school spelling, "ishumi elinanye", where UniNum splits the words.
 - The model file is Piper's, unchanged. Each speaker's volume is in `piper-rules.json`.
 
+**D-080 A fast Arabic voice, with its vowels added first (slice 70).**
+Arabic is written without its short vowels, and eSpeak NG reads what is written: of ten
+words in a news text eight then have a wrong sound. Piper's Arabic voice therefore comes
+with a second, small model that adds them.
+- *libtashkeel* (MIT, 4.8 MB), which Piper itself uses with this voice. Compared on
+  28 Dec 2026 with CATT and rawi (`CATALOGUE.md`): a little behind both on the CATT test
+  set, ahead of both on WikiNews and on short everyday sentences, and small.
+- *It is part of the voice's pack*, the manifest's extra role `vowels`. sherpa-onnx runs
+  the voice as before; `SherpaSpeechModel` passes each chunk through `ArabicVowels` first.
+  After the cut into chunks, so ranges and lengths stay those of the user's text.
+- *What `ArabicVowels` does differently from Piper*, on purpose: marks somebody wrote
+  stay; the doubling mark goes before the vowel, because eSpeak NG drops a vowel written
+  before it; four everyday words the model gets wrong alone are fixed. Dropping the case
+  ending before a pause was tried and left out: the voice learned from a reader who keeps
+  the endings, and its last words were understood less often without them.
+- `tools/piper/arabic_vowels.py` is the reference, `ArabicVowelsTest` compares the two.
+- Numbers, times and amounts need nothing: eSpeak NG reads them in Arabic, in both kinds
+  of digits.
+
 **Voices for non-commercial use stay out (decided 28 Dec 2026).** The owner asked why
 QVoice can't use them, being open source and without ads, and left the decision to
 Claude. Meta's MMS (1,100 languages, CC BY-NC 4.0) would be the main gain. Against it:

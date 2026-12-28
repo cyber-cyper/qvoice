@@ -13,23 +13,23 @@ and uses it. Different from Piper on purpose:
 - marks somebody wrote stay (the model may answer others: كُتّاب became كِتَّاب);
 - the doubling mark goes first: eSpeak NG drops a vowel written before it, and
   Unicode's normal form writes it that way;
-- where the voice pauses, the last word loses its ending, as Arabic is read
-  aloud (waqf): "al-madrasa", not "al-madrasati". Endings are also what the
-  model gets wrong most. "-an" stays: everybody says "shukran", not "shukra";
 - joined and ligature forms, ٱ and the stretching line are written plainly, and
   اً as ًا, which is how the model writes it;
 - a few everyday words with only one reading, which it gets wrong when they
   stand alone, are in WORDS.
+
+Tried on 28 December 2026 and left out: dropping the last word's case ending
+before a pause, as Arabic is usually read aloud. The voice learned from a reader
+who keeps the endings, and in 90 sentences a recogniser understood the last word
+less often without them (50 % instead of 59 %).
 """
 import json, os, re, sys, unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-SHADDA, SUKUN, TANWIN_FATH = "\u0651", "\u0652", "\u064b"
+SHADDA, SUKUN = "\u0651", "\u0652"
 MARKS = "\u064b\u064c\u064d\u064e\u064f\u0650\u0651\u0652"
-ENDINGS = MARKS[1:6]
 # thank you, hello, how many, Dubai
 WORDS = {"شكرا": "شُكْرًا", "مرحبا": "مَرْحَبًا", "كم": "كَمْ", "دبي": "دُبَيّ"}
-PAUSE = set(".!?\u060c\u061b\u061f\u2026:;,\n")
 
 
 def plain(text):
@@ -76,42 +76,27 @@ class Vowels:
 
 
 def compose(rows, answers):
-    answers, out = iter(answers), []  # out: [char, marks, whether the model chose them]
+    answers, out = iter(answers), []
     for c, i, written in rows:
         said = next(answers) if i >= 0 else ""
         if not is_letter(c):
-            out.append([c, written, False])
+            said = written
         elif written == SHADDA:
-            out.append([c, SHADDA + said.replace(SHADDA, "").replace(SUKUN, ""), True])
-        else:
-            out.append([c, written or said, not written])
+            said = SHADDA + said.replace(SHADDA, "").replace(SUKUN, "")
+        elif written:
+            said = written
+        out.append(c + said)
     i = 0
-    while i < len(out):
-        if not is_letter(out[i][0]):
-            i += 1
-            continue
+    while i < len(rows):
         start = i
-        while i < len(out) and is_letter(out[i][0]):
+        while i < len(rows) and is_letter(rows[i][0]):
             i += 1
-        known = WORDS.get("".join(r[0] for r in out[start:i]))
-        if known and not any(r[2] for r in rows[start:i]):
-            out[start:i] = [[c, m, False] for c, m in re.findall(f"([^{MARKS}])([{MARKS}]*)", known)]
-        # Quotes and brackets may stand between the word and the pause.
-        after = next((r[0] for r in out[i:] if not (r[0] in ' "\u00bb\u201d\u2019)]\'')), "\n")
-        if after in PAUSE:
-            pause(out, start, i - 1)
-    return "".join(c + m for c, m, _ in out)
-
-
-def pause(out, start, last):
-    """The last word before a pause, in place."""
-    c, marks, ours = out[last]
-    if not ours or last == start:  # one letter alone: its vowel is all there is
-        return
-    if c == "\u0629":  # madrasatun: madrasah
-        out[last] = ["\u0647", "", True]
-    else:
-        out[last][1] = "".join(m for m in marks if m not in ENDINGS)
+        word = rows[start:i]
+        known = WORDS.get("".join(r[0] for r in word))
+        if known and not any(r[2] for r in word):
+            out[start:i] = [known] + [""] * (len(word) - 1)
+        i += 1
+    return "".join(out)
 
 
 TEXTS = [

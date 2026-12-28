@@ -37,7 +37,7 @@ class ArabicVowelsTest {
         // muhammadun in Unicode's order (vowel, then shadda), fully marked: only the order changes.
         assertEquals("\u0645\u064f\u062d\u064e\u0645\u0651\u064e\u062f\u064c", always.add("\u0645\u064f\u062d\u064e\u0645\u064e\u0651\u062f\u064c"))
         // A shadda alone gets the model's vowel.
-        assertEquals("\u0645\u0651\u064e\u0628\u064e \u0628\u064e\u0628", always.add("\u0645\u0651\u0628 \u0628\u0628"))
+        assertEquals("\u0645\u0651\u064e\u0628\u064e \u0628\u064e\u0628\u064e", always.add("\u0645\u0651\u0628 \u0628\u0628"))
     }
 
     @Test

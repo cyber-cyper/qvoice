@@ -9,12 +9,10 @@ import java.text.Normalizer
  * - marks somebody wrote stay, the model fills in the rest;
  * - the doubling mark (shadda) goes before the vowel: eSpeak NG drops a vowel
  *   written before it, which is how Unicode's normal form writes it;
- * - before a pause the last word loses its ending, as Arabic is read aloud:
- *   "al-madrasa", not "al-madrasati". "-an" stays ("shukran");
  * - [WORDS] are everyday words the model gets wrong when they stand alone.
  *
  * The reference is tools/piper/arabic_vowels.py; ArabicVowelsTest compares
- * the two.
+ * the two, and it says what was tried and left out.
  */
 class ArabicVowels(private val model: Model) {
 
@@ -23,8 +21,10 @@ class ArabicVowels(private val model: Model) {
         fun answers(letters: LongArray, marks: LongArray): IntArray
     }
 
-    /** One character with its marks; [ours] when the model chose the marks, so they may change before a pause. */
-    private class Letter(val char: Char, val id: Int, var marks: String, var ours: Boolean = false)
+    /** One character and the marks written on it; [id] is the model's number for it, -1 if it has none. */
+    private class Letter(val char: Char, val id: Int) {
+        var marks = ""
+    }
 
     fun add(text: String): String {
         if (text.none(::isArabic)) return text
@@ -35,53 +35,29 @@ class ArabicVowels(private val model: Model) {
             LongArray(known.size) { MARK_SETS.indexOf(known[it].marks).coerceAtLeast(1).toLong() },
         )
         check(answers.size == known.size) { "${answers.size} answers for ${known.size} letters" }
-        val written = letters.map { it.marks }
-        known.forEachIndexed { i, letter -> decide(letter, ANSWERS.getOrElse(answers[i]) { "" }) }
-        return compose(letters, written)
+        var next = 0
+        return compose(letters) { letter -> marks(letter, if (letter.id >= 0) ANSWERS.getOrElse(answers[next++]) { "" } else "") }
     }
 
-    private fun decide(letter: Letter, answer: String) {
-        if (!isArabic(letter.char)) return
-        if (letter.marks == "$SHADDA") {
-            letter.marks += answer.filter { it != SHADDA && it != SUKUN }
-            letter.ours = true
-        } else if (letter.marks.isEmpty()) {
-            letter.marks = answer
-            letter.ours = true
-        }
+    /** What [letter] is spoken with: its own marks, else the model's [answer]. */
+    private fun marks(letter: Letter, answer: String): String = when {
+        !isArabic(letter.char) -> letter.marks
+        letter.marks == "$SHADDA" -> letter.marks + answer.filter { it != SHADDA && it != SUKUN }
+        else -> letter.marks.ifEmpty { answer }
     }
 
-    private fun compose(letters: List<Letter>, written: List<String>): String {
+    private fun compose(letters: List<Letter>, marks: (Letter) -> String): String {
         val out = StringBuilder()
         var i = 0
         while (i < letters.size) {
-            if (!isArabic(letters[i].char)) {
-                out.append(letters[i].char).append(letters[i].marks)
-                i++
-                continue
-            }
             val start = i
             while (i < letters.size && isArabic(letters[i].char)) i++
+            if (i == start) i++ // not Arabic: goes out as it is
             val word = letters.subList(start, i)
+            // Every letter's answer is taken, also those a fixed word replaces.
+            val spoken = word.map { it.char + marks(it) }
             val fixed = WORDS[String(CharArray(word.size) { word[it].char })]
-            if (fixed != null && written.subList(start, i).all { it.isEmpty() }) {
-                out.append(fixed)
-                continue
-            }
-            // Quotes and brackets may stand between the word and the pause.
-            var next = i
-            while (next < letters.size && letters[next].char in CLOSERS) next++
-            val pause = next == letters.size || letters[next].char in PAUSES
-            word.forEachIndexed { at, letter ->
-                // One letter alone: its vowel is all there is.
-                if (pause && at == word.lastIndex && at > 0 && letter.ours) {
-                    // madrasatun: madrasah
-                    if (letter.char == TA_MARBUTA) out.append(HA)
-                    else out.append(letter.char).append(letter.marks.filter { it !in ENDINGS })
-                } else {
-                    out.append(letter.char).append(letter.marks)
-                }
-            }
+            if (fixed != null && word.all { it.marks.isEmpty() }) out.append(fixed) else spoken.forEach { out.append(it) }
         }
         return out.toString()
     }
@@ -99,7 +75,7 @@ class ArabicVowels(private val model: Model) {
                 continue
             }
             close()
-            out += Letter(c, if (c in '0'..'9' || c in '٠'..'٩') DIGIT else LETTERS.indexOf(c), "")
+            out += Letter(c, if (c in '0'..'9' || c in '٠'..'٩') DIGIT else LETTERS.indexOf(c))
         }
         close()
         return out
@@ -108,14 +84,8 @@ class ArabicVowels(private val model: Model) {
     companion object {
         private const val SHADDA = '\u0651'
         private const val SUKUN = '\u0652'
-        private const val TA_MARBUTA = '\u0629'
-        private const val HA = '\u0647'
         private const val MARKS = "\u064b\u064c\u064d\u064e\u064f\u0650\u0651\u0652"
 
-        /** What falls away before a pause; tanwin fath, the first of [MARKS], doesn't. */
-        private const val ENDINGS = "\u064c\u064d\u064e\u064f\u0650"
-        private const val CLOSERS = " \"\u00bb\u201d\u2019)]'"
-        private const val PAUSES = ".!?\u060c\u061b\u061f\u2026:;,\n"
         private const val DIGIT = 2
 
         /** The model's letters by number; 0 pads, and digits count as "#". */

@@ -394,6 +394,28 @@ with many short words; that is a good part of their errors. All seven are women;
 to about -21 dB. In the same run speech took 0.05 of its own length to make, like other Piper
 medium voices.
 
+## Arabic, 28 December 2026 (roadmap L9, D-080)
+
+Voice: `ar_JO-clartts-medium` at the same revision, CC BY 4.0 (ClArTTS, one man's audiobook
+in classical Arabic), fine-tuned from rdh. In the 12 sentences the recogniser got 4 % of the
+letters wrong (run 52319866884). In 90 sentences of the CATT test set: 22 % without vowels,
+8 % with libtashkeel as Piper uses it, 7 % as QVoice does.
+
+Which model adds the vowels, by the sounds eSpeak NG then makes (share of sounds that are
+wrong against the vowels written by people; test sets from github.com/abjadai/catt):
+
+| Model | Size | CATT set | WikiNews |
+|---|---|---|---|
+| none | | 25.1 % | 23.1 % |
+| **libtashkeel** (MIT) | 4.8 MB | 4.1 % | **1.4 %** |
+| rawi-v3 int8 (text2tashkeel 6.1.0a3, Apache-2.0) | 2.5 MB | **3.2 %** | 2.1 % |
+| CATT encoder-only (Apache-2.0; its published output) | larger | 3.5 % | 6.6 % |
+
+Any of them may have learned from texts of these sets, so the numbers only compare roughly.
+What decided: on some forty short everyday phrases libtashkeel made the fewest mistakes, and
+Piper uses it with this voice. All need the doubling mark written before the vowel, or eSpeak
+NG loses the vowel.
+
 Still without a natural voice: Thai, Malay, Filipino, Burmese, Khmer,
 Amharic, Cantonese, Hebrew, Serbian, Uzbek, Azerbaijani, Pashto, Somali, Zulu,
 Javanese, among others.

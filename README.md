@@ -34,6 +34,7 @@ Swahili, Hausa and Yoruba to Afrikaans (Preview, except Afrikaans). In version
 1.4.0 the reader recognises the language of texts in Latin letters. Version 1.5.0
 adds fast voices for 19 languages, from Spanish and French to Vietnamese, and natural
 ones for Persian, Norwegian, Sinhala, Basque, Welsh, Tatar, Xhosa, Sesotho and Setswana.
+Version 1.6.0 adds a fast Arabic voice.
 How each was chosen and checked: [docs/CATALOGUE.md](docs/CATALOGUE.md). The Play
 Store kit (icon, feature graphic, listing text, privacy policy page, release
 guide) is in [store/](store/LISTING.md).

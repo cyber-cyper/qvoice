@@ -10,7 +10,7 @@ import numpy as np
 import sherpa_onnx
 
 # Whisper has no Xhosa; Shona is the nearest it knows.
-LANGUAGE = {"builtin": "en", "tamil": "ta", "hindi": "hi", "indianenglish": "en", "kazakh": "kk", "urdu": "ur", "swahili": "sw", "afrikaans": "af", "persian": "fa", "spanish": "es", "serbian": "sr", "xhosa": "sn", "writing": "hi"}
+LANGUAGE = {"builtin": "en", "tamil": "ta", "hindi": "hi", "indianenglish": "en", "kazakh": "kk", "urdu": "ur", "swahili": "sw", "afrikaans": "af", "persian": "fa", "spanish": "es", "serbian": "sr", "xhosa": "sn", "arabic": "ar", "writing": "hi"}
 model, folder = Path(sys.argv[1]), Path(sys.argv[2])
 part = lambda name: str(next(model.glob(f"*-{name}")))
 for path in sorted(folder.glob("*.wav")):

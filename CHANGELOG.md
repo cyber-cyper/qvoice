@@ -10,6 +10,16 @@ The detailed notes ChatGPT wrote for each of slices 25A–32B3A4W (test counts,
 owner build logs, limitations) are in commit `8027f6b` and on the branch
 `research/tamil-32B3A4W`, in this file and in `docs/TESTING.md`.
 
+## 1.6.0 (versionCode 9), in progress — slice 70, a fast Arabic voice
+
+Needs release `voices-7` published first (one archive, built by the workflow "Arabic
+voice", run 52319866884).
+
+- **A fast Arabic voice** (Piper, a man's voice, 64 MB). Until now Arabic had only
+  Supertonic, which cheaper phones can't keep up with. A small model in the same download
+  adds the short vowels Arabic is written without (D-080).
+- Vowel marks already in a text are respected.
+
 ## 1.5.0 (versionCode 8), ready to upload — slices 68 and 69, fast voices for the big languages, natural ones for nine more
 
 `voices-6` published by the owner on 28 Dec 2026 (35 archives: 32 built by the workflow

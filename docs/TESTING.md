@@ -279,6 +279,17 @@ this file. On the phone, in QVoice debug:
 
 Report only what went wrong, if anything.
 
+## Slice 70 — Arabic — 2 minutes
+
+After `voices-7` is published. In Voices pick **Arabic**, download "Arabic (Piper)" and tap
+**Try**. Paste an Arabic news text in the reader: it reads without long gaps. If you know
+someone who speaks Arabic, let them hear it: are the words right? It reads like an
+audiobook, with every case ending.
+
+Automatic: `ArabicVowelsTest` (against the reference in `tools/piper/arabic_vowels.py`),
+`CatalogJsonTest`, the workflow "Arabic voice" (12 sentences read to a recogniser) and
+"Device check" (downloaded, installed and spoken in the shrunk build).
+
 ## Slice 69 — Xhosa, Sesotho, Setswana — 1 minute
 
 In Voices pick **Xhosa**, download "Xhosa (Piper)" and tap
